@@ -108,7 +108,15 @@ class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
                 self.describe(each, blocks.is_locked(each, locks), locks, hashes, offset, details)
                 for each in found
             ]
-            ret = "\n".join(blocks.mark(lines, found)) + "\n"
+
+            # A marker before the title would stop MkDocs finding the title,
+            # so a title taken from the heading goes without one.
+            skip = set()
+
+            if found and ("title" not in page.meta) and blocks.is_title(lines, found[0]):
+                skip.add(0)
+
+            ret = "\n".join(blocks.mark(lines, found, skip)) + "\n"
 
         return ret
 

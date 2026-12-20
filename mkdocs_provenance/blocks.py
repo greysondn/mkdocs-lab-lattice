@@ -141,23 +141,43 @@ def is_locked(block:dict, locks:list[dict]) -> bool:
     return any((lock["open"] < block["start"]) and (block["end"] < lock["close"]) for lock in locks)
 
 
-def mark(lines:list[str], blocks:list[dict]) -> list[str]:
+def is_title(lines:list[str], block:dict) -> bool:
+    """
+    Tell whether a block is a page's title: a level one heading.
+
+    MkDocs takes a page's title from its first element, and only if that is
+    a level one heading, so a marker may not go before it.
+
+    Args:
+        lines: the page's lines
+        block: a block from `split`
+
+    Returns:
+        True if the block starts with `# `.
+    """
+    return lines[block["start"] - 1].startswith("# ")
+
+
+def mark(lines:list[str], blocks:list[dict], skip:set[int]|None = None) -> list[str]:
     """
     Put a marker comment before each block, for the page's script to find.
 
     Args:
         lines: the page's lines
         blocks: the blocks from `split`
+        skip: positions in `blocks` that get no marker
 
     Returns:
         New lines. Each block is preceded by `<!--prov:N-->` and a blank line,
         where N is the block's position in `blocks`.
     """
     ret = list(lines)
+    leave = skip or set()
 
     for index in range(len(blocks) - 1, -1, -1):
         at = blocks[index]["start"] - 1
 
-        ret[at:at] = ["<!--prov:{}-->".format(index), ""]
+        if index not in leave:
+            ret[at:at] = ["<!--prov:{}-->".format(index), ""]
 
     return ret

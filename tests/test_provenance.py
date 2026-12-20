@@ -99,6 +99,31 @@ class TestMark(unittest.TestCase):
         self.assertEqual(blocks.mark(lines, found), ["<!--prov:0-->", "", "one", "", "<!--prov:1-->", "", "two"])
 
 
+class TestTitle(unittest.TestCase):
+    """
+    A marker may not go before the page's title.
+    """
+
+    def test_title_is_found(self) -> None:
+        """
+        A block that starts with a level one heading is the title.
+        """
+        lines = ["# Title", "", "text"]
+        found, _, _ = blocks.split(lines)
+
+        self.assertTrue(blocks.is_title(lines, found[0]))
+        self.assertFalse(blocks.is_title(lines, found[1]))
+
+    def test_skipped_block_gets_no_marker(self) -> None:
+        """
+        A skipped block has no marker, and the others keep their numbers.
+        """
+        lines = ["# Title", "", "text"]
+        found, _, _ = blocks.split(lines)
+
+        self.assertEqual(blocks.mark(lines, found, {0}), ["# Title", "", "<!--prov:1-->", "", "text"])
+
+
 class TestFrontMatter(unittest.TestCase):
     """
     Counting front matter.
