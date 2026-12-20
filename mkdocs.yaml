@@ -124,6 +124,7 @@ plugins:
     - slashpages:
         pages:
             - about
+            - ai
             - colophon
     - robust-chat
 
