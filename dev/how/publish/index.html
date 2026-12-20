@@ -543,7 +543,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <!--prov:2-->
 
 <ol>
-<li>Checks out the whole history. Provenance and API pages read <code>git blame</code>, and a shallow clone would credit every line to one commit.</li>
+<li>Checks out the whole history. Provenance and API pages read <code>git blame</code>. The default checkout fetches one commit, and blame, given one commit, correctly reports that whoever made it wrote every line in the project.</li>
 <li>Installs Python, the theme and the packages the site needs.</li>
 <li>Runs the tests under coverage, so that the coverage page has a report.</li>
 <li>Builds the site with <code>mkdocs build --strict</code>. Any warning fails the job.</li>
@@ -558,8 +558,8 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <!--prov:5-->
 
 <ol>
-<li>In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". Without it the publish step cannot push.</li>
-<li>After the first run has created the <code>gh-pages</code> branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch <code>gh-pages</code>, folder <code>/ (root)</code>.</li>
+<li>In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". Without it the publish step cannot push, which is the only thing the publish step does.</li>
+<li>After the first run has created the <code>gh-pages</code> branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch <code>gh-pages</code>, folder <code>/ (root)</code>. The first run publishes the site to nobody, which is the intended order.</li>
 <li>Set <code>site_url</code> in <code>mkdocs.yaml</code> to <code>https://&lt;user&gt;.github.io/&lt;repository&gt;/</code>.</li>
 </ol>
 <!--prov:6-->

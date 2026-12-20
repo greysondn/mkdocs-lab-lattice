@@ -476,7 +476,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
     <h1 id="why-self-host">Why self-host</h1>
 <!--prov:1-->
 
-<p>Anything a page loads from another host tells that host who visited. The theme and its plugins are written so that nothing is: all assets, fonts included, are served from the site. The theme publishes only the design-system files it uses.</p>
+<p>Anything a page loads from another host tells that host who visited. The page does not do the telling. The browser does, as designed. The theme and its plugins are written so that nothing is: all assets, fonts included, are served from the site. The theme publishes only the design-system files it uses.</p>
 <!--prov:2-->
 
 <p>For what a site's own authors add, <code>selfhost</code> downloads whatever a built site loads from another host and serves it from the site, as Material's <code>privacy</code> plugin did for any theme. <code>selfhost-check</code> warns about anything still loaded from elsewhere, and with <code>--strict</code> fails the build.</p>
