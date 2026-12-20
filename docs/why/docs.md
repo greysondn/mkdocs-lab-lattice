@@ -14,7 +14,7 @@ The owner's goal for a documentation generator is that its own documentation is 
 
 The settings and markers are not code, so they are written by hand, in pages of the API section. The generated tree is added beside them, and the left navigation holds both. Each plugin's options are described once, as the doc comments on its `Config` class, and the pages link to them.
 
-The list of modules to document is written by hand in `mkdocs.yaml`. A new module has to be added to it. The generator documents itself once it has been told what itself is.
+The list of modules to document is written by hand in `mkdocs.yaml`. A new module has to be added to it.
 
 ## Diataxis
 

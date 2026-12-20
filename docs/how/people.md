@@ -47,4 +47,4 @@ Chat threads match a person on the `user` of each message, ignoring case. See [W
 
 ## The built-in people
 
-The theme defines `greysondn` (the design system's own role) and `claude` (`#d97757`). Between them they account for the commit history. Entries in `extra.people` are merged into them field by field, so adding `emails` to `claude` keeps its color and icon. A new id adds a person. A teammate's entry belongs in that teammate's project or in a child theme, not in this theme.
+The theme defines `greysondn` (the design system's own role) and `claude` (`#d97757`). Entries in `extra.people` are merged into them field by field, so adding `emails` to `claude` keeps its color and icon. A new id adds a person. A teammate's entry belongs in that teammate's project or in a child theme, not in this theme.

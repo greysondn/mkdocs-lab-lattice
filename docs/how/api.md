@@ -61,7 +61,7 @@ def resolve(target:str) -> str:
     """
 ```
 
-Doc text is Markdown and keeps its line breaks, so a list in a description needs a blank line before it. Without it the list is shown as part of the paragraph above, asterisks included. A section named `Example` or `Examples` is shown literally, in a fence.
+Doc text is Markdown and keeps its line breaks, so a list in a description needs a blank line before it. Without it the list is not a list. It is a paragraph that contains asterisks. A section named `Example` or `Examples` is shown literally, in a fence.
 
 ## Links
 

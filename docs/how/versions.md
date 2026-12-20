@@ -27,8 +27,8 @@ The first command publishes version `1.0` and points the alias `latest` at it. T
 
 ## How the selector works
 
-The selector reads `versions.json`, which mike writes at the root of the published site, from one folder above the current version. If it cannot read it, for instance on a site that is served without mike, the selector stays hidden. Switching version keeps the same page when the other version has it, and goes to that version's home page when it does not. It does not say which.
+The selector reads `versions.json`, which mike writes at the root of the published site, from one folder above the current version. If it cannot read it, for instance on a site that is served without mike, the selector stays hidden. Switching version keeps the same page when the other version has it, and goes to that version's home page when it does not. The reader finds out which by arriving.
 
 ## On Windows
 
-Run `mike` from a shell that has the virtual environment's `Scripts` folder on its path, or it cannot find `mkdocs`. It failed from Git Bash and worked from PowerShell.
+Run `mike` from a shell that has the virtual environment's `Scripts` folder on its path, or it cannot find `mkdocs`. It failed from Git Bash and worked from PowerShell. The cause was not investigated, because PowerShell worked.

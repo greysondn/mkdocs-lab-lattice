@@ -18,7 +18,7 @@ The goal is a documentation generator that works for every language in the owner
 
 tree-sitter has a grammar for most languages, and a grammar gives a syntax tree. That is all it gives: pairing a comment with its code, reading the sections of a doc comment and resolving names are written here, per language. Syntax highlighting stays with Pygments, which handles that well.
 
-Parsers are installed as per-language wheels, such as `tree-sitter-python`, with the parser inside. `tree-sitter-language-pack` downloads parsers when it first needs one, which does not fit a build that must work offline and serve only what it ships. It is a package installed so that it can fetch what it was installed for. A dynamic download may be a fallback later. A language without a grammar has no fallback: it is not documented.
+Parsers are installed as per-language wheels, such as `tree-sitter-python`, with the parser inside. `tree-sitter-language-pack` downloads parsers when it first needs one, which does not fit a build that must work offline and serve only what it ships. A dynamic download may be a fallback later. A language without a grammar has no fallback: it is not documented.
 
 The owner will write a grammar for Glorp, their own language, separately.
 

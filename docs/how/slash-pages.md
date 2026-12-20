@@ -24,7 +24,7 @@ The names it knows are `about`, `ai`, `changelog`, `colophon`, `contact`, `faq`,
 
 You do. A page's content is the project's own statement about itself, and the plugin does not write one for it. A listed page with no `docs/<name>.md` is a warning, which `--strict` turns into a failure.
 
-Two are the exception. If `docs/colophon.md` does not exist, the plugin generates it: the versions of MkDocs, the theme and the plugins, and the build date. If `docs/changelog.md` does not exist, it generates one from a `CHANGELOG.md`, `changelog.md`, `changes.md` or `CHANGES.md` beside `mkdocs.yaml`. This site's [colophon](../colophon.md) is generated. The plugin writes facts. The other seven are statements, and it has none to make.
+Two are the exception. If `docs/colophon.md` does not exist, the plugin generates it: the versions of MkDocs, the theme and the plugins, and the build date. If `docs/changelog.md` does not exist, it generates one from a `CHANGELOG.md`, `changelog.md`, `changes.md` or `CHANGES.md` beside `mkdocs.yaml`. This site's [colophon](../colophon.md) is generated. The plugin writes the pages that are facts. That is two of the nine.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

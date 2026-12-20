@@ -37,4 +37,4 @@ social: false
 | `body_font` | the theme's Bitter | A font file for descriptions. |
 | `background`, `foreground`, `muted`, `accent` | the theme's | Colors, as hex strings. |
 
-There is no cache yet, so every build redraws every card. It does not remember drawing them. The card layout is a first version and has not been reviewed.
+There is no cache yet, so every build draws every card as though for the first time. The card layout is a first version and has not been reviewed.

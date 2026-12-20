@@ -35,6 +35,6 @@ The plugin writes an index of all tags and a page for each one, and the same for
 | `tags_dir` | `tags` | The folder of tag pages and the tag index. |
 | `categories_dir` | `categories` | The folder of category pages and the category index. |
 
-Tags that become the same slug are one tag, and the first spelling wins: `Examples` and `examples` are one. The other spelling is not told. The folder names and the one-category rule are first choices.
+Tags that become the same slug are one tag: `Examples` and `examples` are one, and the real one is whichever was written first. The folder names and the one-category rule are first choices.
 
 This site uses the category for the Diataxis kind of a page (Tutorial, How, Why) and tags for the feature the page is about.

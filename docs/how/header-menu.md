@@ -30,7 +30,7 @@ An entry is one of:
 
 The entry for a page is lit when the page is current. An `index.md` below the docs root stays lit for every page in its folder, so `Tutorial: tutorial/index.md` is lit throughout the tutorial. A dropdown is lit when one of its entries is. Dropdowns open on hover, on focus and on click.
 
-A listed page that does not exist is a warning, which `--strict` turns into a failure.
+A listed page that does not exist is a warning, which `--strict` turns into a failure. It is the same page either way.
 
 ## With the left navigation
 

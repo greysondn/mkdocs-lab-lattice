@@ -7,7 +7,7 @@ description: Mark a passage that models must not change, and see who wrote what.
 
 # Lock a passage
 
-A lock marker tells a model editing the page to leave a passage alone. The marker is an HTML comment in the page's Markdown, on a line of its own, so it works wherever the Markdown does. An HTML comment is hidden from readers and shown to models, which is the audience this one is for.
+A lock marker tells a model editing the page to leave a passage alone. The marker is an HTML comment in the page's Markdown, on a line of its own, so it works wherever the Markdown does.
 
 ```markdown
 <!-- ai-lock: Wording agreed with the owner. -->
