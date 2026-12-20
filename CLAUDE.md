@@ -11,6 +11,7 @@ What the theme and its plugins do, how to use them and why they are built as the
 @../claude_standards/coding-standards/html.md
 @../claude_standards/coding-standards/css.md
 @../claude_standards/documentation/CLAUDE.md
+@../claude_standards/documentation/tone.md
 
 ## Layout of the repo
 
