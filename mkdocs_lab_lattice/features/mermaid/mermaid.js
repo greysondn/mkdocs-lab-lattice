@@ -8,8 +8,11 @@
 (function () {
     "use strict";
 
-    // Where this script's own element says the library is.
-    const LIBRARY = document.currentScript.dataset.library;
+    // Where this script's own element says the library is, as a full address.
+    // The attribute is relative to the page this script first loaded on. Once
+    // instant navigation has moved to a page at another depth, a relative
+    // address would point at the wrong folder.
+    const LIBRARY = new URL(document.currentScript.dataset.library, document.baseURI).href;
 
     // The library's load, shared by every page.
     let loading = null;
@@ -116,6 +119,19 @@
         const nodes = document.querySelectorAll("pre.mermaid");
 
         if (nodes.length > 0) {
+            // Mermaid draws every `.mermaid` element by itself when it loads
+            // into a page that has already finished loading, which is the
+            // case after an instant-navigation swap, and it would take the
+            // markup for the diagram. It skips elements marked as processed,
+            // so keep the source and mark them before it loads.
+            for (const node of nodes) {
+                if (node.dataset.source === undefined) {
+                    node.dataset.source = node.textContent;
+                }
+
+                node.dataset.processed = "true";
+            }
+
             loadLibrary().then(function (mermaid) {
                 mermaid.initialize({
                     startOnLoad: false,
