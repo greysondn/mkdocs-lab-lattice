@@ -1,3 +1,15 @@
+{% macro toc_list(items) %}
+    <ul>
+        {% for item in items %}
+            <li>
+                <a href="{{ item.url }}">{{ item.title }}</a>
+                {% if item.children %}
+                    {{ toc_list(item.children) }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,6 +74,17 @@
         <main class="site-content">
             {% block content %}{% endblock %}
         </main>
+
+        {% block toc %}
+            {% if page and page.toc %}
+                <aside class="page-toc" aria-label="On this page">
+                    <div class="page-toc-inner">
+                        <div class="toc-marker" hidden></div>
+                        {{ toc_list(page.toc) }}
+                    </div>
+                </aside>
+            {% endif %}
+        {% endblock %}
     </div>
 
     {% block footer %}
@@ -69,5 +92,6 @@
             <footer class="site-footer">{{ config.copyright }}</footer>
         {% endif %}
     {% endblock %}
+    <script src="{{ 'toc.js'|url }}" defer></script>
 </body>
 </html>

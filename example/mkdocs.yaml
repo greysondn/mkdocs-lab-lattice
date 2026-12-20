@@ -8,3 +8,4 @@ nav:
     - Home: index.md
     - Guides:
         - First guide: guide.md
+        - A long page: long.md
