@@ -16,9 +16,8 @@
     <link rel="stylesheet" href="{{ 'lab-lattice/tokens.css'|url }}">
     <link rel="stylesheet" href="{{ 'lab-lattice/components/bundle.css'|url }}">
     <link rel="stylesheet" href="{{ 'theme.css'|url }}">
-    {% if page and page.toc %}
-        <link rel="stylesheet" href="{{ 'features/toc/toc.css'|url }}">
-    {% endif %}
+    {% include "features/toc/head.html" %}
+    {% include "features/code/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -76,8 +75,7 @@
             <footer class="site-footer">{{ config.copyright }}</footer>
         {% endif %}
     {% endblock %}
-    {% if page and page.toc %}
-        <script src="{{ 'features/toc/toc.js'|url }}" defer></script>
-    {% endif %}
+    {% include "features/toc/foot.html" %}
+    {% include "features/code/foot.html" %}
 </body>
 </html>

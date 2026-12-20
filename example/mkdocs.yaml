@@ -9,3 +9,15 @@ nav:
     - Guides:
         - First guide: guide.md
         - A long page: long.md
+
+markdown_extensions:
+    - pymdownx.highlight:
+        anchor_linenums: true
+        auto_title: true
+        line_spans: __span
+        linenums: true
+        linenums_style: pymdownx-inline
+        pygments_lang_class: true
+        use_pygments: true
+    - pymdownx.inlinehilite
+    - pymdownx.superfences

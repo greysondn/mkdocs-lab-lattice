@@ -13,8 +13,10 @@
     overflow-y: auto;
 }
 
+/* The padding leaves room for the box, which is drawn 2px outside its entries. */
 .page-toc-inner {
     position: relative;
+    padding: 2px 0;
 }
 
 .page-toc ul {
