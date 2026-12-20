@@ -101,6 +101,31 @@
         return pages.get(address);
     }
 
+    // Stylesheets and scripts the page has, by full address. They are noted
+    // before the first move, because after it the address of a relative
+    // `src` or `href` is worked out against the new page and no longer matches
+    // what the new page asks for, so a script already running looked missing.
+    const known = new Set();
+    let noted = false;
+
+    /**
+     * Note the stylesheets and scripts the page was loaded with. It does
+     * nothing after the first time.
+     */
+    function noteAssets() {
+        if (!noted) {
+            for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) {
+                known.add(link.href);
+            }
+
+            for (const script of document.querySelectorAll("script[src]")) {
+                known.add(script.src);
+            }
+
+            noted = true;
+        }
+    }
+
     /**
      * Load any stylesheet or script the new page has that this one lacks.
      *
@@ -109,36 +134,28 @@
      *        addresses are relative to
      */
     function loadMissingAssets(next, address) {
-        const have = new Set();
-
-        for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) {
-            have.add(link.href);
-        }
-
-        for (const script of document.querySelectorAll("script[src]")) {
-            have.add(script.src);
-        }
-
         for (const link of next.head.querySelectorAll("link[rel=stylesheet]")) {
             const href = new URL(link.getAttribute("href"), address).href;
 
-            if (!have.has(href)) {
+            if (!known.has(href)) {
                 const added = document.createElement("link");
 
                 added.rel = "stylesheet";
                 added.href = href;
                 document.head.appendChild(added);
+                known.add(href);
             }
         }
 
         for (const script of next.querySelectorAll("script[src]")) {
             const src = new URL(script.getAttribute("src"), address).href;
 
-            if (!have.has(src)) {
+            if (!known.has(src)) {
                 const added = document.createElement("script");
 
                 added.src = src;
                 document.body.appendChild(added);
+                known.add(src);
             }
         }
     }
@@ -188,6 +205,8 @@
      */
     function go(address, push, scrollTo) {
         const mine = ++ticket;
+
+        noteAssets();
 
         fetchPage(address).then(function (html) {
             if (mine === ticket) {
