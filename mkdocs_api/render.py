@@ -509,9 +509,14 @@ def kind_line(symbol:Symbol, source:str) -> list[str]:
     Returns:
         Lines of Markdown.
     """
-    where = html.escape("{}:{}".format(source, symbol.line), quote=False)
+    where:str = html.escape("{}:{}".format(source, symbol.line), quote=False)
+    ret:list[str] = [
+        '<p class="api-kind">{} &middot; <span class="api-source">{}</span></p>'
+        .format(symbol.kind, where),
+        "",
+    ]
 
-    return ['<p class="api-kind">{} &middot; <span class="api-source">{}</span></p>'.format(symbol.kind, where), ""]
+    return ret
 
 
 def entry_lines(symbol:Symbol, level:int, nested:bool, source:str) -> list[str]:
