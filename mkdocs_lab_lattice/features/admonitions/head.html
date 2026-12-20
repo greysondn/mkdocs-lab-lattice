@@ -14,11 +14,13 @@
                 greysondn) to use that role's tokens as they are
         icon:   optional, the `d` of an SVG path on a 24 by 24 grid
         font:   optional CSS font-family for the box
+        git:    optional list of commit author names that are this person,
+                used by the `provenance` plugin (not read here)
 
     The same entry colors that person's bubbles in `mkdocs-robust-chat`.
 -#}
 {#- The owner's own people. A project can replace or add to them in
-    `extra.people`; a name given there replaces the default of that name. -#}
+    `extra.people`; a name given there is merged into the default of that name, field by field. -#}
 {% set people = {
     "greysondn": {
         "role": "greysondn",
@@ -30,7 +32,11 @@
 } %}
 {% if config.extra.people %}
     {% for name, person in config.extra.people.items() %}
-        {% set _ = people.update({name: person}) %}
+        {% if name in people %}
+            {% set _ = people[name].update(person) %}
+        {% else %}
+            {% set _ = people.update({name: person}) %}
+        {% endif %}
     {% endfor %}
 {% endif %}
 
@@ -88,6 +94,27 @@
     --a-accent: {{ accent }};
     {% if font %}font-family: {{ font }};{% endif %}
 }
+{# The provenance icon for this person: their colors, and their icon in place of the fallback glyph. #}
+.prov-icon[data-person="{{ n }}"] {
+    --prov-color: {{ accent }};
+    --prov-outline: {{ outline }};
+}
+{% if person.icon %}
+.prov-icon[data-person="{{ n }}"] .prov-glyph {
+    display: none;
+}
+
+.prov-icon[data-person="{{ n }}"]::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 3px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,{{ ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' ~ person.icon ~ '"/></svg>')|urlencode }}") center / contain no-repeat;
+    mask: url("data:image/svg+xml,{{ ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' ~ person.icon ~ '"/></svg>')|urlencode }}") center / contain no-repeat;
+}
+{% endif %}
 {% if person.icon %}
 .admonition.{{ n }} > .admonition-title::before,
 details.{{ n }} > summary::before {

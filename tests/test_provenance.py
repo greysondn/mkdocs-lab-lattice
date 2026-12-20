@@ -123,7 +123,7 @@ class TestCredit(unittest.TestCase):
         commit = {"author": "Ada", "committer": "Ada", "coauthors": ["Claude Sonnet 5.5"]}
         done = blame.credit(commit, blame.DEFAULT_MODEL_PATTERN)
 
-        self.assertEqual(done, {"kind": "model", "label": "Claude Sonnet 5.5 (via Ada)"})
+        self.assertEqual(done, {"kind": "model", "label": "Claude Sonnet 5.5 (via Ada)", "names": ["Claude Sonnet 5.5", "Ada"]})
 
     def test_model_author_human_committer(self) -> None:
         """
@@ -139,7 +139,41 @@ class TestCredit(unittest.TestCase):
         """
         commit = {"author": "Ada", "committer": "Ada", "coauthors": []}
 
-        self.assertEqual(blame.credit(commit, blame.DEFAULT_MODEL_PATTERN), {"kind": "human", "label": "Ada"})
+        self.assertEqual(blame.credit(commit, blame.DEFAULT_MODEL_PATTERN), {"kind": "human", "label": "Ada", "names": ["Ada"]})
+
+
+class TestFindPerson(unittest.TestCase):
+    """
+    Matching git names to people.
+    """
+
+    def test_git_list(self) -> None:
+        """
+        A name in a person's `git` list is that person.
+        """
+        people = {"ada": {"git": ["Ada L."]}, "claude": {}}
+
+        self.assertEqual(blame.find_person(["Ada L."], people), "ada")
+
+    def test_id_as_word(self) -> None:
+        """
+        A person's id matches a model name that contains it.
+        """
+        self.assertEqual(blame.find_person(["Claude Sonnet 5.5"], {"claude": {}}), "claude")
+
+    def test_model_wins_over_human(self) -> None:
+        """
+        Names are tried in order, so the model is found before the human.
+        """
+        people = {"ada": {"git": ["Ada L."]}, "claude": {}}
+
+        self.assertEqual(blame.find_person(["Claude Sonnet 5.5", "Ada L."], people), "claude")
+
+    def test_nobody(self) -> None:
+        """
+        An unknown name gives an empty string.
+        """
+        self.assertEqual(blame.find_person(["Zed"], {"ada": {}}), "")
 
 
 class TestParse(unittest.TestCase):

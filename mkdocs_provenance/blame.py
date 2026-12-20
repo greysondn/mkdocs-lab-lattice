@@ -82,8 +82,9 @@ def credit(commit:dict, pattern:str) -> dict:
         pattern: a regular expression for names that are models
 
     Returns:
-        A dict with `kind` (`model` or `human`) and `label`, which reads
-        `Model (via Human)` when both are known.
+        A dict with `kind` (`model` or `human`), `label`, which reads
+        `Model (via Human)` when both are known, and `names`, every name
+        involved with models first.
     """
     is_model = re.compile(pattern).search
     names = [commit["author"]] + commit["coauthors"]
@@ -105,7 +106,7 @@ def credit(commit:dict, pattern:str) -> dict:
         if humans:
             label = "{} (via {})".format(label, ", ".join(humans))
 
-    return {"kind": kind, "label": label}
+    return {"kind": kind, "label": label, "names": models + humans}
 
 
 def run(folder:Path, *arguments:str) -> str|None:
@@ -177,5 +178,34 @@ def commits(folder:Path, hashes:list[str]) -> dict[str, dict]:
 
         if output is not None:
             ret = parse_log(output)
+
+    return ret
+
+
+def find_person(names:list[str], people:dict) -> str:
+    """
+    Find which configured person some git names belong to.
+
+    A person matches a name when the name is one of the person's `git`
+    entries, or when the person's id is a whole word in the name (so a person
+    called `claude` matches `Claude Sonnet 5.5`). Names are tried in order, so
+    a model wins over the human who committed for it.
+
+    Args:
+        names: names from `credit`, most important first
+        people: the people, as a dict from id to a dict that may hold `git`
+
+    Returns:
+        The person's id, or an empty string if nobody matches.
+    """
+    ret = ""
+
+    for name in names:
+        for person, entry in people.items():
+            listed = [each.lower() for each in (entry or {}).get("git", [])]
+            words = re.findall(r"[\w]+", name.lower())
+
+            if (ret == "") and ((name.lower() in listed) or (person.lower() in words)):
+                ret = person
 
     return ret

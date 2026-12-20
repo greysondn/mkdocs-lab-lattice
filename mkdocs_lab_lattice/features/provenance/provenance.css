@@ -29,8 +29,30 @@
     color: var(--info-accent);
 }
 
-.prov-icon[data-locked="true"] {
-    border-color: var(--warning-accent);
+/* A person's own colors (written by the admonitions feature) win. */
+.prov-icon[data-person] {
+    color: var(--prov-color, var(--ink-muted));
+    border-color: var(--prov-outline, var(--outline-2));
+}
+
+/* The lock is a second mark, under the icon. */
+.prov-lockmark {
+    position: absolute;
+    top: calc(100% + 2px);
+    left: 0;
+    display: none;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--warning-accent);
+    border-radius: var(--radius-1);
+    background: var(--surface-1);
+    color: var(--warning-accent);
+    font-size: 13px;
+    line-height: 22px;
+}
+
+.prov-icon[data-locked="true"] .prov-lockmark {
+    display: block;
 }
 
 .prov-icon img {

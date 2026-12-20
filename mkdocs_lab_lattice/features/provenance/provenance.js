@@ -113,12 +113,16 @@
         }
 
         const icon = document.createElement("button");
+        const glyph = document.createElement("span");
+        const lockmark = document.createElement("span");
         const box = document.createElement("div");
 
         icon.type = "button";
         icon.className = "prov-icon";
+        glyph.className = "prov-glyph";
+        lockmark.className = "prov-lockmark";
         box.className = "prov-details";
-        icon.appendChild(box);
+        icon.append(glyph, lockmark, box);
         content.appendChild(icon);
 
         let current = null;
@@ -128,11 +132,18 @@
 
             if ((block !== null) && (block !== current) && content.contains(block)) {
                 const info = data.blocks[Number(block.dataset.prov)];
-                const shown = info.locked ? "locked" : info.kind;
 
                 current = block;
-                setIcon(icon, data.icons[shown]);
+                setIcon(glyph, data.icons[info.kind]);
+                setIcon(lockmark, data.icons.locked);
                 icon.dataset.kind = info.kind;
+
+                if (info.person === "") {
+                    delete icon.dataset.person;
+                } else {
+                    icon.dataset.person = info.person;
+                }
+
                 icon.dataset.locked = String(info.locked);
                 icon.dataset.visible = "true";
                 icon.style.top = (block.offsetTop + 2) + "px";
@@ -140,7 +151,6 @@
                 icon.setAttribute("aria-label", info.by.map(function (who) {
                     return who.label;
                 }).join(", "));
-                icon.appendChild(box);
                 describe(box, info);
             }
         });
