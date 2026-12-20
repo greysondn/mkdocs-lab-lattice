@@ -40,7 +40,7 @@ class ProvenanceConfig(base.Config):
     """
 
 
-DEFAULT_ICONS = {"human": "\u270e", "model": "\u2726", "locked": "\u26bf"}
+DEFAULT_ICONS = {"human": "\u270e", "model": "\u2726", "locked": "\U0001f512"}
 """
 Used for any icon the site does not set.
 """
@@ -86,8 +86,13 @@ class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
             Markdown unchanged if the page has no history.
         """
         ret = markdown
-        path = Path(page.file.abs_src_path)
-        hashes = blame.blame_file(path)
+        hashes = None
+        path = None
+
+        # Generated pages, such as the tag listings, have no file to blame.
+        if page.file.abs_src_path is not None:
+            path = Path(page.file.abs_src_path)
+            hashes = blame.blame_file(path)
 
         if hashes is not None:
             raw = path.read_text(encoding="utf-8")
