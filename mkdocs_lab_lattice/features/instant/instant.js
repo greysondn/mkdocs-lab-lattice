@@ -184,6 +184,21 @@
     }
 
     /**
+     * Take the address off every link in a part of the page that a swap is
+     * removing. A press that began on one of them can still end as a click on
+     * it after it is gone, and the browser would follow its relative address
+     * from the new page (`how/` becomes `how/how/`). Without an address the
+     * click does nothing.
+     *
+     * @param {Element} removed the part being replaced
+     */
+    function retire(removed) {
+        for (const anchor of removed.querySelectorAll("a[href]")) {
+            anchor.removeAttribute("href");
+        }
+    }
+
+    /**
      * Put a fetched page on screen.
      *
      * @param {string} html the new page's HTML
@@ -199,6 +214,7 @@
         if ((body !== null) && (incoming !== null)) {
             document.title = next.title;
             document.body.className = next.body.className;
+            retire(body);
             body.replaceWith(document.adoptNode(incoming));
 
             // Parts of the page outside `.site-body` that depend on the page
@@ -207,6 +223,7 @@
                 const old = document.querySelector('[data-instant-swap="' + fresh.dataset.instantSwap + '"]');
 
                 if (old !== null) {
+                    retire(old);
                     old.replaceWith(document.adoptNode(fresh));
                 }
             }
