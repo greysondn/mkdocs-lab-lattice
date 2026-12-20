@@ -20,7 +20,7 @@ The names `dev` and `latest` are first choices. When you start tagging releases,
 
 ## Set up the repository
 
-1. In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". Without it the publish step cannot push.
+1. In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". Without it the publish step cannot push, which is the only thing the publish step does.
 2. After the first run has created the `gh-pages` branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`. The first run publishes the site to nobody, which is the intended order.
 3. Set `site_url` in `mkdocs.yaml` to `https://<user>.github.io/<repository>/`.
 

@@ -100,7 +100,7 @@ nav:
     - Second: second.md
 ```
 
-The header now holds two entries, and the one for the current page is lit. Listing `search` keeps the search box, because naming any plugin turns off MkDocs' default list.
+Each page is listed once for each place it is shown. The header now holds two entries, and the one for the current page is lit. Listing `search` keeps the search box, because naming any plugin turns off MkDocs' default list.
 
 ## 7. Build it
 

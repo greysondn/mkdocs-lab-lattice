@@ -34,7 +34,7 @@ A listed page that does not exist is a warning, which `--strict` turns into a fa
 
 ## With the left navigation
 
-With a menu configured, the theme does not draw its automatic tabs. The theme option `tabs: true` still has an effect: the left navigation shows only the open top-level section, which keeps a large site's navigation short.
+With a menu configured, the theme does not draw its automatic tabs. The theme option `tabs: true` still has an effect, though not on tabs: the left navigation shows only the open top-level section, which keeps a large site's navigation short.
 
 ## A link back to a parent site
 

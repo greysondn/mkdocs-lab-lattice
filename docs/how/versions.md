@@ -23,7 +23,7 @@ mike deploy --push --update-aliases 1.0 latest
 mike set-default --push latest
 ```
 
-The first command publishes version `1.0` and points the alias `latest` at it. The second makes the site's root open on `latest`.
+The first command publishes version `1.0` and points the alias `latest` at it. `latest` is a name for `1.0`, which is a name for a folder. The second makes the site's root open on `latest`.
 
 ## How the selector works
 
