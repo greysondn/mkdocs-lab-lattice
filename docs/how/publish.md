@@ -21,7 +21,7 @@ The names `dev` and `latest` are first choices. When you start tagging releases,
 ## Set up the repository
 
 1. In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". The default lets a workflow whose job is to push a branch read it.
-2. After the first run has created the `gh-pages` branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
+2. After the first run has created the `gh-pages` branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`. The branch cannot be chosen until it exists, so the first run publishes a site that nothing is serving.
 3. Set `site_url` in `mkdocs.yaml` to `https://<user>.github.io/<repository>/`.
 
 Use the branch and not the artifact-based deployment: mike writes to the branch, and the two do not mix.

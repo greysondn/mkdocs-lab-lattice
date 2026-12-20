@@ -79,4 +79,4 @@ At the end of a build the plugin writes `objects.inv` at the site's root, in the
 
 ## Not built
 
-Only Python is read. There is no fallback for another language. Types inside signatures are not links.
+Only Python is read. A file in any other language is not documented incorrectly. It is not documented. Types inside signatures are not links.

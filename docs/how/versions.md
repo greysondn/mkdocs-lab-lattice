@@ -27,7 +27,7 @@ The first command publishes version `1.0` and points the alias `latest` at it. T
 
 ## How the selector works
 
-The selector reads `versions.json`, which mike writes at the root of the published site, from one folder above the current version. If it cannot read it, for instance on a site that is served without mike, the selector stays hidden. Switching version keeps the same page when the other version has it, and goes to that version's home page when it does not.
+The selector reads `versions.json`, which mike writes at the root of the published site, from one folder above the current version. If it cannot read it, for instance on a site that is served without mike, the selector stays hidden. Switching version keeps the same page when the other version has it, and goes to that version's home page when it does not. It does not say which.
 
 ## On Windows
 

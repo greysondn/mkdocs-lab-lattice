@@ -69,4 +69,4 @@ message:
 > Yes, from the person's entry in `extra.people`.
 ```
 
-The theme fills the plugin's `--rc-*` variables from its own tokens, so a bubble takes the color of the person whose id matches its `user` (ignoring case). See [Add people](people.md). The theme re-runs the plugin after an instant-navigation swap, which versions of the plugin before 0.2.0 do not do on their own.
+The theme fills the plugin's `--rc-*` variables from its own tokens, so a bubble takes the color of the person whose id matches its `user` (ignoring case). See [Add people](people.md). The theme re-runs the plugin after an instant-navigation swap, which versions of the plugin before 0.2.0 do not do on their own: they listened only for the page-change event of Material, the theme this one replaces.

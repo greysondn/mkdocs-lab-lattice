@@ -9,7 +9,7 @@ description: Why fonts, scripts and images come from the site, and one licensing
 
 # Why self-host
 
-Anything a page loads from another host tells that host who visited. The theme and its plugins are written so that nothing is: all assets, fonts included, are served from the site. The theme publishes only the design-system files it uses.
+Anything a page loads from another host tells that host who visited. The page does not do the telling. The browser does, as designed. The theme and its plugins are written so that nothing is: all assets, fonts included, are served from the site. The theme publishes only the design-system files it uses.
 
 For what a site's own authors add, `selfhost` downloads whatever a built site loads from another host and serves it from the site, as Material's `privacy` plugin did for any theme. `selfhost-check` warns about anything still loaded from elsewhere, and with `--strict` fails the build.
 

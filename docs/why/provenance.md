@@ -32,4 +32,4 @@ By a name pattern, a regular expression matched against the commit's author and 
 
 ## What blame cannot say
 
-Blame says who last changed a line. It does not say who first wrote it, or that a human reviewed what a model wrote. A block is credited to whoever wrote most of its lines, and the details list everyone who wrote any of them, with counts.
+Blame says who last changed a line. It does not say who first wrote it, or that a human reviewed what a model wrote. A commit that only reindents a file is, to blame, a rewrite of every line in it. A block is credited to whoever wrote most of its lines, and the details list everyone who wrote any of them, with counts.

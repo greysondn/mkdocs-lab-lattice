@@ -9,7 +9,7 @@ description: A MkDocs theme in the Lab Lattice design system, and the plugins th
 
 A MkDocs theme in the [Lab Lattice](reference/theme.md#design-system) design system. It replaces `mkdocs-material` and ships with the plugins its features need, so installing the theme installs everything.
 
-This site is built with the theme and its plugins. When a page here says a feature exists, the page you are reading uses it.
+This site is built with the theme and its plugins. When a page here says a feature exists, the page you are reading uses it, so a broken feature is found on the page that describes it.
 
 ## What it does
 

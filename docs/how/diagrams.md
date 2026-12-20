@@ -35,7 +35,7 @@ flowchart LR
     build -.-> cards[Social cards]
 ```
 
-Diagrams take the colors of the current palette, and redraw when it changes.
+Diagrams take the colors of the current palette, and redraw when it changes. Mermaid cannot read the color format the design system's colors are written in, so the theme draws each color onto a canvas and reads back what the canvas says it is.
 
 ## Railroad diagrams
 

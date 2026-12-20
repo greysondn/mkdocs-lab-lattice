@@ -24,6 +24,8 @@ python -m venv .venv
 
 On Linux and macOS the last line is `source .venv/bin/activate`.
 
+If PowerShell refuses to run `Activate.ps1`, it is citing its execution policy. Run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` and repeat the last line. The policy decides whether the person who typed a script's name may run it, and the answer is sometimes no.
+
 Install the theme. MkDocs comes with it.
 
 ```powershell
@@ -108,7 +110,7 @@ Stop the server with Ctrl+C and build:
 mkdocs build --strict
 ```
 
-`--strict` turns warnings into failures. The theme's plugins warn about a menu entry whose page does not exist, a missing slash page, and anything the built site loads from another host, so a strict build is the cheap way to find them. The site is in the `site` folder.
+`--strict` turns warnings into failures. Without it the build prints the same warnings and exits successfully, which it counts as success. The theme's plugins warn about a menu entry whose page does not exist, a missing slash page, and anything the built site loads from another host, so a strict build is the cheap way to find them. The site is in the `site` folder.
 
 ## Next
 
