@@ -415,6 +415,35 @@ class TestXref(unittest.TestCase):
         self.assertNotIn("data-xref", out)
 
 
+class TestHeadingText(unittest.TestCase):
+    """
+    Names in headings must not turn into emphasis.
+    """
+
+    def test_dunder_is_escaped(self) -> None:
+        """
+        `__init__` is written with its underscores escaped.
+        """
+        self.assertEqual(render.heading_text("__init__"), "\\_\\_init\\_\\_")
+
+    def test_id_escaped_only_when_needed(self) -> None:
+        """
+        An ordinary id is left alone, so MkDocs finds it.
+        """
+        self.assertEqual(render.id_text("mkdocs_api.index.locate"), "mkdocs_api.index.locate")
+        self.assertEqual(render.id_text("pkg.C.__init__"), "pkg.C.\\_\\_init\\_\\_")
+
+    def test_renders_as_text_with_an_id(self) -> None:
+        """
+        The heading keeps its text and its anchor.
+        """
+        import markdown
+
+        out = markdown.markdown("### " + render.heading_text("__init__") + " {#" + render.id_text("pkg.C.__init__") + "}", extensions=["attr_list"])
+
+        self.assertEqual(out, '<h3 id="pkg.C.__init__">__init__</h3>')
+
+
 class TestWindowsLineEndings(unittest.TestCase):
     """
     Files saved with Windows line endings read the same.

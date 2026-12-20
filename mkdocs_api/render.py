@@ -385,6 +385,42 @@ def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
     return ret
 
 
+def heading_text(name:str) -> str:
+    """
+    Escape a name so it reads as it is written in a heading or in its id.
+    Without it `__init__` would be bold, and the id would be broken.
+
+    Args:
+        name: a symbol's name
+
+    Returns:
+        The name, with its underscores and asterisks escaped.
+    """
+    return name.replace("\\", "\\\\").replace("_", "\\_").replace("*", "\\*")
+
+
+def id_text(path:str) -> str:
+    """
+    Write a dotted path as the id of a heading. Underscores are escaped only
+    where they would turn into emphasis, which is where two run together,
+    as in `__init__`. An escaped id is correct in the page but MkDocs reads
+    it before the escapes are undone, so it reports links to it as broken
+    (at the INFO level); an id with no escapes has no such problem.
+
+    Args:
+        path: a symbol's dotted path
+
+    Returns:
+        The path as it goes inside `{#...}`.
+    """
+    ret = path
+
+    if "__" in path:
+        ret = heading_text(path)
+
+    return ret
+
+
 def rows_table(title:str, rows:list[dict]) -> list[str]:
     """
     Write a table of the modules and packages inside a package.
@@ -437,7 +473,7 @@ def package_page(name:str, rows:list[dict]) -> str:
     Returns:
         The page, as Markdown.
     """
-    ret = ["# {} {{#{}}}".format(name, name), "", '<p class="api-kind">package</p>', ""]
+    ret = ["# {} {{#{}}}".format(heading_text(name), id_text(name)), "", '<p class="api-kind">package</p>', ""]
     ret += listing_lines(rows)
 
     return "\n".join(ret).rstrip("\n") + "\n"
@@ -492,7 +528,7 @@ def entry_lines(symbol:Symbol, level:int, nested:bool, source:str) -> list[str]:
         Lines of Markdown.
     """
     hashes = "#" * min(level, 6)
-    ret = ["{} {} {{#{}}}".format(hashes, symbol.name, symbol.path), ""]
+    ret = ["{} {} {{#{}}}".format(hashes, heading_text(symbol.name), id_text(symbol.path)), ""]
     ret += kind_line(symbol, source)
     ret += signature_block(symbol)
     ret += doc_lines(symbol)
@@ -551,7 +587,7 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
 
         return ret
 
-    ret = ["# {} {{#{}}}".format(module.name, module.path), ""]
+    ret = ["# {} {{#{}}}".format(heading_text(module.name), id_text(module.path)), ""]
     ret += kind_line(module, source)
     ret += doc_lines(module)
     ret += listing_lines(rows or [])
@@ -603,7 +639,7 @@ def class_page(cls:Symbol, module:Symbol, source:str) -> str:
         """
         return "#" + symbol.path
 
-    ret = ["# {} {{#{}}}".format(cls.name, cls.path), ""]
+    ret = ["# {} {{#{}}}".format(heading_text(cls.name), id_text(cls.path)), ""]
     ret += kind_line(cls, source)
     ret += ["Module: [{}]({}.md)".format(module.name, module.path), ""]
     ret += signature_block(cls)
