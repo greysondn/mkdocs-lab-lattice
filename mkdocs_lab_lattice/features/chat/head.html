@@ -1,0 +1,10 @@
+{#-
+    Chat feature: makes `mkdocs-robust-chat`'s chat threads look like this
+    theme. The plugin draws a thread from its own `--rc-*` variables, which it
+    fills from Obsidian's or Material's; this file fills them from Lab Lattice
+    tokens instead. It depends on nothing but those tokens, and it applies to
+    nothing unless a page has a chat block. The project still registers the
+    fence and loads `chat.css` and `chat.js` itself, as the plugin's README
+    says.
+-#}
+<link rel="stylesheet" href="{{ 'features/chat/chat.css'|url }}">

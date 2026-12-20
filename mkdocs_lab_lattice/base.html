@@ -25,6 +25,7 @@
     {% include "features/code/head.html" %}
     {% include "features/versions/head.html" %}
     {% include "features/mermaid/head.html" %}
+    {% include "features/chat/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -94,5 +95,13 @@
     {% include "features/code/foot.html" %}
     {% include "features/versions/foot.html" %}
     {% include "features/mermaid/foot.html" %}
+    {% include "features/chat/foot.html" %}
+    {#- The search plugin adds its own `search/main.js`, which expects its own
+        markup. The search feature talks to the plugin's worker instead. -#}
+    {% for script in config.extra_javascript %}
+        {% if not (script|string).endswith("search/main.js") %}
+            {{ script|script_tag }}
+        {% endif %}
+    {% endfor %}
 </body>
 </html>

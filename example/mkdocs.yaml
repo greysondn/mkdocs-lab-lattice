@@ -14,16 +14,23 @@ plugins:
     - woff2
     - selfhost-check
     - social-cards
+    - robust-chat
 
 extra:
     version:
         provider: mike
+
+extra_css:
+    - assets/robust-chat/chat.css
+extra_javascript:
+    - assets/robust-chat/chat.js
 
 nav:
     - Home: index.md
     - Guides:
         - First guide: guide.md
         - A long page: long.md
+        - Chat threads: chats.md
 
 markdown_extensions:
     - pymdownx.highlight:
@@ -40,3 +47,7 @@ markdown_extensions:
             - name: mermaid
               class: mermaid
               format: !!python/name:pymdownx.superfences.fence_code_format
+            - name: chat
+              class: chat
+              format: !!python/name:robust_chat.superfence.format_chat
+              validator: !!python/name:robust_chat.superfence.validator
