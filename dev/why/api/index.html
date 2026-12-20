@@ -494,7 +494,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>Parsers are installed as per-language wheels, such as <code>tree-sitter-python</code>, with the parser inside. <code>tree-sitter-language-pack</code> downloads parsers when it first needs one, which does not fit a build that must work offline and serve only what it ships. A dynamic download may be a fallback later. A language without a grammar has no fallback: it is not documented.</p>
 <!--prov:7-->
 
-<p>The owner will write a grammar for Glorp, their own language, separately.</p>
+<p>Glorp, the owner's own language, has <a href="https://greysondn.github.io/tree-sitter-glorp/">a grammar of its own</a>, installed by the <code>glorp</code> extra. It is an extra because it compiles as it installs.</p>
 <!--prov:8-->
 
 <h2 id="layout">Layout</h2>
