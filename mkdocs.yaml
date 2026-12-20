@@ -1,0 +1,194 @@
+site_name: Lab Lattice for MkDocs
+site_url: https://greysondn.github.io/mkdocs-lab-lattice/
+copyright: A MkDocs theme in the Lab Lattice design system.
+
+theme:
+    name: lab-lattice
+    tabs: true
+    palette:
+        - dark
+        - light
+
+plugins:
+    - search
+    - selfhost
+    - woff2
+    - selfhost-check
+    - social-cards
+    - header-menu:
+        items:
+            - Overview: index.md
+            - Tutorial: tutorial/index.md
+            - How: how/index.md
+            - Why: why/index.md
+            - API: reference/index.md
+            - About: about.md
+            - Colophon: colophon.md
+            - Extras:
+                - Tags: tags/index.md
+                - Categories: categories/index.md
+                - Coverage: coverage.md
+                - Source: https://github.com/greysondn/mkdocs-lab-lattice
+    - provenance
+    - coverage
+    - api:
+        source_root: .
+        modules:
+            - file: mkdocs_api/__init__.py
+              name: mkdocs_api
+            - file: mkdocs_api/docstring.py
+              name: mkdocs_api.docstring
+            - file: mkdocs_api/index.py
+              name: mkdocs_api.index
+            - file: mkdocs_api/inventory.py
+              name: mkdocs_api.inventory
+            - file: mkdocs_api/links.py
+              name: mkdocs_api.links
+            - file: mkdocs_api/model.py
+              name: mkdocs_api.model
+            - file: mkdocs_api/plugin.py
+              name: mkdocs_api.plugin
+            - file: mkdocs_api/provenance.py
+              name: mkdocs_api.provenance
+            - file: mkdocs_api/python.py
+              name: mkdocs_api.python
+            - file: mkdocs_api/render.py
+              name: mkdocs_api.render
+            - file: mkdocs_api/tree.py
+              name: mkdocs_api.tree
+            - file: mkdocs_api/xref.py
+              name: mkdocs_api.xref
+            - file: mkdocs_coverage/__init__.py
+              name: mkdocs_coverage
+            - file: mkdocs_coverage/plugin.py
+              name: mkdocs_coverage.plugin
+            - file: mkdocs_coverage/report.py
+              name: mkdocs_coverage.report
+            - file: mkdocs_header_menu/__init__.py
+              name: mkdocs_header_menu
+            - file: mkdocs_header_menu/plugin.py
+              name: mkdocs_header_menu.plugin
+            - file: mkdocs_header_menu/resolve.py
+              name: mkdocs_header_menu.resolve
+            - file: mkdocs_lab_lattice/__init__.py
+              name: mkdocs_lab_lattice
+            - file: mkdocs_provenance/__init__.py
+              name: mkdocs_provenance
+            - file: mkdocs_provenance/attribution.py
+              name: mkdocs_provenance.attribution
+            - file: mkdocs_provenance/blame.py
+              name: mkdocs_provenance.blame
+            - file: mkdocs_provenance/blocks.py
+              name: mkdocs_provenance.blocks
+            - file: mkdocs_provenance/plugin.py
+              name: mkdocs_provenance.plugin
+            - file: mkdocs_selfhost/__init__.py
+              name: mkdocs_selfhost
+            - file: mkdocs_selfhost/fetch.py
+              name: mkdocs_selfhost.fetch
+            - file: mkdocs_selfhost/mirror.py
+              name: mkdocs_selfhost.mirror
+            - file: mkdocs_selfhost/plugin.py
+              name: mkdocs_selfhost.plugin
+            - file: mkdocs_selfhost_check/__init__.py
+              name: mkdocs_selfhost_check
+            - file: mkdocs_selfhost_check/finder.py
+              name: mkdocs_selfhost_check.finder
+            - file: mkdocs_selfhost_check/plugin.py
+              name: mkdocs_selfhost_check.plugin
+            - file: mkdocs_slashpages/__init__.py
+              name: mkdocs_slashpages
+            - file: mkdocs_slashpages/generate.py
+              name: mkdocs_slashpages.generate
+            - file: mkdocs_slashpages/plugin.py
+              name: mkdocs_slashpages.plugin
+            - file: mkdocs_social_cards/__init__.py
+              name: mkdocs_social_cards
+            - file: mkdocs_social_cards/cards.py
+              name: mkdocs_social_cards.cards
+            - file: mkdocs_social_cards/plugin.py
+              name: mkdocs_social_cards.plugin
+            - file: mkdocs_tags/__init__.py
+              name: mkdocs_tags
+            - file: mkdocs_tags/collect.py
+              name: mkdocs_tags.collect
+            - file: mkdocs_tags/plugin.py
+              name: mkdocs_tags.plugin
+            - file: mkdocs_woff2/__init__.py
+              name: mkdocs_woff2
+            - file: mkdocs_woff2/convert.py
+              name: mkdocs_woff2.convert
+            - file: mkdocs_woff2/plugin.py
+              name: mkdocs_woff2.plugin
+    - tags
+    - slashpages:
+        pages:
+            - about
+            - colophon
+    - robust-chat
+
+extra:
+    version:
+        provider: mike
+
+extra_css:
+    - assets/robust-chat/chat.css
+extra_javascript:
+    - assets/robust-chat/chat.js
+
+nav:
+    - Overview: index.md
+    - Tutorial:
+        - Your first site: tutorial/index.md
+        - Documenting a Python module: tutorial/api.md
+    - How:
+        - how/index.md
+        - Choose the palettes: how/palettes.md
+        - Build the header menu: how/header-menu.md
+        - Add people: how/people.md
+        - Lock a passage: how/locks.md
+        - Add tags and categories: how/tags.md
+        - Add slash pages: how/slash-pages.md
+        - Document code: how/api.md
+        - Draw diagrams: how/diagrams.md
+        - Write chat threads: how/chat.md
+        - Add a version selector: how/versions.md
+        - Keep everything self-hosted: how/selfhost.md
+        - Make social cards: how/social-cards.md
+        - Show test coverage: how/coverage.md
+        - Publish to GitHub Pages: how/publish.md
+    - Why:
+        - why/index.md
+        - Why not Material: why/not-material.md
+        - Why self-host: why/self-hosting.md
+        - Why blame: why/provenance.md
+        - Why read code with tree-sitter: why/api.md
+        - Why the features are separate: why/features.md
+    - API:
+        - reference/index.md
+        - Theme settings: reference/theme.md
+        - Plugins: reference/plugins.md
+        - Front matter and markers: reference/markers.md
+    - About: about.md
+
+markdown_extensions:
+    - admonition
+    - attr_list
+    - tables
+    - pymdownx.details
+    - pymdownx.highlight:
+        anchor_linenums: true
+        auto_title: true
+        line_spans: __span
+        pygments_lang_class: true
+        use_pygments: true
+    - pymdownx.inlinehilite
+    - pymdownx.superfences:
+        custom_fences:
+            - name: mermaid
+              class: mermaid
+              format: !!python/name:pymdownx.superfences.fence_code_format
+            - name: chat
+              class: chat
+              format: !!python/name:robust_chat.superfence.format_chat
+              validator: !!python/name:robust_chat.superfence.validator

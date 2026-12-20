@@ -1,4 +1,4 @@
-# Builds the example site and publishes it to the gh-pages branch with mike,
+# Builds the documentation site and publishes it to the gh-pages branch with mike,
 # so every version keeps its own folder and the version selector works.
 name: docs
 
@@ -32,15 +32,23 @@ jobs:
             - name: Install
               run: |
                   pip install .
-                  pip install mike pymdown-extensions
+                  pip install mike pymdown-extensions pytest coverage
                   pip install "git+https://github.com/greysondn/mkdocs-robust-chat.git"
 
+            - name: Test, for the coverage page
+              run: |
+                  coverage run --source=mkdocs_api,mkdocs_coverage,mkdocs_header_menu,mkdocs_provenance,mkdocs_slashpages,mkdocs_social_cards,mkdocs_tags,mkdocs_selfhost,mkdocs_selfhost_check,mkdocs_woff2 -m pytest -q tests
+                  coverage json -o coverage.json
+
             - name: Check the build
-              run: mkdocs build --strict -f example/mkdocs.yaml -d "$RUNNER_TEMP/site"
+              run: mkdocs build --strict -d "$RUNNER_TEMP/site"
+
+            - name: Check the example site
+              run: mkdocs build --strict -f example/mkdocs.yaml -d "$RUNNER_TEMP/example"
 
             - name: Publish
               run: |
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  mike deploy --push --update-aliases -F example/mkdocs.yaml dev latest
-                  mike set-default --push -F example/mkdocs.yaml latest
+                  mike deploy --push --update-aliases dev latest
+                  mike set-default --push latest

@@ -87,6 +87,6 @@ def coverage(ctx:Context) -> None:
     `coverage` plugin turns into a page. To try it, add `coverage` to a
     site's `plugins:` and point `file:` at the report.
     """
-    ctx.run("coverage run --source=mkdocs_coverage,mkdocs_slashpages,mkdocs_social_cards,mkdocs_tags,mkdocs_selfhost,mkdocs_selfhost_check,mkdocs_woff2 -m pytest -q tests")
+    ctx.run("coverage run --source=mkdocs_api,mkdocs_coverage,mkdocs_header_menu,mkdocs_provenance,mkdocs_slashpages,mkdocs_social_cards,mkdocs_tags,mkdocs_selfhost,mkdocs_selfhost_check,mkdocs_woff2 -m pytest -q tests")
     ctx.run("coverage json -o coverage.json")
 
