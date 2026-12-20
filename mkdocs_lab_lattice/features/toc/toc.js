@@ -117,7 +117,13 @@
      */
     function main() {
         const toc = document.querySelector(".page-toc");
-        const content = document.querySelector(".site-content");
+        let content = null;
+
+        // The pane names the page content it follows, so this file doesn't
+        // depend on the theme's own markup.
+        if (toc !== null) {
+            content = document.querySelector(toc.dataset.content);
+        }
 
         if ((toc !== null) && (content !== null)) {
             const marker = toc.querySelector(".toc-marker");

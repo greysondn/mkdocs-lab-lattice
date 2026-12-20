@@ -1,0 +1,27 @@
+{#-
+    Table of contents feature. Self-contained: this file, toc.css and toc.js
+    are all it needs, and it reads only `page.toc` and Lab Lattice tokens, so
+    it can be moved into a plugin of its own. `base.html` includes it in the
+    `toc` block.
+-#}
+{% macro toc_list(items) %}
+    <ul>
+        {% for item in items %}
+            <li>
+                <a href="{{ item.url }}">{{ item.title }}</a>
+                {% if item.children %}
+                    {{ toc_list(item.children) }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+{% endmacro %}
+{% if page and page.toc %}
+    <aside class="page-toc" aria-label="On this page"
+           data-content=".site-content">
+        <div class="page-toc-inner">
+            <div class="toc-marker" hidden></div>
+            {{ toc_list(page.toc) }}
+        </div>
+    </aside>
+{% endif %}
