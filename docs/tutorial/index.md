@@ -110,7 +110,7 @@ Stop the server with Ctrl+C and build:
 mkdocs build --strict
 ```
 
-`--strict` turns warnings into failures. Without it the warnings are printed and the build succeeds anyway. The theme's plugins warn about a menu entry whose page does not exist, a missing slash page, and anything the built site loads from another host, so a strict build is the cheap way to find them. The site is in the `site` folder.
+`--strict` turns warnings into failures. Without it the build tells you what is wrong and then reports success, in that order. The theme's plugins warn about a menu entry whose page does not exist, a missing slash page, and anything the built site loads from another host, so a strict build is the cheap way to find them. The site is in the `site` folder.
 
 ## Next
 

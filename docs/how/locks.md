@@ -23,7 +23,7 @@ This paragraph is between lock markers. Hover the icon in the margin beside it: 
 
 ## What the plugin does
 
-The `provenance` plugin reads the markers when the site is built. It does not stop an edit. It marks the locked blocks, shows a second mark under the person's icon, and warns in three cases:
+The `provenance` plugin reads the markers when the site is built. It does not stop an edit. It is called a lock anyway. It marks the locked blocks, shows a second mark under the person's icon, and warns in three cases:
 
 - an opening marker with no closing marker,
 - a closing marker with no opening one, and

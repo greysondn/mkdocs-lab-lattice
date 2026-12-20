@@ -21,7 +21,7 @@ The order matters. `selfhost` runs first so that the files it downloads can be c
 
 ## selfhost
 
-Downloads what pages and stylesheets load from other hosts into `assets/external/` in the built site, rewrites the pages to match, and drops `preconnect` links. Downloads are kept in `.cache/selfhost/`, so a second build is quicker and works offline for what it has already fetched. Add the cache to `.gitignore`.
+Downloads what pages and stylesheets load from other hosts into `assets/external/` in the built site, rewrites the pages to match, and drops `preconnect` links. Downloads are kept in `.cache/selfhost/`, so a second build is quicker and works offline for what it has already fetched. The first build needs the network. Add the cache to `.gitignore`.
 
 | Option | Default | Meaning |
 | --- | --- | --- |

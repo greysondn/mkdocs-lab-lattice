@@ -10,7 +10,7 @@ description: Build with GitHub Actions and publish to the gh-pages branch with m
 
 This site is published by a workflow, `.github/workflows/docs.yaml`, that runs on every push to `main` and can be started by hand. It does the following.
 
-1. Checks out the whole history. Provenance and API pages read `git blame`. The default checkout fetches one commit, and blame then reports that whoever made it wrote every line in the project, which is correct as far as the checkout is concerned.
+1. Checks out the whole history. Provenance and API pages read `git blame`. The default checkout fetches one commit, and blame, given one commit, correctly reports that whoever made it wrote every line in the project.
 2. Installs Python, the theme and the packages the site needs.
 3. Runs the tests under coverage, so that the coverage page has a report.
 4. Builds the site with `mkdocs build --strict`. Any warning fails the job.

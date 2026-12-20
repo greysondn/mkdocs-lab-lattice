@@ -34,7 +34,7 @@ If `nav` already holds a list under the `nav_title`, the pages are added to the 
 
 Everything: private names, and symbols with no doc comment, which show their signature only. A page opens with the description and tables of what it holds, in alphabetical order, then each item in full in source order. Under each heading is its kind and its file and line. Each parameter, return value and exception is a block: `name:Type` on its own line, then its description, however long.
 
-Types come from the hints and are `Unknown` where there is none, except for `self` and `cls`.
+Types come from the hints and are `Unknown` where there is none, which is accurate, except for `self` and `cls`.
 
 ## One class per page, or one module
 

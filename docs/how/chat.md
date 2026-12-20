@@ -13,7 +13,7 @@ The theme draws `mkdocs-robust-chat` threads in its own colors. The plugin is a 
 pip install git+https://github.com/greysondn/mkdocs-robust-chat.git
 ```
 
-Register it as the plugin's own README says: the plugin, a `chat` fence, and its stylesheet and script.
+Register it as the plugin's own README says: the plugin, a `chat` fence, and its stylesheet and script. The plugin is registered in four places so that it can be used in one.
 
 ```yaml
 plugins:
