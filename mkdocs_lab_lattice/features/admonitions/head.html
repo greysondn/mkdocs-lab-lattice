@@ -1,0 +1,151 @@
+{#-
+    Admonition feature, with per-person admonitions.
+
+    Self-contained: it needs only Lab Lattice tokens and the design system's
+    `.admonition` component. It styles what the `admonition` and
+    `pymdownx.details` Markdown extensions write (`div.admonition.<type>` and
+    `details.<type>`), maps the usual types onto the system's roles, and adds
+    one box type per person from `extra.people`.
+
+    A person is a name (the admonition type, and a chat's `data-user`) with:
+
+        color:  any CSS color; the fill, outline and accent come from it
+        role:   or a Lab Lattice role (success, warning, danger, info,
+                greysondn) to use that role's tokens as they are
+        icon:   optional, the `d` of an SVG path on a 24 by 24 grid
+        font:   optional CSS font-family for the box
+
+    The same entry colors that person's bubbles in `mkdocs-robust-chat`.
+-#}
+{#- The owner's own people. A project can replace or add to them in
+    `extra.people`; a name given there replaces the default of that name. -#}
+{% set people = {
+    "greysondn": {
+        "role": "greysondn",
+        "icon": "M12 22A10 10 0 0 1 2 12 10 10 0 0 1 12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10m0-2a8 8 0 0 0 8-8 8 8 0 0 0-8-8 8 8 0 0 0-8 8 8 8 0 0 0 8 8m0-9a1 1 0 0 1 1 1 1 1 0 0 1-1 1 1 1 0 0 1-1-1 1 1 0 0 1 1-1m0-3c2.63 0 5 1.57 6 4a6.505 6.505 0 0 1-8.5 3.5A6.52 6.52 0 0 1 6 12c1-2.43 3.37-4 6-4m0 1.5A2.5 2.5 0 0 0 9.5 12a2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 12 9.5"
+    },
+    "claude": {
+        "color": "#d97757"
+    }
+} %}
+{% if config.extra.people %}
+    {% for name, person in config.extra.people.items() %}
+        {% set _ = people.update({name: person}) %}
+    {% endfor %}
+{% endif %}
+
+{#- Standard types, by the role they use. -#}
+{% set roles = {
+    "info": ["note", "abstract", "summary", "tldr", "info", "todo"],
+    "success": ["tip", "hint", "important", "success", "check", "done"],
+    "warning": ["question", "help", "faq", "warning", "caution", "attention"],
+    "danger": ["failure", "fail", "missing", "danger", "error", "bug"]
+} %}
+{% set plain = ["example", "quote", "cite"] %}
+
+{#- Every name a box can have, for rules that apply to all of them. -#}
+{% set names = [] %}
+{% for list in roles.values() %}{% for n in list %}{% set _ = names.append(n) %}{% endfor %}{% endfor %}
+{% for n in plain %}{% set _ = names.append(n) %}{% endfor %}
+{% for n in people.keys() %}{% set _ = names.append(n|lower) %}{% endfor %}
+{% macro boxes(list) -%}
+    {%- for n in list -%}
+        .admonition.{{ n }}, details.{{ n }}{{ "," if not loop.last }}
+    {%- endfor -%}
+{%- endmacro %}
+
+<link rel="stylesheet" href="{{ 'features/admonitions/admonitions.css'|url }}">
+<style id="admonition-types">
+{#- Roles first, so a person of the same name later wins. -#}
+{% for role, list in roles.items() %}
+{{ boxes(list) }} {
+    --a-fill: var(--{{ role }}-fill);
+    --a-outline: var(--{{ role }}-outline);
+    --a-accent: var(--{{ role }}-accent);
+}
+{% endfor %}
+{{ boxes(plain) }} {
+    --a-fill: var(--surface-1);
+    --a-outline: var(--outline-3);
+    --a-accent: var(--ink-muted);
+}
+{% for name, person in people.items() %}
+{% set n = name|lower %}
+{% if person.role %}
+    {% set fill = "var(--" ~ person.role ~ "-fill)" %}
+    {% set outline = "var(--" ~ person.role ~ "-outline)" %}
+    {% set accent = "var(--" ~ person.role ~ "-accent)" %}
+{% else %}
+    {% set fill = "color-mix(in srgb, " ~ person.color ~ " 16%, var(--surface-1))" %}
+    {% set outline = "color-mix(in srgb, " ~ person.color ~ " 50%, var(--surface-1))" %}
+    {% set accent = "color-mix(in srgb, " ~ person.color ~ " 75%, var(--ink))" %}
+{% endif %}
+{% set font = person.font %}
+{% if (not font) and (person.role == "greysondn") %}{% set font = "var(--font-greysondn)" %}{% endif %}
+{{ boxes([n]) }} {
+    --a-fill: {{ fill }};
+    --a-outline: {{ outline }};
+    --a-accent: {{ accent }};
+    {% if font %}font-family: {{ font }};{% endif %}
+}
+{% if person.icon %}
+.admonition.{{ n }} > .admonition-title::before,
+details.{{ n }} > summary::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,{{ ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' ~ person.icon ~ '"/></svg>')|urlencode }}") center / contain no-repeat;
+    mask: url("data:image/svg+xml,{{ ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="' ~ person.icon ~ '"/></svg>')|urlencode }}") center / contain no-repeat;
+}
+{% endif %}
+/* The same person in a chat from mkdocs-robust-chat. */
+.rc-msg[data-user="{{ name }}" i] .rc-bubble {
+    background: {{ fill }};
+    border-color: {{ outline }};
+}
+.rc-msg[data-user="{{ name }}" i] .rc-name,
+.rc-msg[data-user="{{ name }}" i] .rc-avatar {
+    color: {{ accent }};
+}
+.rc-msg[data-user="{{ name }}" i] .rc-avatar {
+    border-color: {{ outline }};
+}
+{% endfor %}
+
+{#- `details` boxes are not `.admonition`, so they get the same look here. -#}
+details:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) {
+    box-sizing: border-box;
+    margin: var(--space-1) 0;
+    border: 1px solid var(--a-outline, var(--info-outline));
+    border-radius: var(--radius-1);
+    background: var(--a-fill, var(--info-fill));
+    color: var(--ink);
+    overflow: hidden;
+}
+details:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-0\.5);
+    padding: var(--space-0\.5) var(--space-1);
+    color: var(--a-accent, var(--info-accent));
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+details:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) > summary::-webkit-details-marker {
+    display: none;
+}
+details:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) > summary::after {
+    content: "\25B8";
+    margin-left: auto;
+    transition: transform 0.12s;
+}
+details[open]:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) > summary::after {
+    transform: rotate(90deg);
+}
+details[open]:is({% for n in names %}.{{ n }}{{ "," if not loop.last }}{% endfor %}) > summary {
+    border-bottom: 1px solid var(--a-outline, var(--info-outline));
+}
+</style>

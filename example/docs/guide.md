@@ -14,3 +14,35 @@ flowchart LR
     build --> site[Site]
     build -.-> cards[Social cards]
 ```
+
+## Admonitions
+
+!!! note
+    A note, which uses the info role.
+
+!!! tip "A tip"
+    Uses the success role.
+
+!!! warning
+    Uses the warning role.
+
+!!! danger
+    Uses the danger role.
+
+!!! example
+    A plain box.
+
+??? bug "A folded one"
+    Opens when clicked.
+
+!!! greysondn "greysondn - Setting in the middle of things"
+    A person's box, in that person's color and, for this one, font.
+
+!!! claude "Claude - A color with no icon"
+    A person defined by a color alone.
+
+!!! reviewer "reviewer - Added in the project"
+    A person the project adds in `extra.people`.
+
+??? reviewer "reviewer - Folded"
+    A person's folded box.

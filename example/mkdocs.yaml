@@ -19,6 +19,11 @@ plugins:
 extra:
     version:
         provider: mike
+    people:
+        # Adds to the theme's own (greysondn, claude); a name here replaces its default.
+        reviewer:
+            color: "#8bc34a"
+            icon: "M12 2 1 21h22zm0 4 7.5 13h-15z"
 
 extra_css:
     - assets/robust-chat/chat.css
@@ -33,6 +38,8 @@ nav:
         - Chat threads: chats.md
 
 markdown_extensions:
+    - admonition
+    - pymdownx.details
     - pymdownx.highlight:
         anchor_linenums: true
         auto_title: true
