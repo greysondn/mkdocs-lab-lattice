@@ -114,9 +114,56 @@ def signature(symbol:Symbol) -> str:
     return prefix + ret
 
 
-def params_table(symbol:Symbol, doc:Doc|None) -> list[str]:
+ARGS_NAMES = ("Args", "Arguments", "Parameters")
+"""
+Names of the section that describes parameters.
+"""
+
+RETURN_NAMES = ("Returns", "Return", "Yields")
+"""
+Names of the section that describes what comes back.
+"""
+
+
+def label(text:str) -> list[str]:
     """
-    Write the table of a function's parameters.
+    Write the small label that opens a part of an entry, like `args`.
+
+    Args:
+        text: the label
+
+    Returns:
+        Lines of Markdown.
+    """
+    return ['<p class="api-label">' + html.escape(text, quote=False) + "</p>", ""]
+
+
+def block(head:str, text:str) -> list[str]:
+    """
+    Write one entry of an `args`, `returns` or `raises` part: a line naming
+    it, and under it a description of any length.
+
+    Args:
+        head: the line that names it, such as `by:int`
+        text: the description, as Markdown, or an empty string
+
+    Returns:
+        Lines of Markdown.
+    """
+    ret = ['<div class="api-arg" markdown="1">', "", "`" + head + "`", ""]
+
+    if text != "":
+        ret += [text, ""]
+
+    ret += ["</div>", ""]
+
+    return ret
+
+
+def params_lines(symbol:Symbol, doc:Doc|None) -> list[str]:
+    """
+    Write the parameters of a function: each one as `name:Type`, with its
+    description under it.
 
     The names and types come from the signature. The descriptions come from
     the `Args` section. A name in `Args` that is not in the signature is
@@ -133,7 +180,7 @@ def params_table(symbol:Symbol, doc:Doc|None) -> list[str]:
 
     if doc is not None:
         for section in doc.sections:
-            if section.name in ("Args", "Arguments", "Parameters"):
+            if section.name in ARGS_NAMES:
                 described.update({name.lstrip("*"): text for name, text in section.entries})
 
     rows = []
@@ -149,19 +196,35 @@ def params_table(symbol:Symbol, doc:Doc|None) -> list[str]:
             continue
 
         hint = param.annotation or UNKNOWN
-        rows.append((param.star + param.name, hint, described.get(param.name, "")))
+        rows.append((param.star + param.name + ":" + hint, described.get(param.name, "")))
 
     for name, text in described.items():
         if name not in seen:
-            rows.append((name, UNKNOWN, text))
+            rows.append((name + ":" + UNKNOWN, text))
 
     ret = []
 
     if rows:
-        ret = ["| Name | Type | Description |", "| --- | --- | --- |"]
-        ret += ["| `{}` | `{}` | {} |".format(name, hint, cell(text)) for name, hint, text in rows]
+        ret = label("args")
+
+        for head, text in rows:
+            ret += block(head, text)
 
     return ret
+
+
+def returns_lines(symbol:Symbol, text:str) -> list[str]:
+    """
+    Write what a function gives back.
+
+    Args:
+        symbol: a function or method
+        text: the description from the `Returns` section, or an empty string
+
+    Returns:
+        Lines of Markdown.
+    """
+    return label("returns") + block(symbol.returns or UNKNOWN, text)
 
 
 def doc_lines(symbol:Symbol) -> list[str]:
@@ -172,7 +235,8 @@ def doc_lines(symbol:Symbol) -> list[str]:
         symbol: any symbol
 
     Returns:
-        Lines of Markdown: the summary, the body, then the sections.
+        Lines of Markdown: the summary, the body, the parameters, then the
+        other sections in the order they were written.
     """
     doc = symbol.doc
     ret = []
@@ -184,11 +248,15 @@ def doc_lines(symbol:Symbol) -> list[str]:
         if doc.body:
             ret += [doc.body, ""]
 
-    if symbol.kind in ("function", "method"):
-        table = params_table(symbol, doc)
+    function = symbol.kind in ("function", "method")
 
-        if table:
-            ret += table + [""]
+    if function:
+        ret += params_lines(symbol, doc)
+
+    named = doc is not None and any(each.name in RETURN_NAMES for each in doc.sections)
+
+    if function and (not named) and (symbol.returns not in (None, "None")):
+        ret += returns_lines(symbol, "")
 
     if doc is not None:
         for section in doc.sections:
@@ -211,23 +279,19 @@ def section_lines(symbol:Symbol, section) -> list[str]:
     ret = []
     name = section.name
 
-    if name in ("Args", "Arguments", "Parameters"):
+    if name in ARGS_NAMES:
         pass
-    elif name in ("Returns", "Return", "Yields"):
-        hint = symbol.returns or UNKNOWN
-        ret = ["**{}** `{}`".format(name, hint), "", section.text, ""]
-    elif name == "Raises":
-        ret = ["**Raises**", ""]
-        ret += ["- `{}`: {}".format(each, cell(text)) for each, text in section.entries]
-        ret += [""]
+    elif name in RETURN_NAMES:
+        ret = returns_lines(symbol, section.text)
     elif name in LITERAL_SECTIONS:
-        ret = ["**{}**".format(name), "", "```", section.text, "```", ""]
+        ret = label(name) + ["```", section.text, "```", ""]
     elif section.entries:
-        ret = ["**{}**".format(name), ""]
-        ret += ["- `{}`: {}".format(each, cell(text)) for each, text in section.entries]
-        ret += [""]
+        ret = label(name)
+
+        for each, text in section.entries:
+            ret += block(each, text)
     else:
-        ret = ["**{}**".format(name), "", section.text, ""]
+        ret = label(name) + [section.text, ""]
 
     return ret
 
@@ -279,7 +343,7 @@ def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
 
     Args:
         title: the label above the table
-        symbols: the symbols to list, in the order to show them
+        symbols: the symbols to list; they are shown in alphabetical order
         href: a function that gives the link target for a symbol
 
     Returns:
@@ -290,7 +354,7 @@ def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
     if symbols:
         ret = ["**{}**".format(title), "", "| Name | Description |", "| --- | --- |"]
 
-        for symbol in symbols:
+        for symbol in sorted(symbols, key=lambda each: each.name.lower()):
             line = ""
 
             if symbol.doc is not None:
@@ -321,7 +385,24 @@ def signature_block(symbol:Symbol) -> list[str]:
     return ['<pre class="api-sig"><code>' + code + "</code></pre>", ""]
 
 
-def entry_lines(symbol:Symbol, level:int, nested:bool) -> list[str]:
+def kind_line(symbol:Symbol, source:str) -> list[str]:
+    """
+    Write the small line under a heading: what kind of thing it is, and where
+    in the source it is.
+
+    Args:
+        symbol: any symbol
+        source: the source file's path as it should be shown
+
+    Returns:
+        Lines of Markdown.
+    """
+    where = html.escape("{}:{}".format(source, symbol.line), quote=False)
+
+    return ['<p class="api-kind">{} <span class="api-source">{}</span></p>'.format(symbol.kind, where), ""]
+
+
+def entry_lines(symbol:Symbol, level:int, nested:bool, source:str) -> list[str]:
     """
     Write one symbol in full: heading, kind, signature, docs.
 
@@ -329,19 +410,20 @@ def entry_lines(symbol:Symbol, level:int, nested:bool) -> list[str]:
         symbol: any symbol
         level: the heading level for it
         nested: whether to write what it holds, as entries one level down
+        source: the source file's path as it should be shown
 
     Returns:
         Lines of Markdown.
     """
     hashes = "#" * min(level, 6)
     ret = ["{} {} {{#{}}}".format(hashes, symbol.name, symbol.path), ""]
-    ret += [symbol.kind, "{: .api-kind }", ""]
+    ret += kind_line(symbol, source)
     ret += signature_block(symbol)
     ret += doc_lines(symbol)
 
     if nested:
         for member in symbol.members:
-            ret += entry_lines(member, level + 1, True)
+            ret += entry_lines(member, level + 1, True, source)
 
     return ret
 
@@ -360,7 +442,7 @@ def of_kind(symbols:list[Symbol], *kinds:str) -> list[Symbol]:
     return [each for each in symbols if each.kind in kinds]
 
 
-def module_page(module:Symbol, per:str) -> str:
+def module_page(module:Symbol, per:str, source:str) -> str:
     """
     Write the page for a module.
 
@@ -371,6 +453,7 @@ def module_page(module:Symbol, per:str) -> str:
     Args:
         module: the module symbol
         per: `class` or `module`
+        source: the source file's path as it should be shown
 
     Returns:
         The page, as Markdown.
@@ -390,7 +473,8 @@ def module_page(module:Symbol, per:str) -> str:
 
         return ret
 
-    ret = ["# {} {{#{}}}".format(module.name, module.path), "", "module", "{: .api-kind }", ""]
+    ret = ["# {} {{#{}}}".format(module.name, module.path), ""]
+    ret += kind_line(module, source)
     ret += doc_lines(module)
     ret += summary_table("Classes", classes, href)
     ret += summary_table("Functions", functions, href)
@@ -400,30 +484,31 @@ def module_page(module:Symbol, per:str) -> str:
         ret += ["## Classes", ""]
 
         for each in classes:
-            ret += entry_lines(each, 3, True)
+            ret += entry_lines(each, 3, True, source)
 
     if functions:
         ret += ["## Functions", ""]
 
         for each in functions:
-            ret += entry_lines(each, 3, False)
+            ret += entry_lines(each, 3, False, source)
 
     if variables:
         ret += ["## Variables", ""]
 
         for each in variables:
-            ret += entry_lines(each, 3, False)
+            ret += entry_lines(each, 3, False, source)
 
     return "\n".join(ret).rstrip("\n") + "\n"
 
 
-def class_page(cls:Symbol, module:Symbol) -> str:
+def class_page(cls:Symbol, module:Symbol, source:str) -> str:
     """
     Write the page for a class.
 
     Args:
         cls: the class symbol
         module: the module that holds it
+        source: the source file's path as it should be shown
 
     Returns:
         The page, as Markdown: a link back, the signature and docs, tables of
@@ -439,7 +524,8 @@ def class_page(cls:Symbol, module:Symbol) -> str:
         """
         return "#" + symbol.path
 
-    ret = ["# {} {{#{}}}".format(cls.name, cls.path), "", "class", "{: .api-kind }", ""]
+    ret = ["# {} {{#{}}}".format(cls.name, cls.path), ""]
+    ret += kind_line(cls, source)
     ret += ["Module: [{}]({}.md)".format(module.name, module.path), ""]
     ret += signature_block(cls)
     ret += doc_lines(cls)
@@ -452,12 +538,12 @@ def class_page(cls:Symbol, module:Symbol) -> str:
             ret += ["## " + title, ""]
 
             for each in group:
-                ret += entry_lines(each, 3, True)
+                ret += entry_lines(each, 3, True, source)
 
     return "\n".join(ret).rstrip("\n") + "\n"
 
 
-def pages(module:Symbol, per:str, folder:str) -> dict[str, str]:
+def pages(module:Symbol, per:str, folder:str, source:str) -> dict[str, str]:
     """
     Write every page for a module.
 
@@ -466,14 +552,15 @@ def pages(module:Symbol, per:str, folder:str) -> dict[str, str]:
         per: `class` for a page per class plus the module's own, or `module`
             for one page holding everything
         folder: the folder the pages go in, under the docs folder
+        source: the source file's path as it should be shown
 
     Returns:
         A dict from page path to Markdown.
     """
-    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per)}
+    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per, source)}
 
     if per == "class":
         for each in of_kind(module.members, "class"):
-            ret["{}/{}.md".format(folder, each.path)] = class_page(each, module)
+            ret["{}/{}.md".format(folder, each.path)] = class_page(each, module, source)
 
     return ret

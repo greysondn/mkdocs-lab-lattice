@@ -7,6 +7,7 @@ import unittest
 from mkdocs_api import docstring
 from mkdocs_api import python
 from mkdocs_api import render
+from mkdocs_api import tree
 
 SOURCE = b'''"""
 A sample module.
@@ -85,7 +86,15 @@ class TestDocstring(unittest.TestCase):
         """
         doc = docstring.parse("S.\n\nArgs:\n    a: one\n       two\n    b: three\n")
 
-        self.assertEqual(doc.sections[0].entries, [("a", "one two"), ("b", "three")])
+        self.assertEqual(doc.sections[0].entries, [("a", "one\ntwo"), ("b", "three")])
+
+    def test_long_description_keeps_its_structure(self) -> None:
+        """
+        Paragraphs and extra indentation in a description survive.
+        """
+        doc = docstring.parse("S.\n\nArgs:\n    a: first line\n       second\n\n       - item\n    b: next\n")
+
+        self.assertEqual(doc.sections[0].entries[0], ("a", "first line\nsecond\n\n- item"))
 
     def test_no_sections(self) -> None:
         """
@@ -164,8 +173,8 @@ class TestRender(unittest.TestCase):
         Render the sample both ways.
         """
         module = python.read_module(SOURCE, "pkg.sample")
-        self.by_class = render.pages(module, "class", "api")
-        self.by_module = render.pages(module, "module", "api")
+        self.by_class = render.pages(module, "class", "api", "pkg/sample.py")
+        self.by_module = render.pages(module, "module", "api", "pkg/sample.py")
         self.module_page = self.by_class["api/pkg.sample.md"]
         self.class_page = self.by_class["api/pkg.sample.Thing.md"]
         self.whole = self.by_module["api/pkg.sample.md"]
@@ -206,14 +215,37 @@ class TestRender(unittest.TestCase):
         """
         A missing hint reads Unknown, except for self.
         """
-        self.assertIn("| `*rest` | `Unknown` |", self.class_page)
-        self.assertNotIn("| `self` |", self.class_page)
+        self.assertIn("`*rest:Unknown`", self.class_page)
+        self.assertNotIn("`self", self.class_page)
 
-    def test_description_from_args(self) -> None:
+    def test_params_are_labelled_blocks(self) -> None:
         """
-        A parameter gets its description from the Args section.
+        Parameters sit under an args label, each as name:Type with its
+        description under it.
         """
-        self.assertIn("| `by` | `int` | how much, and this wraps with a hanging indent |", self.class_page)
+        self.assertIn('<p class="api-label">args</p>', self.class_page)
+        self.assertIn('<div class="api-arg" markdown="1">\n\n`by:int`\n\nhow much, and this\nwraps with a hanging indent\n\n</div>', self.class_page)
+
+    def test_returns_and_raises_have_labels(self) -> None:
+        """
+        Returns and Raises are labelled parts of the entry.
+        """
+        self.assertIn('<p class="api-label">returns</p>', self.class_page)
+        self.assertIn('<p class="api-label">Raises</p>', self.class_page)
+        self.assertIn("`ValueError`", self.class_page)
+
+    def test_summary_rows_are_alphabetical(self) -> None:
+        """
+        Summary tables are sorted, though the detail is in source order.
+        """
+        self.assertLess(self.class_page.index("[`bare("), self.class_page.index("[`grow("))
+        self.assertLess(self.class_page.index("{#pkg.sample.Thing.grow}"), self.class_page.index("{#pkg.sample.Thing.bare}"))
+
+    def test_source_reference(self) -> None:
+        """
+        A heading is followed by its kind and its file and line.
+        """
+        self.assertIn('<p class="api-kind">method <span class="api-source">pkg/sample.py:25</span></p>', self.class_page)
 
     def test_undocumented_is_signature_only(self) -> None:
         """
@@ -231,7 +263,48 @@ class TestRender(unittest.TestCase):
         """
         An Example section is shown in a block, as written.
         """
-        self.assertIn("**Example**\n\n```\nhelper(1)\n```", self.module_page)
+        self.assertIn('<p class="api-label">Example</p>\n\n```\nhelper(1)\n```', self.module_page)
+
+
+class TestTree(unittest.TestCase):
+    """
+    Building the navigation tree.
+    """
+
+    MODULES = [("pkg.b", ["Zed", "alpha"]), ("pkg.a", []), ("other", ["One"])]
+
+    def test_class_mode(self) -> None:
+        """
+        Packages and modules are sections; a module holds its overview and
+        its classes.
+        """
+        got = tree.build(self.MODULES, "class", "api")
+
+        self.assertEqual(got[0], {"other": [{"Overview": "api/other.md"}, {"One": "api/other.One.md"}]})
+        self.assertEqual(
+            got[1],
+            {"pkg": [
+                {"a": [{"Overview": "api/pkg.a.md"}]},
+                {"b": [{"Overview": "api/pkg.b.md"}, {"alpha": "api/pkg.b.alpha.md"}, {"Zed": "api/pkg.b.Zed.md"}]},
+            ]},
+        )
+
+    def test_module_mode(self) -> None:
+        """
+        A module is a plain page.
+        """
+        got = tree.build(self.MODULES, "module", "api")
+
+        self.assertEqual(got[0], {"other": "api/other.md"})
+        self.assertEqual(got[1], {"pkg": [{"a": "api/pkg.a.md"}, {"b": "api/pkg.b.md"}]})
+
+    def test_package_that_is_also_a_module(self) -> None:
+        """
+        A module with modules under it keeps its own overview first.
+        """
+        got = tree.build([("pkg", []), ("pkg.sub", [])], "module", "api")
+
+        self.assertEqual(got, [{"pkg": [{"Overview": "api/pkg.md"}, {"sub": "api/pkg.sub.md"}]}])
 
 
 class TestSentence(unittest.TestCase):

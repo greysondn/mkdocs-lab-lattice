@@ -45,7 +45,9 @@ def entries(lines:list[str]) -> list[tuple[str, str]]:
 
     A line at the section's own indent that looks like `name: text` starts an
     entry. Any more indented line, or a line that does not look like an
-    entry, continues the one before it (a hanging indent).
+    entry, continues the one before it (a hanging indent). The continuation
+    keeps its lines, and any indentation beyond the hanging indent, so a long
+    description with paragraphs or a list is not squashed into one line.
 
     Args:
         lines: the section's lines, dedented
@@ -53,13 +55,13 @@ def entries(lines:list[str]) -> list[tuple[str, str]]:
     Returns:
         (name, description) pairs in order.
     """
-    ret = []
+    found = []
     base = None
 
     for line in lines:
         if line.strip() == "":
-            if ret and (not ret[-1][1].endswith("\n\n")):
-                ret[-1] = (ret[-1][0], ret[-1][1] + "\n\n")
+            if found:
+                found[-1][2].append("")
         else:
             if base is None:
                 base = indent_of(line)
@@ -67,17 +69,17 @@ def entries(lines:list[str]) -> list[tuple[str, str]]:
             match = ENTRY.match(line.strip())
 
             if (indent_of(line) <= base) and match:
-                ret.append((match.group(1), match.group(2)))
-            elif ret:
-                name, text = ret[-1]
-                joiner = ""
+                found.append([match.group(1), match.group(2), []])
+            elif found:
+                found[-1][2].append(line)
 
-                if text and (not text.endswith("\n\n")):
-                    joiner = " "
+    ret = []
 
-                ret[-1] = (name, text + joiner + line.strip())
+    for name, first, rest in found:
+        more = textwrap.dedent("\n".join(rest)).strip("\n")
+        ret.append((name, "\n".join(each for each in (first, more) if each != "")))
 
-    return [(name, text.strip()) for name, text in ret]
+    return ret
 
 
 def parse(raw:str) -> Doc:

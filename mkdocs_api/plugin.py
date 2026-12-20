@@ -1,6 +1,7 @@
 """
 The `api` MkDocs plugin.
 """
+import os
 from pathlib import Path
 
 from mkdocs.config import base
@@ -13,6 +14,7 @@ from mkdocs.structure.files import Files
 
 from mkdocs_api import python
 from mkdocs_api import render
+from mkdocs_api import tree
 
 LOG = get_plugin_logger("api")
 """
@@ -44,6 +46,19 @@ class ApiConfig(base.Config):
     module's page lists what it owns. `module`: a module is one page.
     """
 
+    source_root = config_options.Type(str, default="")
+    """
+    The folder that source paths are shown relative to, relative to
+    `mkdocs.yaml`. Empty means the folder `mkdocs.yaml` is in.
+    """
+
+    nav_title = config_options.Type(str, default="API")
+    """
+    The title of the navigation section the API pages are added to. If the
+    project's `nav` already has a list under this title, the pages are added
+    to it; otherwise a section is added at the end.
+    """
+
 
 class ApiPlugin(BasePlugin[ApiConfig]):
     """
@@ -54,9 +69,10 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
     def on_config(self, config:MkDocsConfig) -> MkDocsConfig:
         """
-        Make sure the Markdown extension the pages need is on.
+        Make sure the Markdown extensions the pages need are on.
 
-        The headings carry their dotted path as an id, written `{#id}`.
+        The headings carry their dotted path as an id, written `{#id}`, and
+        each parameter is a block with Markdown inside it.
 
         Args:
             config: the project's configuration
@@ -64,8 +80,9 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         Returns:
             The configuration.
         """
-        if "attr_list" not in config.markdown_extensions:
-            config.markdown_extensions.append("attr_list")
+        for name in ("attr_list", "md_in_html"):
+            if name not in config.markdown_extensions:
+                config.markdown_extensions.append(name)
 
         return config
 
@@ -81,6 +98,8 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             The files.
         """
         base_folder = Path(config.config_file_path).parent
+        root = (base_folder / self.config.source_root).resolve()
+        found = []
 
         for entry in self.config.modules:
             path = base_folder / entry["file"]
@@ -90,9 +109,36 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             else:
                 name = entry.get("name", path.stem)
                 module = python.read_module(path.read_bytes(), name)
-                made = render.pages(module, self.config.page_per, self.config.folder)
+                shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
+                made = render.pages(module, self.config.page_per, self.config.folder, shown)
 
                 for page, text in made.items():
                     files.append(File.generated(config, page, content=text))
 
+                found.append((name, [each.name for each in module.members if each.kind == "class"]))
+
+        self.add_to_nav(config, found)
+
         return files
+
+    def add_to_nav(self, config:MkDocsConfig, found:list[tuple[str, list[str]]]) -> None:
+        """
+        Add the API pages to the navigation as a tree of packages, modules
+        and classes.
+
+        Args:
+            config: the project's configuration
+            found: each module's dotted name and the names of its classes
+        """
+        entries = tree.build(found, self.config.page_per, self.config.folder)
+
+        if (config.nav is None) or (not entries):
+            return
+
+        for item in config.nav:
+            if isinstance(item, dict) and isinstance(item.get(self.config.nav_title), list):
+                item[self.config.nav_title].extend(entries)
+
+                return
+
+        config.nav.append({self.config.nav_title: entries})

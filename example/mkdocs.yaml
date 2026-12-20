@@ -28,6 +28,7 @@ plugins:
                 - Source: https://example.invalid/
     - provenance
     - api:
+        source_root: ..
         modules:
             - file: ../mkdocs_header_menu/plugin.py
               name: mkdocs_header_menu.plugin
@@ -63,8 +64,6 @@ nav:
         - A long page: long.md
     - Examples:
         - Chat threads: chats.md
-    - API:
-        - Header menu plugin: api/mkdocs_header_menu.plugin.md
     - About: about.md
 
 markdown_extensions:
