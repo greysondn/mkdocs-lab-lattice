@@ -19,6 +19,29 @@
     // Counts navigations, so an answer that arrives late can be ignored.
     let ticket = 0;
 
+    // The address the page's outer parts (header, footer) were rendered for.
+    // They are not swapped, so their relative links stay relative to it.
+    const shellAddress = window.location.href;
+
+    /**
+     * Work out where a link really goes. A relative address is relative to
+     * the page its markup came from, which is the current page for what a
+     * swap replaced and the first page for everything else, and the browser
+     * only knows the current one.
+     *
+     * @param {Element} anchor the link
+     * @returns {URL} the address the link was written for
+     */
+    function targetOf(anchor) {
+        let base = shellAddress;
+
+        if (anchor.closest(".site-body, [data-instant-swap]") !== null) {
+            base = window.location.href;
+        }
+
+        return new URL(anchor.getAttribute("href"), base);
+    }
+
     /**
      * Find this site's root, from the address the page names.
      *
@@ -39,12 +62,12 @@
      * Tell whether a click on a link should be handled here.
      *
      * @param {Element} anchor the link
+     * @param {URL} url where the link goes
      * @param {MouseEvent} event the click, or null when only checking
      * @returns {boolean} true for a plain click on a link to another page of
      *          this site
      */
-    function isInstantLink(anchor, event) {
-        const url = new URL(anchor.href, window.location.href);
+    function isInstantLink(anchor, url, event) {
         const last = url.pathname.split("/").pop();
         let ret = false;
 
@@ -161,6 +184,21 @@
     }
 
     /**
+     * Take the address off every link in a part of the page that a swap is
+     * removing. A press that began on one of them can still end as a click on
+     * it after it is gone, and the browser would follow its relative address
+     * from the new page (`how/` becomes `how/how/`). Without an address the
+     * click does nothing.
+     *
+     * @param {Element} removed the part being replaced
+     */
+    function retire(removed) {
+        for (const anchor of removed.querySelectorAll("a[href]")) {
+            anchor.removeAttribute("href");
+        }
+    }
+
+    /**
      * Put a fetched page on screen.
      *
      * @param {string} html the new page's HTML
@@ -176,6 +214,7 @@
         if ((body !== null) && (incoming !== null)) {
             document.title = next.title;
             document.body.className = next.body.className;
+            retire(body);
             body.replaceWith(document.adoptNode(incoming));
 
             // Parts of the page outside `.site-body` that depend on the page
@@ -184,6 +223,7 @@
                 const old = document.querySelector('[data-instant-swap="' + fresh.dataset.instantSwap + '"]');
 
                 if (old !== null) {
+                    retire(old);
                     old.replaceWith(document.adoptNode(fresh));
                 }
             }
@@ -260,9 +300,18 @@
             document.addEventListener("click", function (event) {
                 const anchor = event.target.closest("a[href]");
 
-                if ((anchor !== null) && (isInstantLink(anchor, event))) {
-                    event.preventDefault();
-                    go(anchor.href, true, 0);
+                if (anchor !== null) {
+                    const url = targetOf(anchor);
+
+                    if (isInstantLink(anchor, url, event)) {
+                        event.preventDefault();
+                        go(url.href, true, 0);
+                    } else if ((url.href !== anchor.href) && (!anchor.hasAttribute("target")) && (event.button === 0)) {
+                        // The browser would resolve the link against the
+                        // wrong page, so send it where it was meant to go.
+                        event.preventDefault();
+                        window.location.assign(url.href);
+                    }
                 }
             });
 
@@ -270,8 +319,12 @@
             const prefetch = function (event) {
                 const anchor = event.target.closest("a[href]");
 
-                if ((anchor !== null) && (isInstantLink(anchor, null))) {
-                    fetchPage(new URL(anchor.href, window.location.href).href).catch(function () {});
+                if (anchor !== null) {
+                    const url = targetOf(anchor);
+
+                    if (isInstantLink(anchor, url, null)) {
+                        fetchPage(url.href).catch(function () {});
+                    }
                 }
             };
 
