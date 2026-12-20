@@ -40,7 +40,7 @@ The same plugin credits every block of every page from `git blame`. The icon in 
 - The icon shows the person who wrote most of the block. The person comes from `extra.people`, matched on commit emails. See [Add people](people.md).
 - The `icons` option sets the fallback characters for `human`, `model` and `locked`, for a person with no icon of their own.
 
-Generated pages, and files git does not track, have no provenance. Hover is the only way in: there is no keyboard path, which was a decision. Below 760px wide the margin icon is hidden.
+Generated pages, and files git does not track, have no provenance. Hover is the only way in: there is no keyboard path, which was a decision. Below 760px wide the margin icon is hidden. The details open below the icon and can cover the text under them.
 
 !!! warning "History"
     Blame needs the repository's full history. A shallow clone credits every line to one commit. In CI, check out with `fetch-depth: 0`.

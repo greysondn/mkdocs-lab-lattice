@@ -14,6 +14,8 @@ The pages here explain choices. They are not steps and not lookups. Where a choi
 - [Why blame](provenance.md)
 - [Why read code with tree-sitter](api.md)
 - [Why the features are separate](features.md)
+- [Why the pages are laid out this way](layout.md)
+- [Why this site documents itself](docs.md)
 
 ## How this site is arranged
 

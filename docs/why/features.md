@@ -15,10 +15,6 @@ The reason is that any of them can be moved into a plugin of its own later witho
 
 Instant navigation swaps the page body without a reload, so scripts re-initialize on a `lablattice:pagechange` event. A link with `data-no-instant` is skipped. Anything in the header that depends on the page marks itself `data-instant-swap`.
 
-## The layout
-
-The left navigation is sticky and its sections fold. Below 1180px the contents column is hidden, and below 760px the layout stacks and a Menu button folds the navigation. Those breakpoints were chosen by eye and are not a design.
-
 ## Where the theme stops
 
 The theme does not write what a project says about itself. A slash page that is missing is a warning and not a placeholder. It does not decide who counts as a model, and it does not pick colors for a person that the project has not given it.

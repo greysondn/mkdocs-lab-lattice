@@ -165,6 +165,8 @@ nav:
         - Why blame: why/provenance.md
         - Why read code with tree-sitter: why/api.md
         - Why the features are separate: why/features.md
+        - Why the pages are laid out this way: why/layout.md
+        - Why this site documents itself: why/docs.md
     - API:
         - reference/index.md
         - Theme settings: reference/theme.md
