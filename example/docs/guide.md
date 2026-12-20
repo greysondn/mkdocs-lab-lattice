@@ -50,3 +50,18 @@ flowchart LR
 
 ??? reviewer "reviewer - Folded"
     A person's folded box.
+
+## A railroad diagram
+
+Mermaid draws these too. Write a `mermaid` fence that starts with `railroad-ebnf`.
+
+```mermaid
+railroad-ebnf
+title "Arithmetic"
+
+expression = term ( ( "+" | "-" ) term )* ;
+term = factor ( ( "*" | "/" ) factor )* ;
+factor = number | "(" expression ")" ;
+number = digit+ ;
+digit = "0" | "1" | "2" | "3" ;
+```

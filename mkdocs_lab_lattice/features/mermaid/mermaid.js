@@ -67,7 +67,21 @@
             textColor: color("--ink"),
             noteBkgColor: color("--surface-3"),
             noteTextColor: color("--ink"),
-            fontFamily: style.getPropertyValue("--font-body").trim()
+            fontFamily: style.getPropertyValue("--font-body").trim(),
+
+            // Railroad diagrams: nonterminals are boxes, terminals are the
+            // literal text, so they get the info and success roles' fills.
+            railroadLineColor: color("--ink-muted"),
+            railroadMarkerFill: color("--ink-muted"),
+            railroadRuleNameColor: color("--ink"),
+            railroadNonTerminalFill: color("--surface-3"),
+            railroadNonTerminalStroke: color("--outline-5"),
+            railroadNonTerminalTextColor: color("--ink"),
+            railroadTerminalFill: color("--info-fill"),
+            railroadTerminalStroke: color("--info-accent"),
+            railroadTerminalTextColor: color("--ink"),
+            railroadSpecialFill: color("--warning-fill"),
+            railroadSpecialStroke: color("--warning-accent")
         };
     }
 
