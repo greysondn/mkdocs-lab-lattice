@@ -132,15 +132,15 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             A dict for each module that could be read, with `name`, `module`
             (the symbol), `path` (the file) and `shown` (its path as shown).
         """
-        ret = []
+        ret:list[dict] = []
 
         for entry in self.config.modules:
-            path = base_folder / entry["file"]
+            path:Path = base_folder / entry["file"]
 
-            if not path.is_file():
+            if (not path.is_file()):
                 LOG.warning("No such file: %s", path)
             else:
-                name = entry.get("name", path.stem)
+                name:str = entry.get("name", path.stem)
                 module = python.read_module(path.read_bytes(), name)
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
 
