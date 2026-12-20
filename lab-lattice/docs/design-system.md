@@ -61,6 +61,22 @@ Set body text in `ink` (`neutral-95`) on `surface-0` through `surface-4`; it rea
 
 The grey ramp `neutral-0` to `neutral-100` is the complete set the surfaces draw from; it does not use the hue ramps' lightness set.
 
+## Light variant
+
+Set `data-theme="light"` on the root element (`<html>`) to switch to the light variant. Without it the page is dark. `tokens.css` carries both; a component needs nothing extra. In `tokens.json` each token that changes has a `light` value next to its `default` one.
+
+The variant is the same colors with the lightness ramp inverted: a color at lightness L in the dark variant is at 100 minus L in the light one. The surfaces and the text follow from that, because the neutral ramp itself is inverted, so in the light variant `neutral-5` is L 95 and `neutral-95` is L 5. The names stay as they are, so `surface-0` is still `neutral-5` and is now the lightest grey. Every role (fill, outline, accent, hover and pressed), the link, focus and selected colors and the syntax colors are inverted the same way. A point exists on the lattice for each of them, because the ramps are symmetrical at the lightnesses used.
+
+What does not change: the hue ramps themselves, the skin tones, spacing, corners and fonts.
+
+What to know:
+
+- The variant is functional, not tuned. The system was never made for a light page, and some colors are loud on it (the cyan `greysondn` box especially).
+- The contrast ratios quoted elsewhere in these docs were measured on the dark variant. They have not been measured on the light one, so do not claim them for it.
+- Interaction states keep their meaning: hover moves toward the text color and pressed moves away from it. That makes hover one step darker and pressed one step lighter in the light variant.
+- The shadow tokens follow the inverted neutrals, so they come out lighter than their fill. Shadows still do not exist by default.
+- The rules in "Surfaces" are written for the dark variant: "brighter" there means "further from the page color" in the light one.
+
 ## Spacing rules
 
 Spacing steps are `space-0.25` (4px), `space-0.5` (8px), `space-1` (16px), `space-2` (32px), `space-3` (48px) and `space-4` (64px). Three rules say which to use:
@@ -276,7 +292,7 @@ When you deviate, do it narrowly, say so in a comment or the commit message, and
 
 ## Not yet defined
 
-There is no light theme and there will not be one: the system is dark only. The components so far are the cover, palette, surfaces, color picker, admonition, button, input, content box and code block. Accessibility requirements are not defined yet, beyond the contrast figures noted with the colors. Add what is missing on the lattice from the ramps above, naming the ramp token each one points to. Hue ramps read at their best on `surface-0` and `surface-1`; check a ramp step against the surface it sits on before using it for text. Spacing runs `space-0.25` to `space-4` at 4, 8, 16, 32, 48 and 64px, and `radius-1` (8px) is the standard corner radius for everything. Four type roles are assigned: body text in `body` (Bitter), display in `display` (Chelsea Market), code in `mono` (Hack) and the `greysondn` box in `greysondn` (Fuzzy Bubbles).
+The system is dark by default. A functional light variant exists (see "Light variant"); it has not been tuned for looks. The components so far are the cover, palette, surfaces, color picker, admonition, button, input, content box and code block. Accessibility requirements are not defined yet, beyond the contrast figures noted with the colors. Add what is missing on the lattice from the ramps above, naming the ramp token each one points to. Hue ramps read at their best on `surface-0` and `surface-1`; check a ramp step against the surface it sits on before using it for text. Spacing runs `space-0.25` to `space-4` at 4, 8, 16, 32, 48 and 64px, and `radius-1` (8px) is the standard corner radius for everything. Four type roles are assigned: body text in `body` (Bitter), display in `display` (Chelsea Market), code in `mono` (Hack) and the `greysondn` box in `greysondn` (Fuzzy Bubbles).
 
 ---
 

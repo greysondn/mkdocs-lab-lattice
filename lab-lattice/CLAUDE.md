@@ -1,6 +1,6 @@
 # Lab Lattice (design system)
 
-Use this system for any UI, page, doc or graphic in this project, unless told otherwise. Dark only.
+Use this system for any UI, page, doc or graphic in this project, unless told otherwise. Dark by default; there is also a light variant (see "Light variant" in `lab-lattice/docs/design-system.md`), switched on with `data-theme="light"` on the root element.
 
 ## Load it
 - Link `lab-lattice/tokens.css` first, then `lab-lattice/components/bundle.css`, then (if you need JS) `lab-lattice/components/bundle.js`.

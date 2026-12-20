@@ -2,6 +2,7 @@
 <link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
 <style>main{max-width:680px;margin:0 auto;padding:var(--space-1)}main>*+*{margin-top:var(--space-0\.5)}h2{margin-top:var(--space-1)}</style></head><body><main>
 <h1>Lab Lattice</h1>
+<button class="button" id="lights" type="button">Switch to light</button>
 <div class="admonition admonition-info" role="note"><div class="admonition-title">Info</div><div class="admonition-body">Every color is a point on one lightness-first grid.</div></div>
 <div class="admonition admonition-greysondn" role="note"><div class="admonition-title">Greysondn</div><div class="admonition-body">My own thoughts go in this one.</div></div>
 <h2>Controls</h2>
@@ -10,4 +11,21 @@
 <div class="content-box">Level 1<div class="content-box content-box-2">Level 2</div></div>
 <h2>Code</h2><div id="code"></div>
 </main><script src="components/bundle.js"></script>
-<script>LabLattice.CodeBlock.mount(document.getElementById("code"),'class Pit:\n    def __init__(self, name: str):\n        self.count = 0  # stones\n        self.name = f"pit-{name}"',{lang:"python",lineNumbers:true});</script></body></html>
+<script>LabLattice.CodeBlock.mount(document.getElementById("code"),'class Pit:\n    def __init__(self, name: str):\n        self.count = 0  # stones\n        self.name = f"pit-{name}"',{lang:"python",lineNumbers:true});</script><script>
+/* Switches between the dark default and the light variant (data-theme="light" on the root element). */
+(function () {
+    const button = document.getElementById("lights");
+    const root = document.documentElement;
+
+    button.addEventListener("click", function () {
+        if (root.dataset.theme === "light") {
+            root.dataset.theme = "dark";
+            button.textContent = "Switch to light";
+        } else {
+            root.dataset.theme = "light";
+            button.textContent = "Switch to dark";
+        }
+    });
+})();
+</script>
+</body></html>

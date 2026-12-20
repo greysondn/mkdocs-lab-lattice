@@ -56,6 +56,8 @@ The roles as used so far: info while running, success when finished, warning whe
 
 ## Light variant
 
-Lab Lattice is dark only. The owner wants a light variant, for the documentation theme (see `documentation/CLAUDE.md`). The approach they chose: the same colors, with the lightness ramp inverted. It is not designed or built yet.
+The light variant is built (see "Light variant" in `docs/design-system.md`) and works, but is not tuned. Still to do, if the owner wants it:
 
-The system was never made for a light theme, so the owner expects it to be functional, not pretty. Do not add light tokens until the owner asks for the work.
+- Measure contrast on the light variant. The ratios in the docs are all dark-variant numbers.
+- Soften the loud colors, the cyan `greysondn` box first. The owner expects functional, not pretty, so this is optional.
+- Check the color picker and the Kenney assets on a light page. Only the tokens and the components in `demo.html` were checked.
