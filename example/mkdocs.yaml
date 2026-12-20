@@ -16,6 +16,11 @@ plugins:
     - selfhost-check
     - social-cards
     - tags
+    - slashpages:
+        pages:
+            - about
+            - colophon
+            - changelog
     - robust-chat
 
 extra:

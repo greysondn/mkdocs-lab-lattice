@@ -30,6 +30,7 @@
     {% include "features/nav/head.html" %}
     {% include "features/headernav/head.html" %}
     {% include "features/tags/head.html" %}
+    {% include "features/slashpages/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -103,8 +104,11 @@
     </div>
 
     {% block footer %}
-        {% if config.copyright %}
-            <footer class="site-footer">{{ config.copyright }}</footer>
+        {% if config.copyright or slash_links %}
+            <footer class="site-footer">
+                {% include "features/slashpages/footer.html" %}
+                {% if config.copyright %}{{ config.copyright }}{% endif %}
+            </footer>
         {% endif %}
     {% endblock %}
     {% include "features/instant/foot.html" %}

@@ -1,0 +1,14 @@
+{#-
+    Slash pages feature: links to the site's slash pages, in the footer.
+    Reads `slash_links`, which the `slashpages` plugin puts in every page's
+    context, and shows nothing without it.
+-#}
+{% if slash_links %}
+    <nav class="slash-links" aria-label="About this site">
+        <ul>
+            {% for link in slash_links %}
+                <li><a href="{{ link.url }}" title="{{ link.title }}">{{ link.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}
