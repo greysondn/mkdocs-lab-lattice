@@ -1,0 +1,40 @@
+{#-
+    Palette feature: the dark and light variants of Lab Lattice, and the
+    "lights" switch. Self-contained: it reads only `config.theme.palette`.
+    This partial runs before the page is drawn, so the page never flashes the
+    wrong palette. Without JavaScript the page stays dark.
+-#}
+<link rel="stylesheet" href="{{ 'features/palette/palette.css'|url }}">
+<script>
+(function () {
+    "use strict";
+
+    const OFFERED = {{ config.theme.palette|tojson }};
+    const KEY = "lab-lattice.palette";
+
+    /*
+     * Pick the palette: the visitor's saved choice if it is offered, else
+     * their system setting when both are offered, else the first offered.
+     */
+    function choose() {
+        let ret = OFFERED[0];
+        let saved = null;
+
+        try {
+            saved = window.localStorage.getItem(KEY);
+        } catch (error) {
+            saved = null;
+        }
+
+        if (OFFERED.includes(saved)) {
+            ret = saved;
+        } else if ((OFFERED.length > 1) && (window.matchMedia("(prefers-color-scheme: light)").matches)) {
+            ret = "light";
+        }
+
+        return ret;
+    }
+
+    document.documentElement.dataset.theme = choose();
+})();
+</script>

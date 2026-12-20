@@ -7,6 +7,9 @@ Early days: a layout, a navigation list and two page kinds (`main.html` and `kin
 ```yaml
 theme:
     name: lab-lattice
+    palette:        # optional: dark (default), light, or both for a lights switch
+        - dark
+        - light
 ```
 
 Try it with `example/`.

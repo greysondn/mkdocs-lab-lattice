@@ -1,0 +1,11 @@
+{#- The "lights" switch. Shown only when both palettes are offered. -#}
+{% if ("dark" in config.theme.palette) and ("light" in config.theme.palette) %}
+    <button type="button" class="button palette-toggle" aria-label="Turn on the lights" title="Turn on the lights">
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+    </button>
+{% endif %}

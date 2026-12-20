@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="{{ 'lab-lattice/tokens.css'|url }}">
     <link rel="stylesheet" href="{{ 'lab-lattice/components/bundle.css'|url }}">
     <link rel="stylesheet" href="{{ 'theme.css'|url }}">
+    {% include "features/palette/head.html" %}
     {% include "features/toc/head.html" %}
     {% include "features/code/head.html" %}
     {% for path in config.extra_css %}
@@ -28,6 +29,7 @@
             <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
                 {{- config.site_name -}}
             </a>
+            {% include "features/palette/button.html" %}
         </header>
     {% endblock %}
 
@@ -75,6 +77,7 @@
             <footer class="site-footer">{{ config.copyright }}</footer>
         {% endif %}
     {% endblock %}
+    {% include "features/palette/foot.html" %}
     {% include "features/toc/foot.html" %}
     {% include "features/code/foot.html" %}
 </body>

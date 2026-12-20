@@ -3,6 +3,9 @@ copyright: A sample site for trying the theme.
 
 theme:
     name: lab-lattice
+    palette:
+        - dark
+        - light
 
 plugins:
     - search

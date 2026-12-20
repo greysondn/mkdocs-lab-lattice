@@ -2,3 +2,9 @@
 extends: null
 static_templates:
     - 404.html
+
+# The palettes the site offers: `dark`, `light`, or both. With both, the page
+# follows the visitor's system setting until they use the lights switch, and
+# the switch remembers their choice. With one, there is no switch.
+palette:
+    - dark

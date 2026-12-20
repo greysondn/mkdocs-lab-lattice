@@ -50,6 +50,9 @@ pre {
 }
 
 .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: var(--space-0\.5) var(--space-1);
     background: var(--surface-1);
     border-bottom: 1px solid var(--outline-1);
