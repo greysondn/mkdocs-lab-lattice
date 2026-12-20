@@ -24,6 +24,7 @@
     {% include "features/toc/head.html" %}
     {% include "features/code/head.html" %}
     {% include "features/versions/head.html" %}
+    {% include "features/mermaid/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -92,5 +93,6 @@
     {% include "features/toc/foot.html" %}
     {% include "features/code/foot.html" %}
     {% include "features/versions/foot.html" %}
+    {% include "features/mermaid/foot.html" %}
 </body>
 </html>

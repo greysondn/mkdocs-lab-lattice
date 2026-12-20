@@ -1,0 +1,8 @@
+{#-
+    Mermaid feature. Self-contained: this folder, with Mermaid itself in
+    `vendor/` so no diagram ever calls out to a third-party host. The library
+    is fetched only on a page that has a diagram. It looks for
+    `<pre class="mermaid">`, which `pymdownx.superfences` produces from a
+    custom fence (see the README).
+-#}
+<script src="{{ 'features/mermaid/mermaid.js'|url }}" data-library="{{ 'features/mermaid/vendor/mermaid.min.js'|url }}" defer></script>
