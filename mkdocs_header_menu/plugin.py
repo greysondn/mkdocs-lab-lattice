@@ -48,7 +48,7 @@ class HeaderMenuPlugin(BasePlugin[HeaderMenuConfig]):
                     - Source: https://example.invalid/repo
 
     See also:
-        example/docs/guide.md: The example guide, which uses the menu
+        docs/how/header-menu.md: How to build the menu
         mkdocs_header_menu.resolve.resolve: How the entries are resolved
     """
 

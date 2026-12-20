@@ -75,8 +75,8 @@ instead of editing it, and the provenance icon says so.
 
 ## The API pages
 
-The header menu is resolved by [`resolve`][mkdocs_header_menu.resolve.resolve] and
-configured through [`HeaderMenuPlugin`][mkdocs_header_menu.plugin.HeaderMenuPlugin].
+A board's size is kept in range by [`clamp`][sample.util.clamp], and the board
+itself is [`Board`][sample.board.Board].
 Those links name a symbol, not a page, so they keep working if the API pages are
 arranged differently.
 
