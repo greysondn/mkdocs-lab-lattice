@@ -1,0 +1,2 @@
+# Vendored files stay byte for byte as they came.
+mkdocs_lab_lattice/features/*/vendor/** -text
