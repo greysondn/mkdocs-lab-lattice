@@ -1,0 +1,10 @@
+<h1>Search</h1>
+<form class="search-form search-page-form" action="{{ 'search.html'|url }}" method="get" role="search">
+    <label class="visually-hidden" for="search-input">Search the docs</label>
+    <input id="search-input" class="input" type="search" name="q" autocomplete="off"
+           placeholder="Search the docs">
+    <button class="button" type="submit">Search</button>
+</form>
+<p id="search-status" role="status" aria-live="polite"></p>
+<div id="search-results" data-worker="{{ 'search/worker.js'|url }}"></div>
+<noscript><p>Search needs JavaScript.</p></noscript>

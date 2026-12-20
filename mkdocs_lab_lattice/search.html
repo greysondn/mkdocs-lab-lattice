@@ -1,0 +1,12 @@
+{#- The search page. Pages link here with `?q=...`, so a search can be shared. -#}
+{% extends "base.html" %}
+
+{% block title %}Search - {{ config.site_name }}{% endblock %}
+
+{% block body_class %}kind-search{% endblock %}
+
+{% block toc %}{% endblock %}
+
+{% block content %}
+    {% include "features/search/results.html" %}
+{% endblock %}

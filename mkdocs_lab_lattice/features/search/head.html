@@ -1,0 +1,8 @@
+{#-
+    Search feature. Self-contained: this folder, plus the `search` plugin's
+    own worker and lunr.js, which it copies into the built site. The theme
+    option `include_search_page` makes the plugin render `search.html`.
+-#}
+{% if "search" in config.plugins %}
+    <link rel="stylesheet" href="{{ 'features/search/search.css'|url }}">
+{% endif %}

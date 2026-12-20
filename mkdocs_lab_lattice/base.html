@@ -4,11 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
-        {%- if page and page.title and (not page.is_homepage) -%}
-            {{ page.title }} - {{ config.site_name }}
-        {%- else -%}
-            {{ config.site_name }}
-        {%- endif -%}
+        {%- block title -%}
+            {%- if page and page.title and (not page.is_homepage) -%}
+                {{ page.title }} - {{ config.site_name }}
+            {%- else -%}
+                {{ config.site_name }}
+            {%- endif -%}
+        {%- endblock -%}
     </title>
     {% if config.site_description %}
         <meta name="description" content="{{ config.site_description }}">
@@ -17,6 +19,7 @@
     <link rel="stylesheet" href="{{ 'lab-lattice/components/bundle.css'|url }}">
     <link rel="stylesheet" href="{{ 'theme.css'|url }}">
     {% include "features/palette/head.html" %}
+    {% include "features/search/head.html" %}
     {% include "features/toc/head.html" %}
     {% include "features/code/head.html" %}
     {% for path in config.extra_css %}
@@ -29,7 +32,10 @@
             <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
                 {{- config.site_name -}}
             </a>
-            {% include "features/palette/button.html" %}
+            <div class="site-tools">
+                {% include "features/search/form.html" %}
+                {% include "features/palette/button.html" %}
+            </div>
         </header>
     {% endblock %}
 
@@ -78,6 +84,7 @@
         {% endif %}
     {% endblock %}
     {% include "features/palette/foot.html" %}
+    {% include "features/search/foot.html" %}
     {% include "features/toc/foot.html" %}
     {% include "features/code/foot.html" %}
 </body>

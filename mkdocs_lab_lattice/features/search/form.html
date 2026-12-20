@@ -1,0 +1,8 @@
+{#- The search field in the header. It sends the visitor to the search page. -#}
+{% if "search" in config.plugins %}
+    <form class="search-form" action="{{ 'search.html'|url }}" method="get" role="search">
+        <label class="visually-hidden" for="search-field">Search the docs</label>
+        <input id="search-field" class="input search-field" type="search" name="q"
+               placeholder="Search (press /)" autocomplete="off">
+    </form>
+{% endif %}
