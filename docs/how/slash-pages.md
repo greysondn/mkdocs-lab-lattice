@@ -18,7 +18,7 @@ plugins:
             - colophon
 ```
 
-The names it knows are `about`, `ai`, `changelog`, `colophon`, `contact`, `faq`, `privacy` and `roadmap`. The owner chose them, after slashpages.net.
+The names it knows are `about`, `ai`, `changelog`, `colophon`, `contact`, `faq`, `ideas`, `privacy` and `roadmap`. The owner chose them, after slashpages.net.
 
 ## Who writes them
 

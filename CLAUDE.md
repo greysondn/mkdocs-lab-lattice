@@ -1,6 +1,6 @@
 # mkdocs-lab-lattice
 
-A MkDocs theme in the Lab Lattice design system. It replaces `mkdocs-material` in the owner's projects. The plan, the decisions and the wish list are in the owner's standards repo, `documentation/` (`CLAUDE.md` and `wanted.md` there). Read them before changing anything.
+A MkDocs theme in the Lab Lattice design system. It replaces `mkdocs-material` in the owner's projects. The plan and the decisions are in the owner's standards repo, `documentation/CLAUDE.md`. Read it before changing anything. What the owner wants and has not built is the site's `/ideas` page (`docs/ideas.md`).
 
 What the theme and its plugins do, how to use them and why they are built as they are is in the documentation site, which is the only place for it: <https://greysondn.github.io/mkdocs-lab-lattice/>. Its source is `docs/` and `mkdocs.yaml`. This file holds only the rules for working in the repo. Do not describe a feature here; describe it on its page.
 

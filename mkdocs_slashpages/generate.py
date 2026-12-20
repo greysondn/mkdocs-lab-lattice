@@ -13,6 +13,7 @@ KNOWN = {
     "colophon": "How this site is made.",
     "contact": "How to reach the people behind it.",
     "faq": "Questions that come up often.",
+    "ideas": "What is wanted and not built yet.",
     "privacy": "What this site collects, if anything.",
     "roadmap": "What is planned.",
 }

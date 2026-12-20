@@ -50,7 +50,7 @@ class SlashPagesConfig(base.Config):
     pages = config_options.Type(list, default=[])
     """
     The slash pages this site has, by name: `about`, `ai`, `changelog`,
-    `colophon`, `contact`, `faq`, `privacy`, `roadmap`.
+    `colophon`, `contact`, `faq`, `ideas`, `privacy`, `roadmap`.
     """
 
     changelog_file = config_options.Type(str, default="")

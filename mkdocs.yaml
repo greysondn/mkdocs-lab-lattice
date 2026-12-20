@@ -126,6 +126,7 @@ plugins:
             - about
             - ai
             - colophon
+            - ideas
     - robust-chat
 
 extra:
