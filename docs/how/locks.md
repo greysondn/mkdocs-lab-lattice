@@ -7,7 +7,7 @@ description: Mark a passage that models must not change, and see who wrote what.
 
 # Lock a passage
 
-A lock marker tells a model editing the page to leave a passage alone. The marker is an HTML comment in the page's Markdown, on a line of its own, so it works wherever the Markdown does.
+A lock marker tells a model editing the page to leave a passage alone. The marker is an HTML comment in the page's Markdown, on a line of its own, so it works wherever the Markdown does. An HTML comment is hidden from readers and shown to models, which is the audience this one is for.
 
 ```markdown
 <!-- ai-lock: Wording agreed with the owner. -->
@@ -29,7 +29,7 @@ The `provenance` plugin reads the markers when the site is built. It does not st
 - a closing marker with no opening one, and
 - a model changing text inside a lock after the marker was written.
 
-With `--strict` a warning fails the build. The marker tells the model. The warning tells everyone else afterward.
+With `--strict` a warning fails the build.
 
 ## Who wrote what
 

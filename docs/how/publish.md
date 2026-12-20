@@ -10,7 +10,7 @@ description: Build with GitHub Actions and publish to the gh-pages branch with m
 
 This site is published by a workflow, `.github/workflows/docs.yaml`, that runs on every push to `main` and can be started by hand. It does the following.
 
-1. Checks out the whole history. Provenance and API pages read `git blame`, and a shallow clone has one commit to credit.
+1. Checks out the whole history. Provenance and API pages read `git blame`, and the default checkout is a shallow clone of one commit, which credits every line to whoever made it.
 2. Installs Python, the theme and the packages the site needs.
 3. Runs the tests under coverage, so that the coverage page has a report.
 4. Builds the site with `mkdocs build --strict`. Any warning fails the job.
@@ -20,7 +20,7 @@ The names `dev` and `latest` are first choices. When you start tagging releases,
 
 ## Set up the repository
 
-1. In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". The default is read-only. The publish step is not.
+1. In the repository's Settings, under Actions, then General, set Workflow permissions to "Read and write permissions". The default lets a workflow whose job is to push a branch read it.
 2. After the first run has created the `gh-pages` branch, go to Settings, then Pages, and set the source to "Deploy from a branch", branch `gh-pages`, folder `/ (root)`.
 3. Set `site_url` in `mkdocs.yaml` to `https://<user>.github.io/<repository>/`.
 

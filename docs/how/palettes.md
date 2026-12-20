@@ -25,4 +25,4 @@ theme:
 
 With both, the page follows the visitor's system setting until they use the switch. After that it uses their choice, which is kept in the browser's `localStorage`. Without JavaScript the page stays dark.
 
-The light palette is the dark one with the lightness ramp inverted. It is functional and not tuned, and its contrast has not been measured.
+The light palette is the dark one with the lightness ramp inverted. It is functional and not tuned. Its contrast has not been measured, so whether the text can be read is for now a matter of opinion.
