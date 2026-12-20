@@ -112,6 +112,19 @@ class _PageParser(HTMLParser):
         """
         super().__init__()
         self.addresses:list[str] = []
+        self.tagged:list[tuple[str, str]] = []
+        self._in_style:bool = False
+
+    def _note(self, source:str, address:str) -> None:
+        """
+        Record one address and the text it was found in.
+
+        Args:
+            source: the start tag, or the body of a `<style>` element
+            address: the address found in it
+        """
+        self.addresses.append(address)
+        self.tagged.append((source, address))
 
     def handle_starttag(self, tag:str, attrs:list[tuple[str, str|None]]) -> None:
         """
@@ -122,6 +135,7 @@ class _PageParser(HTMLParser):
             attrs: its attributes, as name and value pairs
         """
         values:dict[str, str] = {}
+        source:str = self.get_starttag_text() or ""
 
         for name, value in attrs:
             if (value is not None):
@@ -131,20 +145,45 @@ class _PageParser(HTMLParser):
         for name in LOADING_TAGS.get(tag, []):
             if (name in values):
                 if (name == "srcset"):
-                    self.addresses.extend(split_srcset(values[name]))
+                    for address in split_srcset(values[name]):
+                        self._note(source, address)
                 else:
-                    self.addresses.append(values[name])
+                    self._note(source, values[name])
 
         # A link loads only when its relation says so.
         if ((tag == "link") and ("href" in values)):
             rels = set(values.get("rel", "").lower().split())
 
             if (len(rels & LOADING_RELS) > 0):
-                self.addresses.append(values["href"])
+                self._note(source, values["href"])
 
         # Inline styles can load things too.
         if ("style" in values):
-            self.addresses.extend(find_in_css(values["style"]))
+            for address in find_in_css(values["style"]):
+                self._note(source, address)
+
+        self._in_style = (tag == "style")
+
+    def handle_endtag(self, tag:str) -> None:
+        """
+        Leave a `<style>` element when it ends.
+
+        Args:
+            tag: the tag name
+        """
+        if (tag == "style"):
+            self._in_style = False
+
+    def handle_data(self, data:str) -> None:
+        """
+        Read the body of a `<style>` element.
+
+        Args:
+            data: text inside the current element
+        """
+        if (self._in_style):
+            for address in find_in_css(data):
+                self._note(data, address)
 
 
 def find_in_css(css:str) -> list[str]:
@@ -181,6 +220,41 @@ def find_in_page(html:str) -> list[str]:
     parser.close()
 
     return parser.addresses
+
+
+def find_tagged_in_page(html:str) -> list[tuple[str, str]]:
+    """
+    Find the addresses a page's HTML loads, with where each was found.
+
+    Args:
+        html: the built page
+
+    Returns:
+        pairs of the text an address sits in (a start tag, or the body of a
+        `<style>` element) and the address
+    """
+    parser = _PageParser()
+
+    parser.feed(html)
+    parser.close()
+
+    return parser.tagged
+
+
+def is_external(address:str, own_hosts:set[str]) -> bool:
+    """
+    Tell whether an address is loaded from another host.
+
+    Args:
+        address: an address found in a page or stylesheet
+        own_hosts: lower-case hosts that count as the site itself
+
+    Returns:
+        True when the address has a host that is not one of `own_hosts`
+    """
+    host = host_of(address)
+
+    return ((host is not None) and (host not in own_hosts))
 
 
 def find_external(
