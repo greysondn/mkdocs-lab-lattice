@@ -2,6 +2,9 @@
 Turning the model into a page of Markdown. The renderer knows nothing about
 the language the symbols came from.
 """
+import html
+import re
+
 from mkdocs_api.model import Doc
 from mkdocs_api.model import Param
 from mkdocs_api.model import Symbol
@@ -229,45 +232,248 @@ def section_lines(symbol:Symbol, section) -> list[str]:
     return ret
 
 
-def symbol_lines(symbol:Symbol, level:int) -> list[str]:
+def first_sentence(text:str) -> str:
     """
-    Write a symbol and everything it holds.
+    Cut a summary down to its first sentence, for a summary table.
+
+    Args:
+        text: a doc comment's summary
+
+    Returns:
+        The text up to and including the first full stop, question mark or
+        exclamation mark that is followed by a space.
+    """
+    return re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+
+
+def call_text(symbol:Symbol) -> str:
+    """
+    Write a symbol's name as it reads in a summary table: a function with
+    the names of its parameters.
+
+    Args:
+        symbol: any symbol
+
+    Returns:
+        For example `grow(by)` or `Thing`.
+    """
+    ret = symbol.name
+
+    if symbol.kind in ("function", "method"):
+        names = []
+
+        for index, param in enumerate(symbol.params):
+            hidden = (index == 0) and (symbol.kind == "method") and (param.name in IMPLICIT)
+
+            if (param.name != "") and (not hidden):
+                names.append(param.star + param.name)
+
+        ret = symbol.name + "(" + ", ".join(names) + ")"
+
+    return ret
+
+
+def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
+    """
+    Write a table of symbols with a line about each, to scan a page by.
+
+    Args:
+        title: the label above the table
+        symbols: the symbols to list, in the order to show them
+        href: a function that gives the link target for a symbol
+
+    Returns:
+        Lines of Markdown, or an empty list if there are no symbols.
+    """
+    ret = []
+
+    if symbols:
+        ret = ["**{}**".format(title), "", "| Name | Description |", "| --- | --- |"]
+
+        for symbol in symbols:
+            line = ""
+
+            if symbol.doc is not None:
+                line = cell(first_sentence(symbol.doc.summary))
+
+            ret.append("| [`{}`]({}) | {} |".format(call_text(symbol), href(symbol), line))
+
+        ret.append("")
+
+    return ret
+
+
+def signature_block(symbol:Symbol) -> list[str]:
+    """
+    Write a symbol's signature as a plain code block.
+
+    This is raw HTML, so the theme's code blocks (title bar, copy button,
+    line numbers) do not decorate every signature.
+
+    Args:
+        symbol: any symbol
+
+    Returns:
+        Lines of Markdown.
+    """
+    code = html.escape(signature(symbol), quote=False)
+
+    return ['<pre class="api-sig"><code>' + code + "</code></pre>", ""]
+
+
+def entry_lines(symbol:Symbol, level:int, nested:bool) -> list[str]:
+    """
+    Write one symbol in full: heading, kind, signature, docs.
 
     Args:
         symbol: any symbol
         level: the heading level for it
+        nested: whether to write what it holds, as entries one level down
 
     Returns:
         Lines of Markdown.
     """
     hashes = "#" * min(level, 6)
     ret = ["{} {} {{#{}}}".format(hashes, symbol.name, symbol.path), ""]
-    ret += ["```python", signature(symbol), "```", ""]
+    ret += [symbol.kind, "{: .api-kind }", ""]
+    ret += signature_block(symbol)
     ret += doc_lines(symbol)
 
-    for member in symbol.members:
-        ret += symbol_lines(member, level + 1)
+    if nested:
+        for member in symbol.members:
+            ret += entry_lines(member, level + 1, True)
 
     return ret
 
 
-def page(module:Symbol, title:str|None = None) -> str:
+def of_kind(symbols:list[Symbol], *kinds:str) -> list[Symbol]:
+    """
+    Pick the symbols of some kinds.
+
+    Args:
+        symbols: any symbols
+        kinds: the kinds to keep
+
+    Returns:
+        The symbols, in their order.
+    """
+    return [each for each in symbols if each.kind in kinds]
+
+
+def module_page(module:Symbol, per:str) -> str:
     """
     Write the page for a module.
 
+    With `per` set to `class`, the module page holds its functions and
+    variables in full and only lists its classes, each of which has a page of
+    its own. With `module`, everything is on this page.
+
     Args:
         module: the module symbol
-        title: the page's heading, or None to use the module's name
+        per: `class` or `module`
 
     Returns:
-        The page, as Markdown. Each symbol's heading carries its dotted path
-        as its anchor, for attr_list.
+        The page, as Markdown.
     """
-    heading = title or module.name
-    ret = ["# {} {{#{}}}".format(heading, module.path), ""]
-    ret += doc_lines(module)
+    classes = of_kind(module.members, "class")
+    functions = of_kind(module.members, "function")
+    variables = of_kind(module.members, "variable")
 
-    for member in module.members:
-        ret += symbol_lines(member, 2)
+    def href(symbol:Symbol) -> str:
+        """
+        Link to a class's own page, or to a place on this page.
+        """
+        ret = "#" + symbol.path
+
+        if (symbol.kind == "class") and (per == "class"):
+            ret = symbol.path + ".md"
+
+        return ret
+
+    ret = ["# {} {{#{}}}".format(module.name, module.path), "", "module", "{: .api-kind }", ""]
+    ret += doc_lines(module)
+    ret += summary_table("Classes", classes, href)
+    ret += summary_table("Functions", functions, href)
+    ret += summary_table("Variables", variables, href)
+
+    if (per == "module") and classes:
+        ret += ["## Classes", ""]
+
+        for each in classes:
+            ret += entry_lines(each, 3, True)
+
+    if functions:
+        ret += ["## Functions", ""]
+
+        for each in functions:
+            ret += entry_lines(each, 3, False)
+
+    if variables:
+        ret += ["## Variables", ""]
+
+        for each in variables:
+            ret += entry_lines(each, 3, False)
 
     return "\n".join(ret).rstrip("\n") + "\n"
+
+
+def class_page(cls:Symbol, module:Symbol) -> str:
+    """
+    Write the page for a class.
+
+    Args:
+        cls: the class symbol
+        module: the module that holds it
+
+    Returns:
+        The page, as Markdown: a link back, the signature and docs, tables of
+        what it holds, then each member in full.
+    """
+    nested = of_kind(cls.members, "class")
+    attributes = of_kind(cls.members, "variable")
+    methods = of_kind(cls.members, "function", "method")
+
+    def href(symbol:Symbol) -> str:
+        """
+        Link to a place on this page.
+        """
+        return "#" + symbol.path
+
+    ret = ["# {} {{#{}}}".format(cls.name, cls.path), "", "class", "{: .api-kind }", ""]
+    ret += ["Module: [{}]({}.md)".format(module.name, module.path), ""]
+    ret += signature_block(cls)
+    ret += doc_lines(cls)
+    ret += summary_table("Classes", nested, href)
+    ret += summary_table("Attributes", attributes, href)
+    ret += summary_table("Methods", methods, href)
+
+    for title, group in (("Classes", nested), ("Attributes", attributes), ("Methods", methods)):
+        if group:
+            ret += ["## " + title, ""]
+
+            for each in group:
+                ret += entry_lines(each, 3, True)
+
+    return "\n".join(ret).rstrip("\n") + "\n"
+
+
+def pages(module:Symbol, per:str, folder:str) -> dict[str, str]:
+    """
+    Write every page for a module.
+
+    Args:
+        module: the module symbol
+        per: `class` for a page per class plus the module's own, or `module`
+            for one page holding everything
+        folder: the folder the pages go in, under the docs folder
+
+    Returns:
+        A dict from page path to Markdown.
+    """
+    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per)}
+
+    if per == "class":
+        for each in of_kind(module.members, "class"):
+            ret["{}/{}.md".format(folder, each.path)] = class_page(each, module)
+
+    return ret

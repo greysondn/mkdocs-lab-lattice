@@ -28,10 +28,20 @@ class ApiConfig(base.Config):
     modules = config_options.Type(list, default=[])
     """
     The modules to document. Each is a dict with `file` (a Python file,
-    relative to `mkdocs.yaml`), `page` (where the page goes under the docs
-    folder) and, optionally, `name` (the dotted module name, which is the
-    default title and the start of every anchor; it defaults to the file's
-    name).
+    relative to `mkdocs.yaml`) and, optionally, `name` (the dotted module
+    name, which is the page's title and the start of every anchor; it
+    defaults to the file's name).
+    """
+
+    folder = config_options.Type(str, default="api")
+    """
+    The folder under the docs folder that the generated pages go in.
+    """
+
+    page_per = config_options.Choice(("class", "module"), default="class")
+    """
+    How much goes on a page. `class`: each class has its own page and the
+    module's page lists what it owns. `module`: a module is one page.
     """
 
 
@@ -80,8 +90,9 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             else:
                 name = entry.get("name", path.stem)
                 module = python.read_module(path.read_bytes(), name)
-                text = render.page(module)
+                made = render.pages(module, self.config.page_per, self.config.folder)
 
-                files.append(File.generated(config, entry["page"], content=text))
+                for page, text in made.items():
+                    files.append(File.generated(config, page, content=text))
 
         return files

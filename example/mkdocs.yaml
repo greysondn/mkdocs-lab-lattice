@@ -22,7 +22,7 @@ plugins:
             - Extras:
                 - Chat threads: chats.md
                 - A long page: long.md
-                - API: api/header_menu_plugin.md
+                - API: api/mkdocs_header_menu.plugin.md
                 - About: about.md
                 - Colophon: colophon.md
                 - Source: https://example.invalid/
@@ -31,7 +31,6 @@ plugins:
         modules:
             - file: ../mkdocs_header_menu/plugin.py
               name: mkdocs_header_menu.plugin
-              page: api/header_menu_plugin.md
     - tags
     - slashpages:
         pages:
@@ -65,7 +64,7 @@ nav:
     - Examples:
         - Chat threads: chats.md
     - API:
-        - Header menu plugin: api/header_menu_plugin.md
+        - Header menu plugin: api/mkdocs_header_menu.plugin.md
     - About: about.md
 
 markdown_extensions:

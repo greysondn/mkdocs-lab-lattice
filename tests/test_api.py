@@ -156,46 +156,95 @@ class TestPython(unittest.TestCase):
 
 class TestRender(unittest.TestCase):
     """
-    Writing the page.
+    Writing the pages.
     """
 
     def setUp(self) -> None:
         """
-        Render the sample.
+        Render the sample both ways.
         """
-        self.page = render.page(python.read_module(SOURCE, "pkg.sample"))
+        module = python.read_module(SOURCE, "pkg.sample")
+        self.by_class = render.pages(module, "class", "api")
+        self.by_module = render.pages(module, "module", "api")
+        self.module_page = self.by_class["api/pkg.sample.md"]
+        self.class_page = self.by_class["api/pkg.sample.Thing.md"]
+        self.whole = self.by_module["api/pkg.sample.md"]
 
-    def test_anchors_are_dotted_paths(self) -> None:
+    def test_page_sets(self) -> None:
         """
-        Every heading carries its dotted path as an id.
+        A page per class adds class pages; per module is one page.
         """
-        for path in ("pkg.sample", "pkg.sample.Thing", "pkg.sample.Thing.grow", "pkg.sample.helper"):
-            self.assertIn("{#" + path + "}", self.page)
+        self.assertEqual(sorted(self.by_class), ["api/pkg.sample.Thing.md", "api/pkg.sample.md"])
+        self.assertEqual(sorted(self.by_module), ["api/pkg.sample.md"])
+
+    def test_module_page_lists_classes_but_does_not_hold_them(self) -> None:
+        """
+        In class mode the module page links to the class page and has no
+        heading for it.
+        """
+        self.assertIn("| [`Thing`](pkg.sample.Thing.md) | A thing. |", self.module_page)
+        self.assertNotIn("{#pkg.sample.Thing}", self.module_page)
+        self.assertIn("{#pkg.sample.helper}", self.module_page)
+
+    def test_module_mode_holds_everything(self) -> None:
+        """
+        In module mode the class is on the page, with a link in the summary
+        to the place on it.
+        """
+        self.assertIn("| [`Thing`](#pkg.sample.Thing) |", self.whole)
+        self.assertIn("{#pkg.sample.Thing.grow}", self.whole)
+
+    def test_class_page(self) -> None:
+        """
+        A class page links back and has summaries before detail.
+        """
+        self.assertIn("Module: [pkg.sample](pkg.sample.md)", self.class_page)
+        self.assertLess(self.class_page.index("**Methods**"), self.class_page.index("## Methods"))
+        self.assertIn("| [`grow(by, *rest, mode, **extra)`](#pkg.sample.Thing.grow) | Grow it. |", self.class_page)
 
     def test_unknown_type_and_self(self) -> None:
         """
         A missing hint reads Unknown, except for self.
         """
-        self.assertIn("| `*rest` | `Unknown` |", self.page)
-        self.assertNotIn("| `self` |", self.page)
+        self.assertIn("| `*rest` | `Unknown` |", self.class_page)
+        self.assertNotIn("| `self` |", self.class_page)
 
     def test_description_from_args(self) -> None:
         """
         A parameter gets its description from the Args section.
         """
-        self.assertIn("| `by` | `int` | how much, and this wraps with a hanging indent |", self.page)
+        self.assertIn("| `by` | `int` | how much, and this wraps with a hanging indent |", self.class_page)
 
     def test_undocumented_is_signature_only(self) -> None:
         """
         A symbol without a docstring still gets a heading and signature.
         """
-        self.assertIn("async def bare(self)", self.page)
+        self.assertIn("async def bare(self)", self.class_page)
+
+    def test_signature_is_escaped_html(self) -> None:
+        """
+        Signatures are plain preformatted blocks, with markup escaped.
+        """
+        self.assertIn('<pre class="api-sig"><code>def helper(a, b: str = "x") -&gt; None</code></pre>', self.module_page)
 
     def test_example_is_literal(self) -> None:
         """
         An Example section is shown in a block, as written.
         """
-        self.assertIn("**Example**\n\n```\nhelper(1)\n```", self.page)
+        self.assertIn("**Example**\n\n```\nhelper(1)\n```", self.module_page)
+
+
+class TestSentence(unittest.TestCase):
+    """
+    Cutting a summary to a sentence.
+    """
+
+    def test_first_sentence(self) -> None:
+        """
+        Only the first sentence is kept.
+        """
+        self.assertEqual(render.first_sentence("One. Two."), "One.")
+        self.assertEqual(render.first_sentence("No stop"), "No stop")
 
 
 if __name__ == "__main__":

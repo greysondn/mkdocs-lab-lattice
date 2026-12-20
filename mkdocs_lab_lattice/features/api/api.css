@@ -1,0 +1,35 @@
+/* Pages written by the `api` plugin. */
+
+/* What kind of thing the entry is, under its heading. */
+.api-kind {
+    margin: 0 0 var(--space-0\.25);
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+/* A signature: plain, compact, no title bar or line numbers. */
+.api-sig {
+    margin: 0 0 var(--space-0\.5);
+    padding: var(--space-0\.5) var(--space-0\.75);
+    overflow-x: auto;
+    border: 1px solid var(--outline-1);
+    border-radius: var(--radius-1);
+    background: var(--surface-1);
+}
+
+.api-sig code {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    white-space: pre;
+}
+
+/* A table of names and one-line descriptions, to scan a page by. */
+.site-content table {
+    width: 100%;
+}
+
+.site-content table td:first-child {
+    white-space: nowrap;
+}
