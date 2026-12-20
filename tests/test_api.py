@@ -415,6 +415,22 @@ class TestXref(unittest.TestCase):
         self.assertNotIn("data-xref", out)
 
 
+class TestWindowsLineEndings(unittest.TestCase):
+    """
+    Files saved with Windows line endings read the same.
+    """
+
+    def test_sections_found(self) -> None:
+        """
+        A stray carriage return on blank lines must not stop the dedent.
+        """
+        source = b'def f():\r\n    """\r\n    S.\r\n\r\n    Args:\r\n        x: the x\r\n    """\r\n'
+        module = python.read_module(source, "m")
+        section = module.members[0].doc.sections[0]
+
+        self.assertEqual((section.name, section.entries), ("Args", [("x", "the x")]))
+
+
 class TestSeeAlso(unittest.TestCase):
     """
     The See also section.

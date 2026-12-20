@@ -80,7 +80,7 @@ class ApiConfig(base.Config):
     """
 
 
-XREF_HTML = re.compile(r'<a\s+[^>]*?data-xref="([^"]+)"[^>]*>(.*?)</a>', re.DOTALL)
+XREF_HTML = re.compile(r'<span\s+[^>]*?data-xref="([^"]+)"[^>]*>(.*?)</span>', re.DOTALL)
 """
 The placeholder the Markdown extension writes for a link to a symbol.
 """

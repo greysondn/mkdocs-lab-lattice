@@ -35,7 +35,8 @@ class XrefProcessor(InlineProcessor):
         Returns:
             The element and the span of text it replaces.
         """
-        element = etree.Element("a")
+        # A span, not a link: MkDocs checks every link for an address.
+        element = etree.Element("span")
         element.set("class", "xref")
         element.set("data-xref", match.group(2))
         element.text = match.group(1)

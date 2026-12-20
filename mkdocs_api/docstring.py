@@ -105,7 +105,7 @@ def parse(raw:str) -> Doc:
     Returns:
         The doc: summary, body and sections.
     """
-    text = inspect.cleandoc(raw)
+    text = inspect.cleandoc(raw.replace("\r\n", "\n"))
     head = []
     sections = []
     current = None

@@ -336,6 +336,8 @@ def read_module(source:bytes, name:str) -> Symbol:
     Returns:
         The module symbol, holding everything in the file.
     """
+    # Windows line endings would leave a stray carriage return on every line.
+    source = source.replace(b"\r\n", b"\n")
     tree = Parser(LANGUAGE).parse(source)
     root = tree.root_node
     members = read_block(root, source, name, False)
