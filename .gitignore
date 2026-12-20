@@ -5,3 +5,5 @@ dist/
 site/
 .venv/
 .cache/
+coverage.json
+.coverage

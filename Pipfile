@@ -10,6 +10,7 @@ pillow = "*"
 mkdocs = "*"
 
 [dev-packages]
+coverage = "*"
 invoke = "*"
 mike = "*"
 pymdown-extensions = "*"

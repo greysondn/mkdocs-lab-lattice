@@ -78,3 +78,15 @@ def sync(ctx:Context) -> None:
         destination = TARGET / new_name
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, destination)
+
+
+@task
+def coverage(ctx:Context) -> None:
+    """
+    Run the tests under coverage and write `coverage.json`, which the
+    `coverage` plugin turns into a page. To try it, add `coverage` to a
+    site's `plugins:` and point `file:` at the report.
+    """
+    ctx.run("coverage run --source=mkdocs_coverage,mkdocs_slashpages,mkdocs_social_cards,mkdocs_tags,mkdocs_selfhost,mkdocs_selfhost_check,mkdocs_woff2 -m pytest -q tests")
+    ctx.run("coverage json -o coverage.json")
+
