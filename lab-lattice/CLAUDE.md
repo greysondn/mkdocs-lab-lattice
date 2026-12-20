@@ -17,7 +17,7 @@ Use this system for any UI, page, doc or graphic in this project, unless told ot
 - Corners: `radius-1` on everything.
 - Roles: success=green, warning=orange, danger=red, info=blue, greysondn=cyan (greysondn is the author's own thoughts; other roles are plain and direct). Use the `*-fill`, `*-outline`, `*-accent` tokens.
 - States: hover one lattice step brighter, pressed one step darker, focus ring `focus`, selected `selected-*`, disabled `disabled-ink`. No motion by default.
-- Tone of copy: warm, direct, a little wry, plain. No marketing voice.
+- Tone of copy: warm, direct, a little wry, plain. No marketing voice. This is for interface text, code and doc comments. Prose documentation, such as a documentation site, has its own tone standard, which wins there.
 - Placeholder assets: Kenney, in `lab-lattice/assets/` (read `assets/kenney-svg/README.md` and `assets/casino-audio/README.md`; `assets/kenney-svg/index.json` lists every icon). Input prompts for the matching device sheet; board game packs for board games.
 - Accessibility rules are not defined yet; do not claim any.
 - Games: the system may be broken if, and only if, the break is a better match for the standard design of the game in question (the game's own board, cards, tokens, money and the like). Everything around the game (lobby, panels, tool bars, dialogs, admonitions) stays on the system. Deviate narrowly, say so in a comment or the commit message, and name what part of the game's own design it follows.
