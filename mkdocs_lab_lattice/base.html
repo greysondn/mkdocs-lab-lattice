@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>
+        {%- if page and page.title and (not page.is_homepage) -%}
+            {{ page.title }} - {{ config.site_name }}
+        {%- else -%}
+            {{ config.site_name }}
+        {%- endif -%}
+    </title>
+    {% if config.site_description %}
+        <meta name="description" content="{{ config.site_description }}">
+    {% endif %}
+    <link rel="stylesheet" href="{{ 'lab-lattice/tokens.css'|url }}">
+    <link rel="stylesheet" href="{{ 'lab-lattice/components/bundle.css'|url }}">
+    <link rel="stylesheet" href="{{ 'theme.css'|url }}">
+    {% for path in config.extra_css %}
+        <link rel="stylesheet" href="{{ path|url }}">
+    {% endfor %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% block header %}
+        <header class="site-header">
+            <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
+                {{- config.site_name -}}
+            </a>
+        </header>
+    {% endblock %}
+
+    <div class="site-body">
+        {% block sidebar %}
+            {% if nav %}
+                <nav class="site-nav" aria-label="Navigation">
+                    {% macro nav_list(items) %}
+                        <ul>
+                            {% for item in items %}
+                                {% if item.is_section %}
+                                    <li class="nav-section">
+                                        <span class="nav-section-title">{{ item.title }}</span>
+                                        {{ nav_list(item.children) }}
+                                    </li>
+                                {% elif item.is_page %}
+                                    <li>
+                                        <a href="{{ item.url|url }}"
+                                           {% if item.active %}aria-current="page"{% endif %}>
+                                            {{ item.title }}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    <li><a href="{{ item.url }}">{{ item.title }}</a></li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    {% endmacro %}
+                    {{ nav_list(nav) }}
+                </nav>
+            {% endif %}
+        {% endblock %}
+
+        <main class="site-content">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    {% block footer %}
+        {% if config.copyright %}
+            <footer class="site-footer">{{ config.copyright }}</footer>
+        {% endif %}
+    {% endblock %}
+</body>
+</html>

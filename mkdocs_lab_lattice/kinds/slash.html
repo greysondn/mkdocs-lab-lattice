@@ -1,0 +1,14 @@
+{#-
+    The slash page kind: a standalone page such as /about or /now, with no
+    navigation beside it. Pick it with `template: kinds/slash.html` in a
+    page's front matter.
+-#}
+{% extends "base.html" %}
+
+{% block body_class %}kind-slash{% endblock %}
+
+{% block sidebar %}{% endblock %}
+
+{% block content %}
+    {{ page.content }}
+{% endblock %}

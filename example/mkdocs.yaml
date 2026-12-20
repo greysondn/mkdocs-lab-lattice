@@ -1,0 +1,10 @@
+site_name: Example
+copyright: A sample site for trying the theme.
+
+theme:
+    name: lab-lattice
+
+nav:
+    - Home: index.md
+    - Guides:
+        - First guide: guide.md

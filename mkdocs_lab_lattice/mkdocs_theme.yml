@@ -1,0 +1,4 @@
+# Theme settings. A project can override any of these under `theme:`.
+extends: null
+static_templates:
+    - 404.html

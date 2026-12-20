@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mkdocs-lab-lattice"
+version = "0.0.1"
+description = "A MkDocs theme in the Lab Lattice design system."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "mkdocs>=1.6",
+]
+
+[project.entry-points."mkdocs.themes"]
+lab-lattice = "mkdocs_lab_lattice"
+
+[tool.setuptools]
+packages = ["mkdocs_lab_lattice"]
+
+[tool.setuptools.package-data]
+mkdocs_lab_lattice = ["**/*"]
