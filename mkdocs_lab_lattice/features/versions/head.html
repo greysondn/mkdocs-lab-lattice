@@ -1,0 +1,9 @@
+{#-
+    Version selector feature, for sites deployed with `mike`. Turned on by
+    `extra.version.provider: mike` (the same setting Material used). It needs
+    `data-base="{{ base_url }}"` on the `.site-body` element, which base.html
+    sets, and nothing else from the theme.
+-#}
+{% if config.extra.version and (config.extra.version.provider == "mike") %}
+    <link rel="stylesheet" href="{{ 'features/versions/versions.css'|url }}">
+{% endif %}

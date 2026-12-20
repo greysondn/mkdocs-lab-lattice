@@ -11,6 +11,7 @@ mkdocs = "*"
 
 [dev-packages]
 invoke = "*"
+mike = "*"
 pymdown-extensions = "*"
 pytest = "*"
 

@@ -1,0 +1,3 @@
+{% if config.extra.version and (config.extra.version.provider == "mike") %}
+    <script src="{{ 'features/versions/versions.js'|url }}" defer></script>
+{% endif %}

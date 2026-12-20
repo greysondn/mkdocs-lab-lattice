@@ -15,6 +15,10 @@ plugins:
     - selfhost-check
     - social-cards
 
+extra:
+    version:
+        provider: mike
+
 nav:
     - Home: index.md
     - Guides:

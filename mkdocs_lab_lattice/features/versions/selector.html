@@ -1,0 +1,6 @@
+{#- Empty until versions.js has read versions.json, so a site that is not
+    deployed with mike (or is read from a local folder) shows nothing. -#}
+{% if config.extra.version and (config.extra.version.provider == "mike") %}
+    <label class="visually-hidden" for="version-select">Version</label>
+    <select id="version-select" class="input version-select" hidden></select>
+{% endif %}
