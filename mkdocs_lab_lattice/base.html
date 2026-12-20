@@ -27,6 +27,7 @@
     {% include "features/mermaid/head.html" %}
     {% include "features/chat/head.html" %}
     {% include "features/admonitions/head.html" %}
+    {% include "features/nav/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -38,6 +39,7 @@
                 {{- config.site_name -}}
             </a>
             <div class="site-tools">
+                {% include "features/nav/button.html" %}
                 {% include "features/versions/selector.html" %}
                 {% include "features/search/form.html" %}
                 {% include "features/palette/button.html" %}
@@ -48,14 +50,16 @@
     <div class="site-body" data-base="{{ base_url }}">
         {% block sidebar %}
             {% if nav %}
-                <nav class="site-nav" aria-label="Navigation">
+                <nav class="site-nav" id="site-nav" aria-label="Navigation">
                     {% macro nav_list(items) %}
                         <ul>
                             {% for item in items %}
                                 {% if item.is_section %}
                                     <li class="nav-section">
-                                        <span class="nav-section-title">{{ item.title }}</span>
-                                        {{ nav_list(item.children) }}
+                                        <details {% if item.active %}open{% endif %}>
+                                            <summary class="nav-section-title">{{ item.title }}</summary>
+                                            {{ nav_list(item.children) }}
+                                        </details>
                                     </li>
                                 {% elif item.is_page %}
                                     <li>
@@ -97,6 +101,7 @@
     {% include "features/versions/foot.html" %}
     {% include "features/mermaid/foot.html" %}
     {% include "features/chat/foot.html" %}
+    {% include "features/nav/foot.html" %}
     {#- The search plugin adds its own `search/main.js`, which expects its own
         markup. The search feature talks to the plugin's worker instead. -#}
     {% for script in config.extra_javascript %}

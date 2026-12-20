@@ -141,11 +141,16 @@
             let waiting = false;
 
             const update = function () {
-                const visible = findVisible(sections, content);
-
                 waiting = false;
-                drawMarker(marker, sections, visible);
-                followMarker(toc, marker);
+
+                // On a narrow screen the pane is not displayed, and has no
+                // layout to draw in.
+                if (toc.getClientRects().length > 0) {
+                    const visible = findVisible(sections, content);
+
+                    drawMarker(marker, sections, visible);
+                    followMarker(toc, marker);
+                }
             };
 
             // Work once per frame, however many events arrive.
