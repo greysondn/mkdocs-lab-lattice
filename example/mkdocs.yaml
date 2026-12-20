@@ -25,6 +25,7 @@ plugins:
                 - About: about.md
                 - Colophon: colophon.md
                 - Source: https://example.invalid/
+    - provenance
     - tags
     - slashpages:
         pages:
