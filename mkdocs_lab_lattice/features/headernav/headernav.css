@@ -54,3 +54,65 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
 }
+
+/* Dropdowns in the header menu. */
+.site-menu li {
+    position: relative;
+}
+
+.menu-button {
+    padding: var(--space-0\.25) var(--space-0\.5);
+    border: 0;
+    border-radius: var(--radius-1);
+    background: none;
+    color: var(--ink-muted);
+    font: inherit;
+    cursor: pointer;
+}
+
+.menu-button:hover,
+.menu-button[aria-expanded="true"] {
+    color: var(--ink);
+    background: var(--surface-2);
+}
+
+.menu-button[data-active="true"] {
+    color: var(--ink);
+    background: var(--surface-3);
+    font-weight: 700;
+}
+
+.menu-button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.menu-caret {
+    font-size: 10px;
+}
+
+.site-menu .menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 10;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    min-width: 180px;
+    margin: var(--space-0\.25) 0 0;
+    padding: var(--space-0\.25);
+    border: 1px solid var(--outline-3);
+    border-radius: var(--radius-1);
+    background: var(--surface-1);
+}
+
+.site-menu .has-menu:hover > .menu,
+.site-menu .has-menu:focus-within > .menu,
+.site-menu .menu-button[aria-expanded="true"] + .menu {
+    display: flex;
+}
+
+.site-menu .menu a {
+    white-space: nowrap;
+}

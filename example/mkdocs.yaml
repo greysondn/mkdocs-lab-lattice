@@ -15,6 +15,16 @@ plugins:
     - woff2
     - selfhost-check
     - social-cards
+    - header-menu:
+        items:
+            - Overview: index.md
+            - Guides: guide.md
+            - Extras:
+                - Chat threads: chats.md
+                - A long page: long.md
+                - About: about.md
+                - Colophon: colophon.md
+                - Source: https://example.invalid/
     - tags
     - slashpages:
         pages:

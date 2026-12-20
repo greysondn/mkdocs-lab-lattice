@@ -44,6 +44,7 @@
                 <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
                     {{- config.site_name -}}
                 </a>
+                {% include "features/headernav/menu.html" %}
                 {% include "features/headernav/tabs.html" %}
             </div>
             <div class="site-tools">
@@ -121,6 +122,7 @@
     {% include "features/mermaid/foot.html" %}
     {% include "features/chat/foot.html" %}
     {% include "features/nav/foot.html" %}
+    {% include "features/headernav/foot.html" %}
     {#- The search plugin adds its own `search/main.js`, which expects its own
         markup. The search feature talks to the plugin's worker instead. -#}
     {% for script in config.extra_javascript %}

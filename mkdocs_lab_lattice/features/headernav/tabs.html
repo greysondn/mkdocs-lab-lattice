@@ -9,7 +9,7 @@
         {{- first_url(item.children[0]) -}}
     {%- endif -%}
 {%- endmacro %}
-{% if config.theme.tabs and nav %}
+{% if config.theme.tabs and nav and (not header_menu) %}
     <nav class="site-tabs" aria-label="Sections" data-instant-swap="tabs">
         <ul>
             {% for item in nav %}

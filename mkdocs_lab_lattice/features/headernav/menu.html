@@ -1,0 +1,35 @@
+{#-
+    The header menu, from `header_menu`, which the `header-menu` plugin puts
+    in each page's context. An entry is a link, or a dropdown holding links.
+    Without the plugin there is no `header_menu`, and `tabs.html` draws the
+    automatic tabs instead.
+-#}
+{% if header_menu %}
+    <nav class="site-tabs site-menu" aria-label="Sections" data-instant-swap="tabs">
+        <ul>
+            {% for item in header_menu %}
+                {% if item.children %}
+                    <li class="has-menu">
+                        <button class="menu-button" type="button" aria-expanded="false" aria-haspopup="true"
+                                {% if item.active %}data-active="true"{% endif %}>
+                            {{ item.title }} <span class="menu-caret" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <ul class="menu">
+                            {% for child in item.children %}
+                                <li>
+                                    <a href="{{ child.url }}" {% if child.active %}aria-current="true"{% endif %}
+                                       {% if child.external %}rel="noopener"{% endif %}>{{ child.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </li>
+                {% else %}
+                    <li>
+                        <a href="{{ item.url }}" {% if item.active %}aria-current="true"{% endif %}
+                           {% if item.external %}rel="noopener" data-no-instant{% endif %}>{{ item.title }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}
