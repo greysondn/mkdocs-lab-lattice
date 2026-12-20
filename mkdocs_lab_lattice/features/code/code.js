@@ -131,9 +131,14 @@
         const blocks = document.querySelectorAll("div.highlight");
 
         for (const block of blocks) {
-            addButton(block);
+            if (block.querySelector(".code-copy") === null) {
+                addButton(block);
+            }
         }
     }
 
     main();
+
+    // Pages swapped in by the instant navigation feature bring new blocks.
+    document.addEventListener("lablattice:pagechange", main);
 })();

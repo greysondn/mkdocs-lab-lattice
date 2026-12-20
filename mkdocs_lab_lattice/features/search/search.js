@@ -226,6 +226,9 @@
         }
     }
 
+    // The worker running the current search page's query, if any.
+    let activeWorker = null;
+
     /**
      * Run the visitor's query on the search page.
      */
@@ -241,6 +244,11 @@
         if (query !== "") {
             const worker = new Worker(list.dataset.worker);
 
+            if (activeWorker !== null) {
+                activeWorker.terminate();
+            }
+
+            activeWorker = worker;
             status.textContent = "Searching...";
             worker.postMessage({init: true});
 
@@ -281,12 +289,11 @@
     }
 
     /**
-     * Set up whatever this page needs.
+     * Set up whatever the current page needs. Runs for each page, including
+     * pages swapped in by the instant navigation feature.
      */
-    function main() {
+    function onPage() {
         const terms = termsOf(readParam("h"));
-
-        bindShortcut();
 
         if (terms.length > 0) {
             markPage(terms);
@@ -307,5 +314,7 @@
         }
     }
 
-    main();
+    bindShortcut();
+    onPage();
+    document.addEventListener("lablattice:pagechange", onPage);
 })();

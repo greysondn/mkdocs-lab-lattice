@@ -112,12 +112,22 @@
         }
     }
 
+    // Stops the behavior set up for the current page, when there is one.
+    let stop = null;
+
     /**
-     * Set up the behavior, if the page has a table of contents.
+     * Set up the behavior, if the page has a table of contents. Safe to call
+     * again after the page content has been swapped (see the instant
+     * navigation feature), which first undoes the earlier setup.
      */
-    function main() {
+    function init() {
         const toc = document.querySelector(".page-toc");
         let content = null;
+
+        if (stop !== null) {
+            stop();
+            stop = null;
+        }
 
         // The pane names the page content it follows, so this file doesn't
         // depend on the theme's own markup.
@@ -149,9 +159,15 @@
             window.addEventListener("scroll", schedule, {passive: true});
             window.addEventListener("resize", schedule);
             window.addEventListener("load", schedule);
+            stop = function () {
+                window.removeEventListener("scroll", schedule);
+                window.removeEventListener("resize", schedule);
+                window.removeEventListener("load", schedule);
+            };
             schedule();
         }
     }
 
-    main();
+    init();
+    document.addEventListener("lablattice:pagechange", init);
 })();
