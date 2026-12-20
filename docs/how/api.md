@@ -42,6 +42,19 @@ The extra compiles the Glorp grammar as it installs, so it needs a C compiler, s
 
 A `.glorp` file is listed under `modules` as a Python file is, and its pages read the same way. Doc comments are read where Glorp allows them: on a module, a class, a function or method, and a field. A module's variables and constants have none, so they show their signature only. Imports are not shown.
 
+## Glorp annotations
+
+A Glorp project can describe a game's classes, variables and functions in YAML, with no source for them. List the file in place of a module:
+
+```yaml
+plugins:
+    - api:
+        modules:
+            - annotations: notes.yaml
+```
+
+Each namespace in it is a module page: its classes with their fields and methods, its variables and its functions, with the address of each. This needs [glorp](https://github.com/greysondn/glorp) installed beside the theme.
+
 ## What a page shows
 
 Everything: private names, and symbols with no doc comment, which show their signature only. A page opens with the description and tables of what it holds, in alphabetical order, then each item in full in source order. Under each heading is its kind and its file and line. Each parameter, return value and exception is a block: `name:Type` on its own line, then its description, however long.

@@ -16,6 +16,7 @@ from mkdocs.structure.files import Files
 from mkdocs.structure.pages import Page
 from mkdocs.utils import get_relative_url
 
+from mkdocs_api import annotations
 from mkdocs_api import glorp
 from mkdocs_api import index
 from mkdocs_api import inventory
@@ -45,7 +46,9 @@ class ApiConfig(base.Config):
     The modules to document. Each is a dict with `file` (a Python or Glorp
     file, relative to `mkdocs.yaml`) and, optionally, `name` (the dotted module
     name, which is the page's title and the start of every anchor; it
-    defaults to the file's name).
+    defaults to the file's name). Or a dict with `annotations` instead: a
+    Glorp project file whose classes, variables and functions are documented,
+    a module for each namespace.
     """
 
     folder = config_options.Type(str, default="api")
@@ -136,6 +139,12 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         ret:list[dict] = []
 
         for entry in self.config.modules:
+            if "annotations" in entry:
+                ret += self.load_annotations(
+                    base_folder / entry["annotations"], root,
+                )
+                continue
+
             path:Path = base_folder / entry["file"]
 
             reader = python
@@ -157,6 +166,37 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
 
                 ret.append({"name": name, "module": module, "path": path, "shown": shown})
+
+        return ret
+
+    def load_annotations(self, path:Path, root:Path) -> list[dict]:
+        """
+        Read an annotation file, as `load` reads a module.
+
+        Args:
+            path: the file
+            root: the folder source paths are shown relative to
+
+        Returns:
+            A dict for each namespace's module.
+        """
+        ret:list[dict] = []
+
+        if not path.is_file():
+            LOG.warning("No such file: %s", path)
+        elif not annotations.available():
+            LOG.warning("Cannot read %s: install glorp", path)
+        else:
+            shown:str = Path(os.path.relpath(path.resolve(), root)).as_posix()
+            ret = [
+                {
+                    "name": module.path,
+                    "module": module,
+                    "path": path,
+                    "shown": shown,
+                }
+                for module in annotations.read_modules(path)
+            ]
 
         return ret
 
@@ -417,8 +457,14 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             pattern = other.config.model_pattern
             icons.update(other.config.icons)
 
-        entries = provenance.symbols_by(module, path, pattern, attribution.people_of(config.extra))
+        entries = None
         ret = ""
+
+        # What is read from annotations has no lines to ask git about.
+        if module.end_line:
+            entries = provenance.symbols_by(
+                module, path, pattern, attribution.people_of(config.extra),
+            )
 
         if entries is not None:
             ret = provenance.trailer(entries, icons)

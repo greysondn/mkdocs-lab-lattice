@@ -509,7 +509,9 @@ def kind_line(symbol:Symbol, source:str) -> list[str]:
     Returns:
         Lines of Markdown.
     """
-    where:str = html.escape("{}:{}".format(source, symbol.line), quote=False)
+    # Line 0 is for what was read from no line of a file.
+    place:str = "{}:{}".format(source, symbol.line) if symbol.line else source
+    where:str = html.escape(place, quote=False)
     ret:list[str] = [
         '<p class="api-kind">{} &middot; <span class="api-source">{}</span></p>'
         .format(symbol.kind, where),
