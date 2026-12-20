@@ -15,6 +15,7 @@ plugins:
     - woff2
     - selfhost-check
     - social-cards
+    - tags
     - robust-chat
 
 extra:

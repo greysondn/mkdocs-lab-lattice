@@ -1,0 +1,14 @@
+{% if category_link or tag_links %}
+    <footer class="page-tags">
+        {% if category_link %}
+            <p class="page-category">Category: <a href="{{ category_link.url }}">{{ category_link.name }}</a></p>
+        {% endif %}
+        {% if tag_links %}
+            <ul class="tag-list" aria-label="Tags">
+                {% for tag in tag_links %}
+                    <li><a class="tag" href="{{ tag.url }}">{{ tag.name }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </footer>
+{% endif %}

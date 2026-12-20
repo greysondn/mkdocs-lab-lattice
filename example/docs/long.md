@@ -1,3 +1,8 @@
+---
+tags: [guides, long reads]
+category: Documentation
+---
+
 # A long page
 
 Intro paragraph, so the first screen has some text on it.
