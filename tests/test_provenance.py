@@ -182,49 +182,55 @@ class TestWhoWrote(unittest.TestCase):
     Crediting a run of lines.
     """
 
+    def commit(self, author:str, email:str, coauthors:list[tuple[str, str]] = ()) -> dict:
+        """
+        Make a commit's details.
+
+        Args:
+            author: the author and committer's name
+            email: their email
+            coauthors: (name, email) of each Co-Authored-By trailer
+        """
+        emails = {author: email}
+        emails.update(dict(coauthors))
+
+        return {"author": author, "committer": author, "coauthors": [name for name, _ in coauthors], "date": "2026-01-01", "iso": "2026-01-01T00:00:00+00:00", "summary": "s", "emails": emails}
+
     def test_main_contributor_and_line_counts(self) -> None:
         """
         The person who wrote most lines speaks for the run, and every
         contributor is listed with their line count, most lines first.
         """
         details = {
-            "a" * 40: {"author": "Ada", "committer": "Ada", "coauthors": [], "date": "2026-01-01", "iso": "2026-01-01T00:00:00+00:00", "summary": "first"},
-            "b" * 40: {"author": "Ada", "committer": "Ada", "coauthors": ["Claude Sonnet 5.5"], "date": "2026-02-01", "iso": "2026-02-01T00:00:00+00:00", "summary": "second"},
+            "a" * 40: self.commit("Ada", "ada@example.invalid"),
+            "b" * 40: self.commit("Ada", "ada@example.invalid", [("Claude Sonnet 5.5", "noreply@example.invalid")]),
         }
-        people = {"ada": {"git": ["Ada"]}, "claude": {}}
+        people = {"ada": {"emails": ["ada@example.invalid"]}, "claude": {}}
         got = attribution.who_wrote(["a" * 40, "b" * 40, "b" * 40], details, blame.DEFAULT_MODEL_PATTERN, people)
 
         self.assertEqual(got["person"], "claude")
         self.assertEqual(got["kind"], "model")
-        self.assertEqual([(each["hash"], each["lines"]) for each in got["by"]], [("bbbbbbb", 2), ("aaaaaaa", 1)])
+        self.assertEqual([(each["label"], each["lines"]) for each in got["by"]], [("Claude Sonnet 5.5 (via Ada)", 2), ("Ada", 1)])
 
     def test_one_entry_per_contributor(self) -> None:
         """
-        Many commits by one person are one entry: their latest commit that
-        still owns a line, and all their lines.
+        Many commits by one person are one entry with all their lines.
         """
-        def commit(date:str, summary:str) -> dict:
-            """
-            Make a commit by Ada.
-            """
-            return {"author": "Ada", "committer": "Ada", "coauthors": [], "date": date, "iso": date + "T00:00:00+00:00", "summary": summary}
-
-        details = {"a" * 40: commit("2026-01-01", "old"), "b" * 40: commit("2026-03-01", "new")}
+        details = {"a" * 40: self.commit("Ada", "a@x.invalid"), "b" * 40: self.commit("Ada", "a@x.invalid")}
         got = attribution.who_wrote(["a" * 40, "b" * 40, "a" * 40], details, blame.DEFAULT_MODEL_PATTERN, {})
 
-        self.assertEqual(len(got["by"]), 1)
-        self.assertEqual((got["by"][0]["lines"], got["by"][0]["hash"], got["by"][0]["summary"]), (3, "bbbbbbb", "new"))
+        self.assertEqual(got["by"], [{"label": "Ada", "kind": "human", "lines": 3}])
 
-    def test_display_name(self) -> None:
+    def test_display_name_by_email(self) -> None:
         """
-        A person's `name` replaces their listed git names, and a git name
-        nobody lists is shown as it is.
+        A person's `name` replaces the name on commits made with one of their
+        emails, and a name with another email is shown as it is.
         """
         details = {
-            "a" * 40: {"author": "ada-l", "committer": "ada-l", "coauthors": [], "date": "2026-01-01", "iso": "2026-01-01T00:00:00+00:00", "summary": "s"},
-            "b" * 40: {"author": "Someone", "committer": "Someone", "coauthors": [], "date": "2026-01-02", "iso": "2026-01-02T00:00:00+00:00", "summary": "s"},
+            "a" * 40: self.commit("ada-l", "Ada@Example.invalid"),
+            "b" * 40: self.commit("Someone", "someone@example.invalid"),
         }
-        people = {"ada": {"git": ["ada-l"], "name": "Ada Lovelace"}}
+        people = {"ada": {"emails": ["ada@example.invalid"], "name": "Ada Lovelace"}}
         got = attribution.who_wrote(["a" * 40, "b" * 40], details, blame.DEFAULT_MODEL_PATTERN, people)
 
         self.assertEqual(sorted(item["label"] for item in got["by"]), ["Ada Lovelace", "Someone"])
@@ -243,11 +249,27 @@ class TestWhoWrote(unittest.TestCase):
         """
         A project's people merge into the theme's defaults.
         """
-        got = attribution.people_of({"people": {"claude": {"git": ["C"]}, "new": {}}})
+        got = attribution.people_of({"people": {"claude": {"emails": ["c@x.invalid"]}, "new": {}}})
 
-        self.assertEqual(got["claude"], {"git": ["C"]})
+        self.assertEqual(got["claude"], {"emails": ["c@x.invalid"]})
         self.assertIn("greysondn", got)
         self.assertIn("new", got)
+
+
+class TestParseEmails(unittest.TestCase):
+    """
+    Reading the email of each name from the log.
+    """
+
+    def test_emails(self) -> None:
+        """
+        Author, committer and trailer names each get their email.
+        """
+        record = "\x1f".join(["h" * 40, "Ada", "Bob", "2026-01-01T00:00:00+00:00", "subject", "subject\n\nCo-Authored-By: Claude <c@x.invalid>\n", "ada@x.invalid", "bob@x.invalid"]) + "\x1e"
+        got = blame.parse_log(record)["h" * 40]
+
+        self.assertEqual(got["emails"], {"Ada": "ada@x.invalid", "Bob": "bob@x.invalid", "Claude": "c@x.invalid"})
+        self.assertEqual(got["coauthors"], ["Claude"])
 
 
 class TestParse(unittest.TestCase):

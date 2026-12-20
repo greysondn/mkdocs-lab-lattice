@@ -64,19 +64,7 @@
         box.textContent = "";
 
         for (const who of info.by) {
-            line(box, who.label, "");
-
-            const parts = [who.date, who.hash, who.summary];
-
-            if (who.lines !== undefined) {
-                parts.unshift(who.lines + (who.lines === 1 ? " line" : " lines"));
-            }
-
-            const meta = parts.filter(function (part) {
-                return part !== "";
-            });
-
-            line(box, meta.join(" \u00b7 "), "prov-meta");
+            line(box, who.label + " \u2014 " + who.lines + (who.lines === 1 ? " line" : " lines"), "");
         }
 
         if (info.locked) {

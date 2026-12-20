@@ -39,7 +39,8 @@ class ProvenanceConfig(base.Config):
     has no icon of their own. Each is a character or a short text, or an
     address of an image (anything with a `/` or starting with `data:`). A
     person's own icon and color come from `extra.people`, as for admonitions;
-    add `git:` there, a list of the commit author names that are that person.
+    add `emails:` there, a list of the commit emails that are that person, and
+    `name:` for how to show them (the commit's own name is shown otherwise).
     """
 
 

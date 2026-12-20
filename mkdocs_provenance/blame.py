@@ -52,7 +52,8 @@ def parse_log(output:str) -> dict[str, dict]:
 
     Returns:
         A dict from hash to `author`, `committer`, `date`, `summary` and
-        `coauthors` (names from Co-Authored-By trailers).
+        `coauthors` (names from Co-Authored-By trailers) and `emails` (the
+        email of each name involved, by name).
     """
     ret = {}
 
@@ -60,19 +61,74 @@ def parse_log(output:str) -> dict[str, dict]:
         fields = record.strip("\n").split("\x1f")
 
         if len(fields) >= 6:
+            trailers = re.findall(r"(?im)^co-authored-by:\s*(.+?)\s*<([^>]*)>", fields[5])
+            emails = {}
+
+            if len(fields) >= 8:
+                emails[fields[2]] = fields[7]
+                emails[fields[1]] = fields[6]
+
+            emails.update({name: email for name, email in trailers})
             ret[fields[0].strip()] = {
                 "author": fields[1],
                 "committer": fields[2],
                 "date": fields[3][:10],
                 "iso": fields[3],
                 "summary": fields[4],
-                "coauthors": re.findall(r"(?im)^co-authored-by:\s*(.+?)\s*<", fields[5]),
+                "coauthors": [name for name, _ in trailers],
+                "emails": emails,
             }
 
     return ret
 
 
-def credit(commit:dict, pattern:str, aliases:dict[str, str]|None = None) -> dict:
+def person_by_email(name:str, emails:dict[str, str], people:dict) -> str:
+    """
+    Find the person whose `emails` list holds the email a name committed with.
+
+    Args:
+        name: a name from a commit
+        emails: the email of each name, from `parse_log`
+        people: the people, as a dict from id to a dict that may hold `emails`
+
+    Returns:
+        The person's id, or an empty string.
+    """
+    email = emails.get(name, "").lower()
+    ret = ""
+
+    for person, entry in people.items():
+        listed = [each.lower() for each in (entry or {}).get("emails", [])]
+
+        if (ret == "") and (email != "") and (email in listed):
+            ret = person
+
+    return ret
+
+
+def display_name(name:str, emails:dict[str, str], people:dict) -> str:
+    """
+    Choose how to show a commit's name.
+
+    Args:
+        name: a name from a commit
+        emails: the email of each name, from `parse_log`
+        people: the people, as a dict from id to a dict that may hold `emails`
+            and `name`
+
+    Returns:
+        The `name` of the person the email belongs to, or the name as it is.
+    """
+    person = person_by_email(name, emails, people)
+    ret = name
+
+    if (person != "") and (people[person] or {}).get("name"):
+        ret = people[person]["name"]
+
+    return ret
+
+
+def credit(commit:dict, pattern:str, people:dict|None = None) -> dict:
     """
     Decide who a commit is credited to. A model takes precedence over the
     person who committed for it.
@@ -80,8 +136,9 @@ def credit(commit:dict, pattern:str, aliases:dict[str, str]|None = None) -> dict
     Args:
         commit: one value from `parse_log`
         pattern: a regular expression for names that are models
-        aliases: display names by git name (lowercase), for names that
-            should be shown differently; a name not in it is shown as it is
+        people: the people, as for `find_person`; a name whose email is
+            listed by a person who has a `name` is shown as that name, and
+            any other name is shown as it is
 
     Returns:
         A dict with `kind` (`model` or `human`), `label`, which reads
@@ -99,16 +156,22 @@ def credit(commit:dict, pattern:str, aliases:dict[str, str]|None = None) -> dict
     humans = list(dict.fromkeys(humans))
     models = list(dict.fromkeys(models))
     kind = "human"
-    shown = aliases or {}
-    label = ", ".join(shown.get(name.lower(), name) for name in humans)
+    emails = commit.get("emails", {})
+
+    def shown(each:list[str]) -> str:
+        """
+        Write some names as they should be shown.
+        """
+        return ", ".join(display_name(name, emails, people or {}) for name in each)
+
+    label = shown(humans)
 
     if models:
         kind = "model"
-        label = ", ".join(shown.get(name.lower(), name) for name in models)
+        label = shown(models)
 
         if humans:
-            people = ", ".join(shown.get(name.lower(), name) for name in humans)
-            label = "{} (via {})".format(label, people)
+            label = "{} (via {})".format(label, shown(humans))
 
     return {"kind": kind, "label": label, "names": models + humans}
 
@@ -178,7 +241,7 @@ def commits(folder:Path, hashes:list[str]) -> dict[str, dict]:
     real = [each for each in hashes if each != UNCOMMITTED]
 
     if real:
-        output = run(folder, "log", "--no-walk=unsorted", "--format=%H%x1f%an%x1f%cn%x1f%aI%x1f%s%x1f%B%x1e", *real)
+        output = run(folder, "log", "--no-walk=unsorted", "--format=%H%x1f%an%x1f%cn%x1f%aI%x1f%s%x1f%B%x1f%ae%x1f%ce%x1e", *real)
 
         if output is not None:
             ret = parse_log(output)
@@ -186,18 +249,19 @@ def commits(folder:Path, hashes:list[str]) -> dict[str, dict]:
     return ret
 
 
-def find_person(names:list[str], people:dict) -> str:
+def find_person(names:list[str], people:dict, emails:dict[str, str]|None = None) -> str:
     """
-    Find which configured person some git names belong to.
+    Find which configured person some commit names belong to.
 
-    A person matches a name when the name is one of the person's `git`
-    entries, or when the person's id is a whole word in the name (so a person
-    called `claude` matches `Claude Sonnet 5.5`). Names are tried in order, so
-    a model wins over the human who committed for it.
+    A person matches a name when the email the name committed with is one of
+    the person's `emails`, or when the person's id is a whole word in the name
+    (so a person called `claude` matches `Claude Sonnet 5.5`). Names are tried
+    in order, so a model wins over the human who committed for it.
 
     Args:
         names: names from `credit`, most important first
-        people: the people, as a dict from id to a dict that may hold `git`
+        people: the people, as a dict from id to a dict that may hold `emails`
+        emails: the email of each name, from `parse_log`
 
     Returns:
         The person's id, or an empty string if nobody matches.
@@ -205,11 +269,14 @@ def find_person(names:list[str], people:dict) -> str:
     ret = ""
 
     for name in names:
-        for person, entry in people.items():
-            listed = [each.lower() for each in (entry or {}).get("git", [])]
-            words = re.findall(r"[\w]+", name.lower())
+        words = re.findall(r"[\w]+", name.lower())
+        found = person_by_email(name, emails or {}, people)
 
-            if (ret == "") and ((name.lower() in listed) or (person.lower() in words)):
-                ret = person
+        for person in people:
+            if (found == "") and (person.lower() in words):
+                found = person
+
+        if (ret == "") and (found != ""):
+            ret = found
 
     return ret

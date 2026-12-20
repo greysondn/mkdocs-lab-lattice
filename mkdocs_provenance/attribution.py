@@ -35,29 +35,6 @@ def people_of(extra:dict) -> dict:
     return ret
 
 
-def aliases_of(people:dict) -> dict[str, str]:
-    """
-    Collect the display names people have chosen.
-
-    A person with a `name` shows under it wherever one of their `git` names
-    would have been shown. A person with no `name` is shown by their git name.
-
-    Args:
-        people: the project's people, from `people_of`
-
-    Returns:
-        A dict from lowercase git name to display name.
-    """
-    ret = {}
-
-    for entry in people.values():
-        if entry.get("name"):
-            for each in entry.get("git", []):
-                ret[each.lower()] = entry["name"]
-
-    return ret
-
-
 def who_wrote(hashes:list[str], details:dict, pattern:str, people:dict) -> dict:
     """
     Describe who wrote a run of lines.
@@ -69,17 +46,14 @@ def who_wrote(hashes:list[str], details:dict, pattern:str, people:dict) -> dict:
         people: the project's people, from `people_of`
 
     Returns:
-        A dict with `by` (each contributor to the lines: their
-        label, kind, and the date, summary and short hash of their latest
-        commit that still owns a line, with the number of lines they own,
-        most lines first), `kind` (`model` if any author is a model) and
-        `person` (the id of whoever wrote most of the lines, or an empty
-        string if nobody matches).
+        A dict with `by` (each contributor to the lines: their label and
+        kind, and the number of lines they own, most lines first), `kind`
+        (`model` if any author is a model) and `person` (the id of whoever
+        wrote most of the lines, or an empty string if nobody matches).
     """
     counts = {}
     by = {}
     person = ""
-    aliases = aliases_of(people)
 
     for each in hashes:
         counts[each] = counts.get(each, 0) + 1
@@ -91,29 +65,22 @@ def who_wrote(hashes:list[str], details:dict, pattern:str, people:dict) -> dict:
 
     for each, number in counts.items():
         commit = details.get(each)
+        label = "Uncommitted"
+        kind = "human"
 
-        if commit is None:
-            entry = {"label": "Uncommitted", "kind": "human", "date": "", "iso": "", "summary": "", "hash": "", "lines": 0}
-        else:
-            who = blame.credit(commit, pattern, aliases)
-            entry = {"label": who["label"], "kind": who["kind"], "date": commit["date"], "iso": commit["iso"], "summary": commit["summary"], "hash": each[:7], "lines": 0}
+        if commit is not None:
+            who = blame.credit(commit, pattern, people)
+            label = who["label"]
+            kind = who["kind"]
 
             if each == main:
-                person = blame.find_person(who["names"], people)
+                person = blame.find_person(who["names"], people, commit.get("emails", {}))
 
-        # One entry for each contributor: their latest commit that still
-        # owns a line of the run, and all the lines they own.
-        kept = by.setdefault(entry["label"], entry)
+        # One entry for each contributor, with all the lines they own.
+        kept = by.setdefault(label, {"label": label, "kind": kind, "lines": 0})
         kept["lines"] += number
 
-        if entry["iso"] > kept["iso"]:
-            kept.update({key: entry[key] for key in ("date", "iso", "summary", "hash")})
-
     by = sorted(by.values(), key=lambda item: (-item["lines"], item["label"]))
-
-    for item in by:
-        del item["iso"]
-
     kind = "human"
 
     if any(item["kind"] == "model" for item in by):
