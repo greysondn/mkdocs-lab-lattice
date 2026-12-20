@@ -4,6 +4,8 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
+brotli = "*"
+fonttools = "*"
 mkdocs = "*"
 
 [dev-packages]

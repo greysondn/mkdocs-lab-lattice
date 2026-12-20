@@ -6,6 +6,8 @@ theme:
 
 plugins:
     - search
+    - selfhost
+    - woff2
     - selfhost-check
 
 nav:
