@@ -73,6 +73,20 @@ This paragraph is between lock markers. A model must report a problem here
 instead of editing it, and the provenance icon says so.
 <!-- /ai-lock -->
 
+## Glorp
+
+A `glorp` fence is colored with the `glorp` extra installed, and a `.glorp` file gets API pages, such as [`Counter`][sample.counter.Counter].
+
+```glorp
+def wait(frames:UInt8):
+    label again
+    asm.lda(TICK)  # a made-up routine
+    frames = frames - 1
+
+    if (frames != 0):
+        goto again
+```
+
 ## The API pages
 
 A board's size is kept in range by [`clamp`][sample.util.clamp], and the board

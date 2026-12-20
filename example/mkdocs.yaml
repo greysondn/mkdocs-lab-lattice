@@ -36,6 +36,8 @@ plugins:
               name: sample.board
             - file: sample/util.py
               name: sample.util
+            - file: sample/counter.glorp
+              name: sample.counter
     - tags
     - slashpages:
         pages:

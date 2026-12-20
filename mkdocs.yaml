@@ -38,6 +38,8 @@ plugins:
               name: mkdocs_api
             - file: mkdocs_api/docstring.py
               name: mkdocs_api.docstring
+            - file: mkdocs_api/glorp.py
+              name: mkdocs_api.glorp
             - file: mkdocs_api/index.py
               name: mkdocs_api.index
             - file: mkdocs_api/inventory.py

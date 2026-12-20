@@ -16,6 +16,7 @@ from mkdocs.structure.files import Files
 from mkdocs.structure.pages import Page
 from mkdocs.utils import get_relative_url
 
+from mkdocs_api import glorp
 from mkdocs_api import index
 from mkdocs_api import inventory
 from mkdocs_api import links
@@ -41,8 +42,8 @@ class ApiConfig(base.Config):
 
     modules = config_options.Type(list, default=[])
     """
-    The modules to document. Each is a dict with `file` (a Python file,
-    relative to `mkdocs.yaml`) and, optionally, `name` (the dotted module
+    The modules to document. Each is a dict with `file` (a Python or Glorp
+    file, relative to `mkdocs.yaml`) and, optionally, `name` (the dotted module
     name, which is the page's title and the start of every anchor; it
     defaults to the file's name).
     """
@@ -88,7 +89,7 @@ The placeholder the Markdown extension writes for a link to a symbol.
 
 class ApiPlugin(BasePlugin[ApiConfig]):
     """
-    Writes API pages for the configured Python modules, read with
+    Writes API pages for the configured Python and Glorp modules, read with
     tree-sitter: a page per module (and per class, if asked), a page per
     package, the navigation tree, links between them and the rest of the
     site, and a symbol list (`objects.inv`). Everything in a file is shown,
@@ -137,11 +138,22 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         for entry in self.config.modules:
             path:Path = base_folder / entry["file"]
 
+            reader = python
+
+            # The file's suffix says what language it is in.
+            if (path.suffix == glorp.SUFFIX):
+                reader = glorp
+
             if (not path.is_file()):
                 LOG.warning("No such file: %s", path)
+            elif ((reader is glorp) and (not glorp.available())):
+                LOG.warning(
+                    "Cannot read %s: install mkdocs-lab-lattice[glorp]",
+                    path,
+                )
             else:
                 name:str = entry.get("name", path.stem)
-                module = python.read_module(path.read_bytes(), name)
+                module = reader.read_module(path.read_bytes(), name)
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
 
                 ret.append({"name": name, "module": module, "path": path, "shown": shown})

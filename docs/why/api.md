@@ -20,7 +20,7 @@ tree-sitter has a grammar for most languages, and a grammar gives a syntax tree.
 
 Parsers are installed as per-language wheels, such as `tree-sitter-python`, with the parser inside. `tree-sitter-language-pack` downloads parsers when it first needs one, which does not fit a build that must work offline and serve only what it ships. A dynamic download may be a fallback later. A language without a grammar has no fallback: it is not documented.
 
-The owner will write a grammar for Glorp, their own language, separately.
+Glorp, the owner's own language, has [a grammar of its own](https://greysondn.github.io/tree-sitter-glorp/), installed by the `glorp` extra. It is an extra because it compiles as it installs.
 
 ## Layout
 

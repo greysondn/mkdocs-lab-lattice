@@ -1,0 +1,33 @@
+"""
+A made-up module, to show Glorp read beside Python.
+"""
+
+@constant()
+LIMIT = 9
+score:UInt16
+
+class Counter:
+    """
+    Counts up to a limit.
+    """
+
+    value:UInt8 = 0
+    """
+    The count so far.
+    """
+
+    @static
+    def step(by:UInt8) -> UInt8:
+        """
+        Count some more.
+
+        Args:
+            by: how much
+
+        Returns:
+            The new count.
+
+        See also:
+            docs/guide.md: The guide
+        """
+        return by

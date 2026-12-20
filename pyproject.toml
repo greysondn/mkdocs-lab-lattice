@@ -18,6 +18,14 @@ dependencies = [
     "pyyaml",
 ]
 
+[project.optional-dependencies]
+# Glorp highlighting and API pages. The tree-sitter grammar is compiled when
+# it is installed, so this is not asked of everyone.
+glorp = [
+    "pygments-glorp @ git+https://github.com/greysondn/pygments-glorp.git",
+    "tree-sitter-glorp @ git+https://github.com/greysondn/tree-sitter-glorp.git",
+]
+
 [project.entry-points."mkdocs.themes"]
 lab-lattice = "mkdocs_lab_lattice"
 

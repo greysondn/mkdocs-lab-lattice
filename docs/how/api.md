@@ -2,12 +2,12 @@
 category: How
 tags:
     - api
-description: Generate API pages from Python source, link to them, and link out of them.
+description: Generate API pages from Python and Glorp source, link to them, and link out of them.
 ---
 
 # Document code
 
-The `api` plugin reads Python files with tree-sitter and writes a page for each module, class and package. [Documenting a Python module](../tutorial/api.md) is the walk-through. This page is the rest of it.
+The `api` plugin reads Python and Glorp files with tree-sitter and writes a page for each module, class and package. [Documenting a Python module](../tutorial/api.md) is the walk-through. This page is the rest of it.
 
 ```yaml
 plugins:
@@ -29,6 +29,18 @@ plugins:
 | `nav_title` | `API` | The title of the navigation section the pages are added to. |
 
 If `nav` already holds a list under the `nav_title`, the pages are added to the end of it. Otherwise a new section is added. That is how this site has hand-written reference pages and the generated tree under one `API` heading.
+
+## Glorp
+
+Glorp needs the `glorp` extra, which also colors `glorp` code fences.
+
+```powershell
+pip install "mkdocs-lab-lattice[glorp] @ git+https://github.com/greysondn/mkdocs-lab-lattice.git"
+```
+
+The extra compiles the Glorp grammar as it installs, so it needs a C compiler, such as Microsoft's C++ Build Tools on Windows. Without the extra, the rest of the theme works as before, and a `.glorp` module is a warning.
+
+A `.glorp` file is listed under `modules` as a Python file is, and its pages read the same way. Doc comments are read where Glorp allows them: on a module, a class, a function or method, and a field. A module's variables and constants have none, so they show their signature only. Imports are not shown.
 
 ## What a page shows
 
@@ -75,8 +87,8 @@ Each symbol ends with a list called "pages that link here", built from the site'
 
 ## The symbol list
 
-At the end of a build the plugin writes `objects.inv` at the site's root, in the format Sphinx reads, so that other sites can link into this one. It lists Python names only.
+At the end of a build the plugin writes `objects.inv` at the site's root, in the format Sphinx reads, so that other sites can link into this one. Every name is listed in the Python domain, Glorp names included, as Sphinx has no Glorp one.
 
 ## Not built
 
-Only Python is read. A file in any other language is not documented incorrectly. It is not documented. Types inside signatures are not links.
+Only Python and Glorp are read. A file in any other language is not documented incorrectly: give it to the plugin and it is read as Python, so do not. Types inside signatures are not links.

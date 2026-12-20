@@ -28,7 +28,6 @@ Diataxis covers four kinds of page. These are others.
 
 ## From code and data
 
-- **Docstring support for Glorp**, largely provided by the Glorp project. It needs a tree-sitter grammar, which the owner will write. The generator is likely a plugin called `mkdocs-glorp`.
 - **More rich data from git** than blame.
 - **Docs for offline readers**: docsets for Zeal, and something like aardict, which is not yet pinned down.
 - **Good Obsidian integration**, possibly as separate tooling.
