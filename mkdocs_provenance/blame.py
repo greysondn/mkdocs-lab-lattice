@@ -72,7 +72,7 @@ def parse_log(output:str) -> dict[str, dict]:
     return ret
 
 
-def credit(commit:dict, pattern:str) -> dict:
+def credit(commit:dict, pattern:str, aliases:dict[str, str]|None = None) -> dict:
     """
     Decide who a commit is credited to. A model takes precedence over the
     person who committed for it.
@@ -80,11 +80,13 @@ def credit(commit:dict, pattern:str) -> dict:
     Args:
         commit: one value from `parse_log`
         pattern: a regular expression for names that are models
+        aliases: display names by git name (lowercase), for names that
+            should be shown differently; a name not in it is shown as it is
 
     Returns:
         A dict with `kind` (`model` or `human`), `label`, which reads
-        `Model (via Human)` when both are known, and `names`, every name
-        involved with models first.
+        `Model (via Human)` when both are known (using display names), and
+        `names`, every git name involved with models first.
     """
     is_model = re.compile(pattern).search
     names = [commit["author"]] + commit["coauthors"]
@@ -97,14 +99,16 @@ def credit(commit:dict, pattern:str) -> dict:
     humans = list(dict.fromkeys(humans))
     models = list(dict.fromkeys(models))
     kind = "human"
-    label = ", ".join(humans)
+    shown = aliases or {}
+    label = ", ".join(shown.get(name.lower(), name) for name in humans)
 
     if models:
         kind = "model"
-        label = ", ".join(models)
+        label = ", ".join(shown.get(name.lower(), name) for name in models)
 
         if humans:
-            label = "{} (via {})".format(label, ", ".join(humans))
+            people = ", ".join(shown.get(name.lower(), name) for name in humans)
+            label = "{} (via {})".format(label, people)
 
     return {"kind": kind, "label": label, "names": models + humans}
 

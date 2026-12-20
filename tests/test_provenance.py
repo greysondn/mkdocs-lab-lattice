@@ -198,6 +198,38 @@ class TestWhoWrote(unittest.TestCase):
         self.assertEqual(got["kind"], "model")
         self.assertEqual([(each["hash"], each["lines"]) for each in got["by"]], [("bbbbbbb", 2), ("aaaaaaa", 1)])
 
+    def test_one_entry_per_contributor(self) -> None:
+        """
+        Many commits by one person are one entry: their latest commit that
+        still owns a line, and all their lines.
+        """
+        def commit(date:str, summary:str) -> dict:
+            """
+            Make a commit by Ada.
+            """
+            return {"author": "Ada", "committer": "Ada", "coauthors": [], "date": date, "iso": date + "T00:00:00+00:00", "summary": summary}
+
+        details = {"a" * 40: commit("2026-01-01", "old"), "b" * 40: commit("2026-03-01", "new")}
+        got = attribution.who_wrote(["a" * 40, "b" * 40, "a" * 40], details, blame.DEFAULT_MODEL_PATTERN, {})
+
+        self.assertEqual(len(got["by"]), 1)
+        self.assertEqual((got["by"][0]["lines"], got["by"][0]["hash"], got["by"][0]["summary"]), (3, "bbbbbbb", "new"))
+
+    def test_display_name(self) -> None:
+        """
+        A person's `name` replaces their listed git names, and a git name
+        nobody lists is shown as it is.
+        """
+        details = {
+            "a" * 40: {"author": "ada-l", "committer": "ada-l", "coauthors": [], "date": "2026-01-01", "iso": "2026-01-01T00:00:00+00:00", "summary": "s"},
+            "b" * 40: {"author": "Someone", "committer": "Someone", "coauthors": [], "date": "2026-01-02", "iso": "2026-01-02T00:00:00+00:00", "summary": "s"},
+        }
+        people = {"ada": {"git": ["ada-l"], "name": "Ada Lovelace"}}
+        got = attribution.who_wrote(["a" * 40, "b" * 40], details, blame.DEFAULT_MODEL_PATTERN, people)
+
+        self.assertEqual(sorted(item["label"] for item in got["by"]), ["Ada Lovelace", "Someone"])
+        self.assertEqual(got["person"], "ada")
+
     def test_uncommitted(self) -> None:
         """
         Lines git does not know are credited to nobody.

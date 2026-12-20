@@ -156,6 +156,7 @@ pre {
     flex: 1;
     min-width: 0;
     max-width: calc(800px + var(--space-2));
+    margin-right: auto;
     padding-left: var(--space-2);
 }
 
@@ -167,6 +168,8 @@ pre {
 
 .site-footer {
     padding: var(--space-1);
+    background: var(--surface-1);
+    border-top: 1px solid var(--outline-1);
     color: var(--ink-muted);
     font-size: 10px;
     line-height: 15px;
