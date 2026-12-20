@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Coverage - Lab Lattice for MkDocs</title>
+    
+    <link rel="stylesheet" href="../lab-lattice/tokens.css">
+    <link rel="stylesheet" href="../lab-lattice/components/bundle.css">
+    <link rel="stylesheet" href="../theme.css">
+    <link rel="stylesheet" href="../features/palette/palette.css">
+<script>
+(function () {
+    "use strict";
+
+    const OFFERED = ["dark", "light"];
+    const KEY = "lab-lattice.palette";
+
+    /*
+     * Pick the palette: the visitor's saved choice if it is offered, else
+     * their system setting when both are offered, else the first offered.
+     */
+    function choose() {
+        let ret = OFFERED[0];
+        let saved = null;
+
+        try {
+            saved = window.localStorage.getItem(KEY);
+        } catch (error) {
+            saved = null;
+        }
+
+        if (OFFERED.includes(saved)) {
+            ret = saved;
+        } else if ((OFFERED.length > 1) && (window.matchMedia("(prefers-color-scheme: light)").matches)) {
+            ret = "light";
+        }
+
+        return ret;
+    }
+
+    document.documentElement.dataset.theme = choose();
+})();
+</script>
+    
+    <link rel="stylesheet" href="../features/search/search.css">
+
+    <link rel="stylesheet" href="../features/breadcrumbs/breadcrumbs.css">
+    
+    <link rel="stylesheet" href="../features/toc/toc.css">
+
+    <link rel="stylesheet" href="../features/code/code.css">
+    
+    <link rel="stylesheet" href="../features/versions/versions.css">
+
+    <link rel="stylesheet" href="../features/mermaid/mermaid.css">
+    <link rel="stylesheet" href="../features/chat/chat.css">
+    
+
+
+
+
+
+
+
+<link rel="stylesheet" href="../features/admonitions/admonitions.css">
+<style id="admonition-types">
+.admonition.note, details.note,.admonition.abstract, details.abstract,.admonition.summary, details.summary,.admonition.tldr, details.tldr,.admonition.info, details.info,.admonition.todo, details.todo {
+    --a-fill: var(--info-fill);
+    --a-outline: var(--info-outline);
+    --a-accent: var(--info-accent);
+}
+
+.admonition.tip, details.tip,.admonition.hint, details.hint,.admonition.important, details.important,.admonition.success, details.success,.admonition.check, details.check,.admonition.done, details.done {
+    --a-fill: var(--success-fill);
+    --a-outline: var(--success-outline);
+    --a-accent: var(--success-accent);
+}
+
+.admonition.question, details.question,.admonition.help, details.help,.admonition.faq, details.faq,.admonition.warning, details.warning,.admonition.caution, details.caution,.admonition.attention, details.attention {
+    --a-fill: var(--warning-fill);
+    --a-outline: var(--warning-outline);
+    --a-accent: var(--warning-accent);
+}
+
+.admonition.failure, details.failure,.admonition.fail, details.fail,.admonition.missing, details.missing,.admonition.danger, details.danger,.admonition.error, details.error,.admonition.bug, details.bug {
+    --a-fill: var(--danger-fill);
+    --a-outline: var(--danger-outline);
+    --a-accent: var(--danger-accent);
+}
+
+.admonition.example, details.example,.admonition.quote, details.quote,.admonition.cite, details.cite {
+    --a-fill: var(--surface-1);
+    --a-outline: var(--outline-3);
+    --a-accent: var(--ink-muted);
+}
+
+
+
+    
+    
+    
+
+
+
+.admonition.greysondn, details.greysondn {
+    --a-fill: var(--greysondn-fill);
+    --a-outline: var(--greysondn-outline);
+    --a-accent: var(--greysondn-accent);
+    font-family: var(--font-greysondn);
+}
+
+.prov-icon[data-person="greysondn"] {
+    --prov-color: var(--greysondn-accent);
+    --prov-outline: var(--greysondn-outline);
+}
+
+.prov-icon[data-person="greysondn"] .prov-glyph {
+    display: none;
+}
+
+.prov-icon[data-person="greysondn"]::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 3px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+
+.admonition.greysondn > .admonition-title::before,
+details.greysondn > summary::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The same person in a chat from mkdocs-robust-chat. */
+.rc-msg[data-user="greysondn" i] .rc-bubble {
+    background: var(--greysondn-fill);
+    border-color: var(--greysondn-outline);
+}
+.rc-msg[data-user="greysondn" i] .rc-name,
+.rc-msg[data-user="greysondn" i] .rc-avatar {
+    color: var(--greysondn-accent);
+}
+.rc-msg[data-user="greysondn" i] .rc-avatar {
+    border-color: var(--greysondn-outline);
+}
+
+
+
+    
+    
+    
+
+
+
+.admonition.claude, details.claude {
+    --a-fill: color-mix(in srgb, #d97757 16%, var(--surface-1));
+    --a-outline: color-mix(in srgb, #d97757 50%, var(--surface-1));
+    --a-accent: color-mix(in srgb, #d97757 75%, var(--ink));
+    
+}
+
+.prov-icon[data-person="claude"] {
+    --prov-color: color-mix(in srgb, #d97757 75%, var(--ink));
+    --prov-outline: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+
+
+/* The same person in a chat from mkdocs-robust-chat. */
+.rc-msg[data-user="claude" i] .rc-bubble {
+    background: color-mix(in srgb, #d97757 16%, var(--surface-1));
+    border-color: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+.rc-msg[data-user="claude" i] .rc-name,
+.rc-msg[data-user="claude" i] .rc-avatar {
+    color: color-mix(in srgb, #d97757 75%, var(--ink));
+}
+.rc-msg[data-user="claude" i] .rc-avatar {
+    border-color: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) {
+    box-sizing: border-box;
+    margin: var(--space-1) 0;
+    border: 1px solid var(--a-outline, var(--info-outline));
+    border-radius: var(--radius-1);
+    background: var(--a-fill, var(--info-fill));
+    color: var(--ink);
+    overflow: hidden;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-0\.5);
+    padding: var(--space-0\.5) var(--space-1);
+    color: var(--a-accent, var(--info-accent));
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::-webkit-details-marker {
+    display: none;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::after {
+    content: "\25B8";
+    margin-left: auto;
+    transition: transform 0.12s;
+}
+details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::after {
+    transform: rotate(90deg);
+}
+details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary {
+    border-bottom: 1px solid var(--a-outline, var(--info-outline));
+}
+</style>
+    <link rel="stylesheet" href="../features/nav/nav.css">
+    <link rel="stylesheet" href="../features/headernav/headernav.css">
+    <link rel="stylesheet" href="../features/tags/tags.css">
+    <link rel="stylesheet" href="../features/slashpages/slashpages.css">
+    <link rel="stylesheet" href="../features/coverage/coverage.css">
+    <link rel="stylesheet" href="../features/provenance/provenance.css">
+    <link rel="stylesheet" href="../features/api/api.css">
+    <link rel="stylesheet" href="../features/anchors/anchors.css">
+    
+        <link rel="stylesheet" href="../assets/robust-chat/chat.css">
+    
+<meta property="og:image" content="https://greysondn.github.io/mkdocs-lab-lattice/dev/assets/social/coverage.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://greysondn.github.io/mkdocs-lab-lattice/dev/assets/social/coverage.png">
+</head>
+<body class="kind-doc">
+    
+        <header class="site-header">
+            <div class="site-header-main">
+                
+                <a class="site-name" href="..">Lab Lattice for MkDocs</a>
+                
+    <nav class="site-tabs site-menu" aria-label="Sections" data-instant-swap="tabs">
+        <ul>
+            
+                
+                    <li>
+                        <a href="../" 
+                           >Overview</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../tutorial/" 
+                           >Tutorial</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../how/" 
+                           >How</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../why/" 
+                           >Why</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../reference/" 
+                           >API</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../about/" 
+                           >About</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../colophon/" 
+                           >Colophon</a>
+                    </li>
+                
+            
+                
+                    <li class="has-menu">
+                        <button class="menu-button" type="button" aria-expanded="false" aria-haspopup="true"
+                                data-active="true">
+                            Extras <span class="menu-caret" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <ul class="menu">
+                            
+                                <li>
+                                    <a href="../tags/" 
+                                       >Tags</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="../categories/" 
+                                       >Categories</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="./" aria-current="true"
+                                       >Coverage</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="https://github.com/greysondn/mkdocs-lab-lattice" 
+                                       rel="noopener">Source</a>
+                                </li>
+                            
+                        </ul>
+                    </li>
+                
+            
+        </ul>
+    </nav>
+
+                
+
+            </div>
+            <div class="site-tools">
+                <button class="button nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+                
+    <label class="visually-hidden" for="version-select">Version</label>
+    <select id="version-select" class="input version-select" hidden></select>
+
+                
+    <form class="search-form" action="../search.html" method="get" role="search">
+        <label class="visually-hidden" for="search-field">Search the docs</label>
+        <input id="search-field" class="input search-field" type="search" name="q"
+               placeholder="Search (press /)" autocomplete="off">
+    </form>
+
+                
+    <button type="button" class="button palette-toggle" aria-label="Turn on the lights" title="Turn on the lights">
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+    </button>
+
+            </div>
+        </header>
+    
+
+    <div class="site-body" data-base="..">
+        
+            
+                
+                
+            
+            
+        
+
+        <main class="site-content">
+            
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="..">Home</a></li>
+            
+            <li><span aria-current="page">Coverage</span></li>
+        </ol>
+    </nav>
+
+    <h1 id="coverage">Coverage</h1>
+<p>Total: <meter min="0" max="100" low="60" high="85" optimum="100" value="64.6"></meter> 64.6%, 1332 of 2063 statements covered.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Coverage</th>
+<th style="text-align: right;">Statements</th>
+<th>Missing lines</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mkdocs_api/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">214</td>
+<td>4-7, 9-17, 19-29, 31-32, 37, 42-43, 50-51, 55-56, 61-62, 67-68, 75-76, 83-84, 89, 99, 113-115, 117-119, 121, 123, 135, 137-138, 140-141, 143-145, 147, 149, 151, 162-169, 171-173, 175-177, 179-181, 183-184, 186, 188-190, 192-193, 195, 197-198, 200-202, 204-205, 207, 209, 222, 224-226, 228-229, 231-232, 234, 236, 238, 252, 254, 259-260, 262-263, 265, 267, 269-270, 272-273, 275-276, 278-280, 282-283, 285, 298-299, 301-303, 305-307, 309, 311, 322-325, 327-329, 331-332, 334-335, 337-338, 340, 342-343, 348-352, 357-359, 361, 371, 373-374, 376-377, 379-380, 382-383, 385, 387, 400-402, 404-406, 408-409, 411-412, 414, 416, 425, 427-428, 430-432, 434, 436, 438, 453, 457-458, 460-461, 463-465, 467, 469, 471, 473, 480-481, 483-485, 487-488</td>
+</tr>
+<tr>
+<td><code>mkdocs_api/provenance.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">23</td>
+<td>5-6, 8-10, 13, 23, 25-26, 28, 31, 46-47, 49-51, 53-55, 57, 60, 71, 73</td>
+</tr>
+<tr>
+<td><code>mkdocs_coverage/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">28</td>
+<td>4-11, 13, 15-16, 21, 26-27, 31-32, 36-37, 41-42, 47, 54, 65, 67-68, 70, 72, 74</td>
+</tr>
+<tr>
+<td><code>mkdocs_header_menu/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">33</td>
+<td>4-11, 13, 15-16, 21, 26-27, 32, 55, 66-67, 69, 71, 84, 88-89, 91-92, 94, 96-97, 99-102, 104</td>
+</tr>
+<tr>
+<td><code>mkdocs_provenance/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">75</td>
+<td>4-5, 7-13, 15-17, 19-20, 25, 30-31, 36-37, 47, 58, 68-69, 71, 73, 87-89, 92-94, 96-101, 103-104, 106-107, 114, 116-117, 119, 121, 123, 140-142, 144-147, 149-150, 152, 154, 166-168, 170-171, 173-174, 176-177, 185, 198, 200-202, 204-205, 207</td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost/fetch.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">46</td>
+<td>5, 7-8, 10-11, 17, 23, 28, 43-45, 47, 60, 62-64, 66, 68, 78, 80, 90, 92-94, 96-97, 102, 104, 112-115, 117-118, 120, 133-134, 139-140, 142-147, 149</td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">63</td>
+<td>4-11, 13-15, 17-18, 23, 28-29, 34-35, 39-40, 45-46, 50-51, 56, 66, 76-77, 79-80, 82-83, 85-86, 88-89, 91, 96-97, 99, 101, 118-122, 124-126, 128, 130, 132-133, 135, 137, 144, 146-147, 149-150, 152-153, 155</td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost_check/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">36</td>
+<td>4-11, 13, 15-16, 21, 26-27, 33, 42, 52, 54-55, 57-58, 60-61, 63, 65, 82, 87-88, 90, 92, 99-101, 106-108</td>
+</tr>
+<tr>
+<td><code>mkdocs_slashpages/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">61</td>
+<td>4-15, 17, 19-20, 25, 35, 37-40, 42, 45, 50-51, 56-57, 62-63, 68, 78, 89, 91-92, 94-99, 105-107, 109-110, 112, 114, 116, 118, 120, 133, 135-136, 138, 140, 153, 155-157, 163, 165</td>
+</tr>
+<tr>
+<td><code>mkdocs_tags/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">53</td>
+<td>4-12, 14, 16-17, 22, 27-28, 32-33, 38, 48, 59, 61-64, 66-67, 69-71, 73-74, 76, 78, 80, 87, 92, 102, 104, 117-119, 121-122, 124, 126-128, 130-131, 133, 136, 146, 148</td>
+</tr>
+<tr>
+<td><code>mkdocs_woff2/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="0.0"></meter> 0.0%</td>
+<td style="text-align: right;">15</td>
+<td>4-8, 10, 12-13, 18, 24, 33, 40-42, 44</td>
+</tr>
+<tr>
+<td><code>mkdocs_social_cards/plugin.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="60.3"></meter> 60.3%</td>
+<td style="text-align: right;">68</td>
+<td>44-45, 105, 107-108, 110, 122, 124, 138, 140-142, 144, 146-148, 156, 158, 167-169, 176-179, 189, 191</td>
+</tr>
+<tr>
+<td><code>mkdocs_provenance/blame.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="79.4"></meter> 79.4%</td>
+<td style="text-align: right;">97</td>
+<td>190, 192-193, 201-204, 206, 220-221, 223-224, 226, 240-241, 243-244, 246-247, 249</td>
+</tr>
+<tr>
+<td><code>mkdocs_tags/collect.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="80.9"></meter> 80.9%</td>
+<td style="text-align: right;">68</td>
+<td>106, 157, 159-160, 162-163, 165, 167, 183, 185-186, 188, 190</td>
+</tr>
+<tr>
+<td><code>mkdocs_api/links.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="90.0"></meter> 90.0%</td>
+<td style="text-align: right;">50</td>
+<td>69, 71, 103-104, 106</td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost/mirror.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="96.4"></meter> 96.4%</td>
+<td style="text-align: right;">112</td>
+<td>133, 253, 256, 285</td>
+</tr>
+<tr>
+<td><code>mkdocs_header_menu/resolve.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="97.1"></meter> 97.1%</td>
+<td style="text-align: right;">34</td>
+<td>80</td>
+</tr>
+<tr>
+<td><code>mkdocs_provenance/blocks.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="97.2"></meter> 97.2%</td>
+<td style="text-align: right;">72</td>
+<td>83, 113</td>
+</tr>
+<tr>
+<td><code>mkdocs_api/render.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="97.2"></meter> 97.2%</td>
+<td style="text-align: right;">253</td>
+<td>106-107, 192, 204, 250, 260, 312</td>
+</tr>
+<tr>
+<td><code>mkdocs_api/python.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="97.5"></meter> 97.5%</td>
+<td style="text-align: right;">120</td>
+<td>104, 106, 137</td>
+</tr>
+<tr>
+<td><code>mkdocs_social_cards/cards.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="97.8"></meter> 97.8%</td>
+<td style="text-align: right;">91</td>
+<td>157, 164</td>
+</tr>
+<tr>
+<td><code>mkdocs_api/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/docstring.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">63</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/index.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">33</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/inventory.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">14</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/model.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">62</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/tree.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">44</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_api/xref.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">17</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_coverage/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_coverage/report.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">34</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_header_menu/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_provenance/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_provenance/attribution.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">36</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost_check/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_selfhost_check/finder.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">88</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_slashpages/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_slashpages/generate.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">28</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_social_cards/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_tags/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_woff2/__init__.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">0</td>
+<td></td>
+</tr>
+<tr>
+<td><code>mkdocs_woff2/convert.py</code></td>
+<td><meter min="0" max="100" low="60" high="85" optimum="100" value="100.0"></meter> 100.0%</td>
+<td style="text-align: right;">32</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+    
+
+        </main>
+
+        
+            
+
+    <aside class="page-toc" aria-label="On this page"
+           data-content=".site-content">
+        <div class="page-toc-inner">
+            <div class="toc-marker" hidden></div>
+            
+    <ul>
+        
+            <li>
+                <a href="#coverage">Coverage</a>
+                
+            </li>
+        
+    </ul>
+
+        </div>
+    </aside>
+
+        
+    </div>
+
+    
+        
+            <footer class="site-footer">
+                
+    <nav class="slash-links" aria-label="About this site">
+        <ul>
+            
+                <li><a href="../about/" title="What this project is and who makes it.">/about</a></li>
+            
+                <li><a href="../colophon/" title="How this site is made.">/colophon</a></li>
+            
+        </ul>
+    </nav>
+
+                A MkDocs theme in the Lab Lattice design system.
+            </footer>
+        
+    
+    <script src="../features/instant/instant.js" defer></script>
+    
+    <script src="../features/palette/palette.js" defer></script>
+
+    
+    <script src="../features/search/search.js" defer></script>
+
+    
+    <script src="../features/toc/toc.js" defer></script>
+
+    <script src="../features/code/code.js" defer></script>
+    
+    <script src="../features/versions/versions.js" defer></script>
+
+    <script src="../features/mermaid/mermaid.js" data-library="../features/mermaid/vendor/mermaid.min.js" defer></script>
+    <script src="../features/chat/chat.js" defer></script>
+    <script src="../features/nav/nav.js" defer></script>
+    <script src="../features/headernav/headernav.js" defer></script>
+    <script src="../features/provenance/provenance.js" defer></script>
+    <script src="../features/anchors/anchors.js" defer></script>
+        
+            <script src="../assets/robust-chat/chat.js"></script>
+        
+    
+        
+    
+</body>
+</html>
