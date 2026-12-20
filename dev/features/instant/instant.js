@@ -1,0 +1,275 @@
+/*
+ * Instant navigation.
+ *
+ * Follows internal links by fetching the page and swapping in its
+ * `.site-body` (the navigation, the content and the contents pane), keeping
+ * the header, the scripts and the page's state. The next page is fetched when
+ * a link is hovered or focused, so a click often finds it already loaded.
+ *
+ * After each swap it fires `lablattice:pagechange` on the document, and the
+ * other features set themselves up again for the new content. Anything that
+ * goes wrong falls back to an ordinary page load.
+ */
+(function () {
+    "use strict";
+
+    // Pages already requested, by address, so a hover and a click share one fetch.
+    const pages = new Map();
+
+    // Counts navigations, so an answer that arrives late can be ignored.
+    let ticket = 0;
+
+    /**
+     * Find this site's root, from the address the page names.
+     *
+     * @returns {URL} the root, ending in a slash
+     */
+    function siteRoot() {
+        const body = document.querySelector(".site-body");
+        let base = ".";
+
+        if ((body !== null) && (body.dataset.base)) {
+            base = body.dataset.base;
+        }
+
+        return new URL(base.replace(/\/?$/, "/"), window.location.href);
+    }
+
+    /**
+     * Tell whether a click on a link should be handled here.
+     *
+     * @param {Element} anchor the link
+     * @param {MouseEvent} event the click, or null when only checking
+     * @returns {boolean} true for a plain click on a link to another page of
+     *          this site
+     */
+    function isInstantLink(anchor, event) {
+        const url = new URL(anchor.href, window.location.href);
+        const last = url.pathname.split("/").pop();
+        let ret = false;
+
+        // Only pages of this site: a link to another site on the same host
+        // (a parent site, another version) has other assets and a layout
+        // this script knows nothing about.
+        ret = (
+            (url.origin === window.location.origin) &&
+            (url.pathname.startsWith(siteRoot().pathname)) &&
+            (!anchor.hasAttribute("target")) &&
+            (!anchor.hasAttribute("download")) &&
+            (!anchor.hasAttribute("data-no-instant")) &&
+            ((last === "") || (last.endsWith(".html")) || (!last.includes("."))) &&
+            ((url.pathname !== window.location.pathname) || (url.search !== window.location.search))
+        );
+
+        if ((ret) && (event !== null)) {
+            ret = (
+                (event.button === 0) &&
+                (!event.metaKey) &&
+                (!event.ctrlKey) &&
+                (!event.shiftKey) &&
+                (!event.altKey)
+            );
+        }
+
+        return ret;
+    }
+
+    /**
+     * Get a page's HTML, once.
+     *
+     * @param {string} address the page's address
+     * @returns {Promise<string>} its HTML; rejects when it is not a page
+     */
+    function fetchPage(address) {
+        if (!pages.has(address)) {
+            pages.set(address, fetch(address).then(function (reply) {
+                const type = reply.headers.get("Content-Type") || "";
+
+                if ((!reply.ok) || (!type.includes("text/html"))) {
+                    throw new Error("Not a page: " + address);
+                }
+
+                return reply.text();
+            }));
+
+            // A failure should not stay cached.
+            pages.get(address).catch(function () {
+                pages.delete(address);
+            });
+        }
+
+        return pages.get(address);
+    }
+
+    /**
+     * Load any stylesheet or script the new page has that this one lacks.
+     *
+     * @param {Document} next the new page
+     * @param {string} address the new page's address, which its relative
+     *        addresses are relative to
+     */
+    function loadMissingAssets(next, address) {
+        const have = new Set();
+
+        for (const link of document.head.querySelectorAll("link[rel=stylesheet]")) {
+            have.add(link.href);
+        }
+
+        for (const script of document.querySelectorAll("script[src]")) {
+            have.add(script.src);
+        }
+
+        for (const link of next.head.querySelectorAll("link[rel=stylesheet]")) {
+            const href = new URL(link.getAttribute("href"), address).href;
+
+            if (!have.has(href)) {
+                const added = document.createElement("link");
+
+                added.rel = "stylesheet";
+                added.href = href;
+                document.head.appendChild(added);
+            }
+        }
+
+        for (const script of next.querySelectorAll("script[src]")) {
+            const src = new URL(script.getAttribute("src"), address).href;
+
+            if (!have.has(src)) {
+                const added = document.createElement("script");
+
+                added.src = src;
+                document.body.appendChild(added);
+            }
+        }
+    }
+
+    /**
+     * Put a fetched page on screen.
+     *
+     * @param {string} html the new page's HTML
+     * @param {string} address the new page's address
+     * @returns {boolean} false when the page has no `.site-body`
+     */
+    function swapIn(html, address) {
+        const next = new DOMParser().parseFromString(html, "text/html");
+        const body = document.querySelector(".site-body");
+        const incoming = next.querySelector(".site-body");
+        let ret = false;
+
+        if ((body !== null) && (incoming !== null)) {
+            document.title = next.title;
+            document.body.className = next.body.className;
+            body.replaceWith(document.adoptNode(incoming));
+
+            // Parts of the page outside `.site-body` that depend on the page
+            // (such as which tab is open) mark themselves for a refresh.
+            for (const fresh of next.querySelectorAll("[data-instant-swap]")) {
+                const old = document.querySelector('[data-instant-swap="' + fresh.dataset.instantSwap + '"]');
+
+                if (old !== null) {
+                    old.replaceWith(document.adoptNode(fresh));
+                }
+            }
+
+            loadMissingAssets(next, address);
+            ret = true;
+        }
+
+        return ret;
+    }
+
+    /**
+     * Go to a page without reloading.
+     *
+     * @param {string} address the page to go to
+     * @param {boolean} push whether to add a history entry (false for the
+     *        back and forward buttons)
+     * @param {number} scrollTo where to scroll to for history moves
+     */
+    function go(address, push, scrollTo) {
+        const mine = ++ticket;
+
+        fetchPage(address).then(function (html) {
+            if (mine === ticket) {
+                const url = new URL(address, window.location.href);
+
+                // Remember where the visitor was, then move the address
+                // first, so the new content's relative links resolve.
+                window.history.replaceState({y: window.scrollY}, "");
+
+                if (push) {
+                    window.history.pushState({y: 0}, "", url.href);
+                }
+
+                if (swapIn(html, url.href)) {
+                    document.dispatchEvent(new CustomEvent("lablattice:pagechange"));
+                    scrollAfterSwap(url, scrollTo);
+                } else {
+                    window.location.assign(url.href);
+                }
+            }
+        }).catch(function () {
+            window.location.assign(address);
+        });
+    }
+
+    /**
+     * Put the scroll position where it belongs after a swap.
+     *
+     * @param {URL} url the new page's address
+     * @param {number} scrollTo a position to return to, or 0
+     */
+    function scrollAfterSwap(url, scrollTo) {
+        const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+
+        if (scrollTo > 0) {
+            window.scrollTo(0, scrollTo);
+        } else if ((url.hash !== "") && (target !== null)) {
+            target.scrollIntoView();
+        } else {
+            window.scrollTo(0, 0);
+        }
+    }
+
+    /**
+     * Set up the behavior.
+     */
+    function main() {
+        if ((window.fetch !== undefined) && (window.history.pushState !== undefined)) {
+            window.history.scrollRestoration = "manual";
+
+            document.addEventListener("click", function (event) {
+                const anchor = event.target.closest("a[href]");
+
+                if ((anchor !== null) && (isInstantLink(anchor, event))) {
+                    event.preventDefault();
+                    go(anchor.href, true, 0);
+                }
+            });
+
+            // Start fetching as soon as a link is pointed at.
+            const prefetch = function (event) {
+                const anchor = event.target.closest("a[href]");
+
+                if ((anchor !== null) && (isInstantLink(anchor, null))) {
+                    fetchPage(new URL(anchor.href, window.location.href).href).catch(function () {});
+                }
+            };
+
+            document.addEventListener("mouseover", prefetch);
+            document.addEventListener("focusin", prefetch);
+
+            window.addEventListener("popstate", function (event) {
+                let y = 0;
+
+                if ((event.state !== null) && (event.state.y !== undefined)) {
+                    y = event.state.y;
+                }
+
+                go(window.location.href, false, y);
+            });
+        }
+    }
+
+    main();
+})();
