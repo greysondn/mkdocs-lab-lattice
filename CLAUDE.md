@@ -13,8 +13,11 @@ A MkDocs theme in the Lab Lattice design system. It replaces `mkdocs-material` i
 ## Rules for this repo
 
 - The theme is the package `mkdocs_lab_lattice/`. Templates, `theme.css` and the design system sit inside it, because MkDocs serves a theme's files from there.
-- `mkdocs_lab_lattice/lab-lattice/` is a copy of the design system from the standards repo. Do not edit it here; change it in the standards repo and copy it again. Follow its `CLAUDE.md` for the theme's look. Never add a color or a shadow.
+- `lab-lattice/` at the repo root is the full copy of the design system from the standards repo. Do not edit it here; change it in the standards repo and copy it again. Follow its `CLAUDE.md` for the theme's look. Never add a color or a shadow.
+- `mkdocs_lab_lattice/lab-lattice/` holds only the files the theme uses, because MkDocs publishes every file in the theme folder. It is generated: run `invoke sync` after changing the full copy or the file lists in `tasks.py`, and commit the result. Do not edit it by hand.
 - A page kind is a template under `kinds/`, chosen by `template:` in a page's front matter. `main.html` is the default kind. Every kind extends `base.html`.
 - Each feature (the table of contents, and later code copy, search and the rest) lives in its own folder under `mkdocs_lab_lattice/features/<name>/`, with its own template partial, CSS and JavaScript. A feature depends only on MkDocs variables and Lab Lattice tokens, never on another feature or on the theme's own markup (pass selectors in through `data-` attributes), so it can be moved into a plugin of its own later. For now they all live here.
+- `mkdocs_selfhost_check/` is a plugin (`selfhost-check`) that warns about anything a built site loads from another host. It depends on nothing but MkDocs. It lives here for now and is written to move into its own repo; keep it free of anything from the theme. Run `mkdocs build --strict` to make its warnings fail the build.
+- Tests: `python -m pytest tests`. Test classes use `unittest`.
 - Plugins are separate packages in their own repos that this theme depends on. Do not put a plugin in here.
-- Try the theme with `example/`: `mkdocs build` from that folder.
+- Try the theme with `example/`: `mkdocs build --strict` from that folder.

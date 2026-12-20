@@ -4,6 +4,10 @@ copyright: A sample site for trying the theme.
 theme:
     name: lab-lattice
 
+plugins:
+    - search
+    - selfhost-check
+
 nav:
     - Home: index.md
     - Guides:

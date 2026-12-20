@@ -15,8 +15,11 @@ dependencies = [
 [project.entry-points."mkdocs.themes"]
 lab-lattice = "mkdocs_lab_lattice"
 
+[project.entry-points."mkdocs.plugins"]
+selfhost-check = "mkdocs_selfhost_check.plugin:SelfHostCheckPlugin"
+
 [tool.setuptools]
-packages = ["mkdocs_lab_lattice"]
+packages = ["mkdocs_lab_lattice", "mkdocs_selfhost_check"]
 
 [tool.setuptools.package-data]
 mkdocs_lab_lattice = ["**/*"]
