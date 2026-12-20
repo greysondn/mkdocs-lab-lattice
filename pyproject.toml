@@ -12,6 +12,7 @@ dependencies = [
     "brotli",
     "fonttools>=4.40",
     "mkdocs>=1.6",
+    "pillow",
 ]
 
 [project.entry-points."mkdocs.themes"]
@@ -20,10 +21,11 @@ lab-lattice = "mkdocs_lab_lattice"
 [project.entry-points."mkdocs.plugins"]
 selfhost = "mkdocs_selfhost.plugin:SelfHostPlugin"
 selfhost-check = "mkdocs_selfhost_check.plugin:SelfHostCheckPlugin"
+social-cards = "mkdocs_social_cards.plugin:SocialCardsPlugin"
 woff2 = "mkdocs_woff2.plugin:Woff2Plugin"
 
 [tool.setuptools]
-packages = ["mkdocs_lab_lattice", "mkdocs_selfhost", "mkdocs_selfhost_check", "mkdocs_woff2"]
+packages = ["mkdocs_lab_lattice", "mkdocs_selfhost", "mkdocs_selfhost_check", "mkdocs_social_cards", "mkdocs_woff2"]
 
 [tool.setuptools.package-data]
 mkdocs_lab_lattice = ["**/*"]

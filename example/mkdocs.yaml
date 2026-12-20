@@ -1,4 +1,5 @@
 site_name: Example
+site_url: https://example.invalid/
 copyright: A sample site for trying the theme.
 
 theme:
@@ -12,6 +13,7 @@ plugins:
     - selfhost
     - woff2
     - selfhost-check
+    - social-cards
 
 nav:
     - Home: index.md
