@@ -1690,7 +1690,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
     </nav>
 
     <h1 id="mkdocs_api.plugin.ApiPlugin">ApiPlugin</h1>
-<p class="api-kind">class &middot; <span class="api-source">mkdocs_api/plugin.py:90</span></p>
+<p class="api-kind">class &middot; <span class="api-source">mkdocs_api/plugin.py:93</span></p>
 
 <p>Module: <a href="../mkdocs_api.plugin/">mkdocs_api.plugin</a></p>
 <pre class="api-sig"><code>class ApiPlugin(BasePlugin[ApiConfig])</code></pre>
@@ -1720,6 +1720,10 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <tr>
 <td><a href="#mkdocs_api.plugin.ApiPlugin.load"><code>load(base_folder, root)</code></a></td>
 <td>Read the configured modules.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.plugin.ApiPlugin.load_annotations"><code>load_annotations(path, root)</code></a></td>
+<td>Read an annotation file, as <code>load</code> reads a module.</td>
 </tr>
 <tr>
 <td><a href="#mkdocs_api.plugin.ApiPlugin.names_in"><code>names_in(symbol)</code></a></td>
@@ -1757,7 +1761,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </table>
 <h2 id="methods">Methods</h2>
 <h3 id="mkdocs_api.plugin.ApiPlugin.on_config">on_config</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:100</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:103</span></p>
 
 <pre class="api-sig"><code>def on_config(self, config: MkDocsConfig) -&gt; MkDocsConfig</code></pre>
 
@@ -1778,7 +1782,7 @@ links to a symbol by name.</p>
 <p>The configuration.</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.load">load</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:124</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:127</span></p>
 
 <pre class="api-sig"><code>def load(self, base_folder: Path, root: Path) -&gt; list[dict]</code></pre>
 
@@ -1800,8 +1804,30 @@ links to a symbol by name.</p>
 <p>A dict for each module that could be read, with <code>name</code>, <code>module</code>
 (the symbol), <code>path</code> (the file) and <code>shown</code> (its path as shown).</p>
 </div>
+<h3 id="mkdocs_api.plugin.ApiPlugin.load_annotations">load_annotations</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:172</span></p>
+
+<pre class="api-sig"><code>def load_annotations(self, path: Path, root: Path) -&gt; list[dict]</code></pre>
+
+<p>Read an annotation file, as <code>load</code> reads a module.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>path:Path</code></p>
+<p>the file</p>
+</div>
+<div class="api-arg">
+<p><code>root:Path</code></p>
+<p>the folder source paths are shown relative to</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[dict]</code></p>
+<p>A dict for each namespace's module.</p>
+</div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.on_files">on_files</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:163</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:203</span></p>
 
 <pre class="api-sig"><code>def on_files(self, files: Files, config: MkDocsConfig) -&gt; Files</code></pre>
 
@@ -1823,7 +1849,7 @@ links to a symbol by name.</p>
 <p>The files.</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.rows_for">rows_for</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:221</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:261</span></p>
 
 <pre class="api-sig"><code>def rows_for(self, name: str, kids: dict, by_name: dict) -&gt; list[dict]</code></pre>
 
@@ -1850,7 +1876,7 @@ links to a symbol by name.</p>
 sentence of its docs, if it is a module with any).</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.fix_docs">fix_docs</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:250</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:290</span></p>
 
 <pre class="api-sig"><code>def fix_docs(self, module: Symbol, root: Path, docs: Path) -&gt; None</code></pre>
 
@@ -1874,7 +1900,7 @@ is a Markdown file, to a symbol if it is a dotted name.</p>
 <p>the docs folder</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.see_entry">see_entry</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:297</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:337</span></p>
 
 <pre class="api-sig"><code>def see_entry(self, target: str, text: str, resolve) -&gt; tuple[str, str]</code></pre>
 
@@ -1901,7 +1927,7 @@ with an anchor, or a symbol's dotted name</p>
 <p>(Markdown link, description).</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.find_backlinks">find_backlinks</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:323</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:363</span></p>
 
 <pre class="api-sig"><code>def find_backlinks(self, loaded: list[dict], files: Files) -&gt; None</code></pre>
 
@@ -1919,7 +1945,7 @@ an API page) and from other symbols' doc comments.</p>
 <p>the project's files</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.names_in">names_in</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:373</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:413</span></p>
 
 <pre class="api-sig"><code>def names_in(self, symbol: Symbol) -&gt; list[str]</code></pre>
 
@@ -1937,7 +1963,7 @@ an API page) and from other symbols' doc comments.</p>
 <p>The dotted names.</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.provenance_for">provenance_for</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:399</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:439</span></p>
 
 <pre class="api-sig"><code>def provenance_for(
     self,
@@ -1969,7 +1995,7 @@ an API page) and from other symbols' doc comments.</p>
 empty string if the file has no history.</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.add_to_nav">add_to_nav</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:428</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:474</span></p>
 
 <pre class="api-sig"><code>def add_to_nav(
     self,
@@ -1989,7 +2015,7 @@ empty string if the file has no history.</p>
 <p>each module's dotted name and the names of its classes</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.on_page_content">on_page_content</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:450</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:496</span></p>
 
 <pre class="api-sig"><code>def on_page_content(
     self,
@@ -2027,7 +2053,7 @@ is not a symbol is a warning (which fails a strict build) and is
 left as plain text.</p>
 </div>
 <h3 id="mkdocs_api.plugin.ApiPlugin.on_post_build">on_post_build</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:485</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/plugin.py:531</span></p>
 
 <pre class="api-sig"><code>def on_post_build(self, config: MkDocsConfig) -&gt; None</code></pre>
 
@@ -2038,7 +2064,7 @@ left as plain text.</p>
 <p><code>config:MkDocsConfig</code></p>
 <p>the project's configuration</p>
 </div>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.plugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 360}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 140}], "kind": "model", "person": ""}, "mkdocs_api.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 36}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.modules": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.folder": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.page_per": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.source_root": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.provenance": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 1}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiConfig.nav_title": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.XREF_HTML": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 335}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 76}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_config": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 15}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 29}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_files": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 53}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.rows_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 28}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.fix_docs": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 46}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.see_entry": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.find_backlinks": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 49}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.names_in": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.provenance_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 28}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.add_to_nav": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 21}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_page_content": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 34}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_post_build": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 16}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.plugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 359}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 187}], "kind": "model", "person": ""}, "mkdocs_api.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 38}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.modules": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.folder": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.page_per": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.source_root": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.provenance": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 1}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiConfig.nav_title": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.XREF_HTML": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 334}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 120}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_config": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 15}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 35}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load_annotations": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 30}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_files": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 53}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.rows_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 28}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.fix_docs": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 46}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.see_entry": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.find_backlinks": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 49}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.names_in": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.provenance_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 27}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.add_to_nav": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 21}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_page_content": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 34}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_post_build": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 16}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
@@ -2072,6 +2098,11 @@ left as plain text.</p>
         
             <li>
                 <a href="#mkdocs_api.plugin.ApiPlugin.load">load</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.plugin.ApiPlugin.load_annotations">load_annotations</a>
                 
             </li>
         
