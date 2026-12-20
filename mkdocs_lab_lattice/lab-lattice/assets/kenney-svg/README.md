@@ -1,0 +1,5 @@
+Kenney's vector packs as SVG sprite sheets: Board Game Icons, Board Game Info, Boardgame Pack, Cursor Pack, Emotes, Input Prompts and Mobile Controls. 2,657 icons in 34 sheets, all CC0 (each pack's `license.txt` is in its folder).
+
+Each sheet is one SVG of `<symbol>` elements named for the original file. Use one with `<svg width="32" height="32"><use href="assets/kenney-svg/<pack>/<sheet>.svg#<icon>"/></svg>`. `index.json` lists every icon by pack and sheet. The icons carry their own colors and do not take `currentColor`, so choose the sheet or style that reads on the surface it sits on.
+
+Use by purpose: for inputs on a given interface, the matching sheet in `input-prompts` (`keyboard-mouse`, `generic`, `meta-quest`, `nintendo-gamecube`, `nintendo-switch`, `nintendo-switch-2`, `nintendo-wii`, `nintendo-wiiu`, `playdate`, `steam-controller`, `steam-deck`, `steam-frame`, `touch`, `valve-index`, `xbox-series`); for board games, `board-game-icons`, `board-game-info` and `boardgame-pack`; for pointers, `cursor-pack`; for on-screen touch controls, `mobile-controls`; for emotes, `emotes`.

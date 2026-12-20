@@ -1,0 +1,13 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lab Lattice demo</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">
+<style>main{max-width:680px;margin:0 auto;padding:var(--space-1)}main>*+*{margin-top:var(--space-0\.5)}h2{margin-top:var(--space-1)}</style></head><body><main>
+<h1>Lab Lattice</h1>
+<div class="admonition admonition-info" role="note"><div class="admonition-title">Info</div><div class="admonition-body">Every color is a point on one lightness-first grid.</div></div>
+<div class="admonition admonition-greysondn" role="note"><div class="admonition-title">Greysondn</div><div class="admonition-body">My own thoughts go in this one.</div></div>
+<h2>Controls</h2>
+<div><button class="button">Default</button> <button class="button button-success">Success</button> <button class="button button-danger">Danger</button></div>
+<div class="field"><label class="field-label" for="n">Name</label><input class="input" id="n" placeholder="What should it be called?"><div class="field-help">Letters, numbers and dashes.</div></div>
+<div class="content-box">Level 1<div class="content-box content-box-2">Level 2</div></div>
+<h2>Code</h2><div id="code"></div>
+</main><script src="components/bundle.js"></script>
+<script>LabLattice.CodeBlock.mount(document.getElementById("code"),'class Pit:\n    def __init__(self, name: str):\n        self.count = 0  # stones\n        self.name = f"pit-{name}"',{lang:"python",lineNumbers:true});</script></body></html>

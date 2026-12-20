@@ -1,0 +1,5 @@
+A block of code on `surface-1` with syntax colors from the `syntax-*` tokens, set in Hack at 14px on 22px lines.
+
+Render it with `LabLattice.CodeBlock.mount(element, code, {lang, lineNumbers, start})`, or get the markup from `LabLattice.CodeBlock.render(code, opts)`. `lang` is `python` (the default) or `plain`. Line numbers are optional and start at `start`. Needs `tokens.css` and `components/bundle.css`.
+
+Colors by token kind: keywords (`def`, `class`) are `syntax-keyword`, control words (`for`, `in`, `if`) are `syntax-control`, types and builtin types are `syntax-type`, defined function names and builtin functions are `syntax-function`, dunder methods are `syntax-magic`, strings are `syntax-string`, numbers, constants and f-string braces are `syntax-constant`, comments are `syntax-comment`, and everything else is `syntax-text`. Brackets cycle through `syntax-bracket-1` to `-3` by depth. Each is the nearest lattice point to the same kind of token in the author's editor, and all have at least 5.5:1 contrast on `surface-1`.

@@ -1,0 +1,3 @@
+A plain content box: a rounded rectangle at one surface level, with that level's outline and no shadow.
+
+Use `<div class="content-box">` for level 1 (`surface-1`, `outline-1`) and `content-box-2` to `content-box-9` for deeper boxes; from level 5 up the text is `ink-inverse`. The corners are `radius-1` and the padding is `space-1`, which is above the minimum of `space-0.25` between a nested element and its parent. Put `space-0.5` between adjacent boxes. A shadow is rare; add `content-box-shadow` only when a box needs one. Prefer three levels or fewer. Needs `tokens.css` and `components/bundle.css`.
