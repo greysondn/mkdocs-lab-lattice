@@ -4,6 +4,7 @@ copyright: A sample site for trying the theme.
 
 theme:
     name: lab-lattice
+    tabs: true
     palette:
         - dark
         - light
@@ -19,6 +20,9 @@ plugins:
 extra:
     version:
         provider: mike
+    parent_site:
+        title: All projects
+        url: https://example.invalid/
     people:
         # Adds to the theme's own (greysondn, claude); a name here replaces its default.
         reviewer:
@@ -35,7 +39,9 @@ nav:
     - Guides:
         - First guide: guide.md
         - A long page: long.md
+    - Examples:
         - Chat threads: chats.md
+    - About: about.md
 
 markdown_extensions:
     - admonition

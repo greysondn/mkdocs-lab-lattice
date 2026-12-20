@@ -1,6 +1,6 @@
 {#-
     Instant navigation feature. Self-contained: it needs nothing from the
-    theme but a `.site-body` element, and tells the other features about a new
+    theme but a `.site-body` element, and also refreshes any element marked `data-instant-swap="name"`, and tells the other features about a new
     page by firing `lablattice:pagechange` on the document.
 -#}
 <script src="{{ 'features/instant/instant.js'|url }}" defer></script>

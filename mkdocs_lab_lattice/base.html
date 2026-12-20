@@ -28,6 +28,7 @@
     {% include "features/chat/head.html" %}
     {% include "features/admonitions/head.html" %}
     {% include "features/nav/head.html" %}
+    {% include "features/headernav/head.html" %}
     {% for path in config.extra_css %}
         <link rel="stylesheet" href="{{ path|url }}">
     {% endfor %}
@@ -35,9 +36,13 @@
 <body class="{% block body_class %}{% endblock %}">
     {% block header %}
         <header class="site-header">
-            <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
-                {{- config.site_name -}}
-            </a>
+            <div class="site-header-main">
+                {% include "features/headernav/parent.html" %}
+                <a class="site-name" href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">
+                    {{- config.site_name -}}
+                </a>
+                {% include "features/headernav/tabs.html" %}
+            </div>
             <div class="site-tools">
                 {% include "features/nav/button.html" %}
                 {% include "features/versions/selector.html" %}
@@ -49,7 +54,15 @@
 
     <div class="site-body" data-base="{{ base_url }}">
         {% block sidebar %}
-            {% if nav %}
+            {#- With tabs, the left navigation shows only the open top-level section. -#}
+            {% set shown = namespace(items=nav) %}
+            {% if config.theme.tabs and nav %}
+                {% set shown.items = [] %}
+                {% for top in nav if top.active and top.is_section %}
+                    {% set shown.items = top.children %}
+                {% endfor %}
+            {% endif %}
+            {% if shown.items %}
                 <nav class="site-nav" id="site-nav" aria-label="Navigation">
                     {% macro nav_list(items) %}
                         <ul>
@@ -74,7 +87,7 @@
                             {% endfor %}
                         </ul>
                     {% endmacro %}
-                    {{ nav_list(nav) }}
+                    {{ nav_list(shown.items) }}
                 </nav>
             {% endif %}
         {% endblock %}

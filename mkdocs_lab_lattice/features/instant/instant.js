@@ -20,6 +20,22 @@
     let ticket = 0;
 
     /**
+     * Find this site's root, from the address the page names.
+     *
+     * @returns {URL} the root, ending in a slash
+     */
+    function siteRoot() {
+        const body = document.querySelector(".site-body");
+        let base = ".";
+
+        if ((body !== null) && (body.dataset.base)) {
+            base = body.dataset.base;
+        }
+
+        return new URL(base.replace(/\/?$/, "/"), window.location.href);
+    }
+
+    /**
      * Tell whether a click on a link should be handled here.
      *
      * @param {Element} anchor the link
@@ -32,8 +48,12 @@
         const last = url.pathname.split("/").pop();
         let ret = false;
 
+        // Only pages of this site: a link to another site on the same host
+        // (a parent site, another version) has other assets and a layout
+        // this script knows nothing about.
         ret = (
             (url.origin === window.location.origin) &&
+            (url.pathname.startsWith(siteRoot().pathname)) &&
             (!anchor.hasAttribute("target")) &&
             (!anchor.hasAttribute("download")) &&
             (!anchor.hasAttribute("data-no-instant")) &&
@@ -140,6 +160,17 @@
             document.title = next.title;
             document.body.className = next.body.className;
             body.replaceWith(document.adoptNode(incoming));
+
+            // Parts of the page outside `.site-body` that depend on the page
+            // (such as which tab is open) mark themselves for a refresh.
+            for (const fresh of next.querySelectorAll("[data-instant-swap]")) {
+                const old = document.querySelector('[data-instant-swap="' + fresh.dataset.instantSwap + '"]');
+
+                if (old !== null) {
+                    old.replaceWith(document.adoptNode(fresh));
+                }
+            }
+
             loadMissingAssets(next, address);
             ret = true;
         }

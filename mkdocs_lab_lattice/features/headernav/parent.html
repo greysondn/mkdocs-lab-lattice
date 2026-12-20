@@ -1,0 +1,14 @@
+{#-
+    A link to the site this one sits under, for a project published as a
+    subsite (for example on GitHub Pages). Set in mkdocs.yaml:
+
+        extra:
+          parent_site:
+            title: All projects
+            url: https://example.invalid/
+-#}
+{% if config.extra.parent_site and config.extra.parent_site.url %}
+    <a class="site-parent" href="{{ config.extra.parent_site.url }}" data-no-instant>
+        <span aria-hidden="true">&larr;</span> {{ config.extra.parent_site.title or "Home" }}
+    </a>
+{% endif %}
