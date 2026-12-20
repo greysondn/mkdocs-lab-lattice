@@ -4,5 +4,6 @@
 {% block body_class %}kind-doc{% endblock %}
 
 {% block content %}
+    {% include "features/breadcrumbs/breadcrumbs.html" %}
     {{ page.content }}
 {% endblock %}

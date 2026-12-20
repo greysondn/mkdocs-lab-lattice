@@ -1,0 +1,19 @@
+{#- Where the page sits in the navigation: home, each section, the page. -#}
+{% if page and (not page.is_homepage) %}
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="{{ nav.homepage.url|url if nav.homepage else base_url|url }}">Home</a></li>
+            {% for section in page.ancestors|reverse %}
+                {% set first = section.children|first %}
+                <li>
+                    {% if first and first.is_page and (first.file.name == "index") %}
+                        <a href="{{ first.url|url }}">{{ section.title }}</a>
+                    {% else %}
+                        <span>{{ section.title }}</span>
+                    {% endif %}
+                </li>
+            {% endfor %}
+            <li><span aria-current="page">{{ page.title }}</span></li>
+        </ol>
+    </nav>
+{% endif %}
