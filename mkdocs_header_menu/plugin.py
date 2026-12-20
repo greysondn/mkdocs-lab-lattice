@@ -46,6 +46,10 @@ class HeaderMenuPlugin(BasePlugin[HeaderMenuConfig]):
                     - About: about.md
                     - Colophon: colophon.md
                     - Source: https://example.invalid/repo
+
+    See also:
+        example/docs/guide.md: The example guide, which uses the menu
+        mkdocs_header_menu.resolve.resolve: How the entries are resolved
     """
 
     def on_files(self, files:Files, config:MkDocsConfig) -> Files:

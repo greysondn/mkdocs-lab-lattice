@@ -5,6 +5,7 @@ the language the symbols came from.
 import html
 import re
 
+from mkdocs_api.docstring import SEE_ALSO
 from mkdocs_api.model import Doc
 from mkdocs_api.model import Param
 from mkdocs_api.model import Symbol
@@ -262,6 +263,11 @@ def doc_lines(symbol:Symbol) -> list[str]:
         for section in doc.sections:
             ret += section_lines(symbol, section)
 
+    if symbol.linked_from:
+        ret += label("pages that link here")
+        ret += ["- [{}]({})".format(each["title"], each["href"]) for each in symbol.linked_from]
+        ret.append("")
+
     return ret
 
 
@@ -283,6 +289,18 @@ def section_lines(symbol:Symbol, section) -> list[str]:
         pass
     elif name in RETURN_NAMES:
         ret = returns_lines(symbol, section.text)
+    elif name in SEE_ALSO:
+        ret = label("see also")
+
+        for link, text in section.entries:
+            line = "- " + link
+
+            if text != "":
+                line = line + " \u2014 " + cell(text)
+
+            ret.append(line)
+
+        ret.append("")
     elif name in LITERAL_SECTIONS:
         ret = label(name) + ["```", section.text, "```", ""]
     elif section.entries:
@@ -367,6 +385,64 @@ def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
     return ret
 
 
+def rows_table(title:str, rows:list[dict]) -> list[str]:
+    """
+    Write a table of the modules and packages inside a package.
+
+    Args:
+        title: the label above the table
+        rows: dicts with `name` (the dotted name), `summary` (a line about it,
+            possibly empty)
+
+    Returns:
+        Lines of Markdown, or an empty list if there are no rows.
+    """
+    ret = []
+
+    if rows:
+        ret = ["**{}**".format(title), "", "| Name | Description |", "| --- | --- |"]
+
+        for row in rows:
+            ret.append("| [`{}`]({}.md) | {} |".format(row["name"].rpartition(".")[2], row["name"], cell(row["summary"])))
+
+        ret.append("")
+
+    return ret
+
+
+def listing_lines(rows:list[dict]) -> list[str]:
+    """
+    Write the packages and modules a package holds.
+
+    Args:
+        rows: dicts with `name`, `kind` (`package` or `module`) and `summary`
+
+    Returns:
+        Lines of Markdown.
+    """
+    ret = rows_table("Packages", [each for each in rows if each["kind"] == "package"])
+    ret += rows_table("Modules", [each for each in rows if each["kind"] == "module"])
+
+    return ret
+
+
+def package_page(name:str, rows:list[dict]) -> str:
+    """
+    Write the page for a package that has no module of its own.
+
+    Args:
+        name: the package's dotted name
+        rows: what it holds, as for `listing_lines`
+
+    Returns:
+        The page, as Markdown.
+    """
+    ret = ["# {} {{#{}}}".format(name, name), "", '<p class="api-kind">package</p>', ""]
+    ret += listing_lines(rows)
+
+    return "\n".join(ret).rstrip("\n") + "\n"
+
+
 def signature_block(symbol:Symbol) -> list[str]:
     """
     Write a symbol's signature as a plain code block.
@@ -399,7 +475,7 @@ def kind_line(symbol:Symbol, source:str) -> list[str]:
     """
     where = html.escape("{}:{}".format(source, symbol.line), quote=False)
 
-    return ['<p class="api-kind">{} <span class="api-source">{}</span></p>'.format(symbol.kind, where), ""]
+    return ['<p class="api-kind">{} &middot; <span class="api-source">{}</span></p>'.format(symbol.kind, where), ""]
 
 
 def entry_lines(symbol:Symbol, level:int, nested:bool, source:str) -> list[str]:
@@ -442,7 +518,7 @@ def of_kind(symbols:list[Symbol], *kinds:str) -> list[Symbol]:
     return [each for each in symbols if each.kind in kinds]
 
 
-def module_page(module:Symbol, per:str, source:str) -> str:
+def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None) -> str:
     """
     Write the page for a module.
 
@@ -454,6 +530,8 @@ def module_page(module:Symbol, per:str, source:str) -> str:
         module: the module symbol
         per: `class` or `module`
         source: the source file's path as it should be shown
+        rows: if this module is also a package, what it holds, as for
+            `listing_lines`
 
     Returns:
         The page, as Markdown.
@@ -476,6 +554,7 @@ def module_page(module:Symbol, per:str, source:str) -> str:
     ret = ["# {} {{#{}}}".format(module.name, module.path), ""]
     ret += kind_line(module, source)
     ret += doc_lines(module)
+    ret += listing_lines(rows or [])
     ret += summary_table("Classes", classes, href)
     ret += summary_table("Functions", functions, href)
     ret += summary_table("Variables", variables, href)
@@ -543,7 +622,7 @@ def class_page(cls:Symbol, module:Symbol, source:str) -> str:
     return "\n".join(ret).rstrip("\n") + "\n"
 
 
-def pages(module:Symbol, per:str, folder:str, source:str) -> dict[str, str]:
+def pages(module:Symbol, per:str, folder:str, source:str, extra:str = "", rows:list[dict]|None = None) -> dict[str, str]:
     """
     Write every page for a module.
 
@@ -553,14 +632,16 @@ def pages(module:Symbol, per:str, folder:str, source:str) -> dict[str, str]:
             for one page holding everything
         folder: the folder the pages go in, under the docs folder
         source: the source file's path as it should be shown
+        extra: text to put at the end of every page
+        rows: if the module is also a package, what it holds
 
     Returns:
         A dict from page path to Markdown.
     """
-    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per, source)}
+    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per, source, rows)}
 
     if per == "class":
         for each in of_kind(module.members, "class"):
             ret["{}/{}.md".format(folder, each.path)] = class_page(each, module, source)
 
-    return ret
+    return {page: text + extra for page, text in ret.items()}

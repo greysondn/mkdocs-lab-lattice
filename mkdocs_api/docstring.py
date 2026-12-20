@@ -20,6 +20,18 @@ An entry in a section like `Args`: `name: description`. A type in brackets
 after the name is allowed and ignored, because types come from type hints.
 """
 
+SEE_ENTRY = re.compile(r"^(\S+?)(?::\s+(.*))?$")
+"""
+An entry of a `See also` section: a target, then optionally a colon and a
+description. The target has no spaces, so it can be the path to a page or a
+dotted name.
+"""
+
+SEE_ALSO = ("See also", "See Also")
+"""
+Names of the section that points at other documentation.
+"""
+
 ENTRY_SECTIONS = ("Args", "Arguments", "Parameters", "Raises", "Attributes")
 """
 Sections made of `name: description` entries.
@@ -39,7 +51,7 @@ def indent_of(line:str) -> int:
     return len(line) - len(line.lstrip(" "))
 
 
-def entries(lines:list[str]) -> list[tuple[str, str]]:
+def entries(lines:list[str], pattern=ENTRY) -> list[tuple[str, str]]:
     """
     Read the entries of a section such as `Args`.
 
@@ -51,6 +63,7 @@ def entries(lines:list[str]) -> list[tuple[str, str]]:
 
     Args:
         lines: the section's lines, dedented
+        pattern: what an entry looks like
 
     Returns:
         (name, description) pairs in order.
@@ -66,10 +79,10 @@ def entries(lines:list[str]) -> list[tuple[str, str]]:
             if base is None:
                 base = indent_of(line)
 
-            match = ENTRY.match(line.strip())
+            match = pattern.match(line.strip())
 
             if (indent_of(line) <= base) and match:
-                found.append([match.group(1), match.group(2), []])
+                found.append([match.group(1), match.group(2) or "", []])
             elif found:
                 found[-1][2].append(line)
 
@@ -121,6 +134,8 @@ def parse(raw:str) -> Doc:
 
         if name in ENTRY_SECTIONS:
             section.entries = entries(textwrap.dedent("\n".join(lines)).split("\n"))
+        elif name in SEE_ALSO:
+            section.entries = entries(textwrap.dedent("\n".join(lines)).split("\n"), SEE_ENTRY)
 
         doc.sections.append(section)
 

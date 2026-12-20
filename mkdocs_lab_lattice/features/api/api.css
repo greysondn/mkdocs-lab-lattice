@@ -45,7 +45,6 @@
 
 /* Where the thing is in the source, in the same line as its kind. */
 .api-source {
-    margin-left: var(--space-0\.5);
     font-family: var(--font-mono);
     letter-spacing: 0;
     text-transform: none;

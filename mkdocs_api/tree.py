@@ -4,6 +4,39 @@ names. No MkDocs in here: it writes entries in the form of MkDocs' `nav`.
 """
 
 
+def children(names:list[str]) -> dict[str, list[str]]:
+    """
+    Find what each package holds.
+
+    Every part of a dotted name before the last is a package, whether or not
+    a module of that name was given.
+
+    Args:
+        names: the dotted names of the modules
+
+    Returns:
+        A dict from a package's dotted name to the dotted names of what is
+        directly in it (modules and subpackages), in alphabetical order.
+    """
+    every = set(names)
+
+    for name in names:
+        parts = name.split(".")
+
+        for count in range(1, len(parts)):
+            every.add(".".join(parts[:count]))
+
+    ret = {}
+
+    for each in every:
+        parent = each.rpartition(".")[0]
+
+        if parent != "":
+            ret.setdefault(parent, []).append(each)
+
+    return {key: sorted(value, key=str.lower) for key, value in ret.items()}
+
+
 def node_of(root:dict, parts:list[str]) -> dict:
     """
     Find, or make, the node for a dotted name in a tree.
@@ -20,7 +53,13 @@ def node_of(root:dict, parts:list[str]) -> dict:
     node = root
 
     for part in parts:
-        node = node["children"].setdefault(part, {"children": {}, "module": None})
+        made = node.get("name", "")
+        full = part
+
+        if made != "":
+            full = made + "." + part
+
+        node = node["children"].setdefault(part, {"children": {}, "module": None, "name": full})
 
     return node
 
@@ -71,7 +110,7 @@ def entries_of(node:dict, per:str, folder:str) -> list:
         module = child["module"]
 
         if module is None:
-            ret.append({part: inner})
+            ret.append({part: [{"Overview": "{}/{}.md".format(folder, child["name"])}] + inner})
         elif (per == "module") and (not inner):
             ret.append({part: "{}/{}.md".format(folder, module[0])})
         else:

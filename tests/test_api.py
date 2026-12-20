@@ -6,6 +6,9 @@ import unittest
 
 from mkdocs_api import docstring
 from mkdocs_api import python
+from mkdocs_api import index
+from mkdocs_api import inventory
+from mkdocs_api import links
 from mkdocs_api import render
 from mkdocs_api import tree
 
@@ -245,7 +248,7 @@ class TestRender(unittest.TestCase):
         """
         A heading is followed by its kind and its file and line.
         """
-        self.assertIn('<p class="api-kind">method <span class="api-source">pkg/sample.py:25</span></p>', self.class_page)
+        self.assertIn('<p class="api-kind">method &middot; <span class="api-source">pkg/sample.py:25</span></p>', self.class_page)
 
     def test_undocumented_is_signature_only(self) -> None:
         """
@@ -284,6 +287,7 @@ class TestTree(unittest.TestCase):
         self.assertEqual(
             got[1],
             {"pkg": [
+                {"Overview": "api/pkg.md"},
                 {"a": [{"Overview": "api/pkg.a.md"}]},
                 {"b": [{"Overview": "api/pkg.b.md"}, {"alpha": "api/pkg.b.alpha.md"}, {"Zed": "api/pkg.b.Zed.md"}]},
             ]},
@@ -296,7 +300,7 @@ class TestTree(unittest.TestCase):
         got = tree.build(self.MODULES, "module", "api")
 
         self.assertEqual(got[0], {"other": "api/other.md"})
-        self.assertEqual(got[1], {"pkg": [{"a": "api/pkg.a.md"}, {"b": "api/pkg.b.md"}]})
+        self.assertEqual(got[1], {"pkg": [{"Overview": "api/pkg.md"}, {"a": "api/pkg.a.md"}, {"b": "api/pkg.b.md"}]})
 
     def test_package_that_is_also_a_module(self) -> None:
         """
@@ -305,6 +309,201 @@ class TestTree(unittest.TestCase):
         got = tree.build([("pkg", []), ("pkg.sub", [])], "module", "api")
 
         self.assertEqual(got, [{"pkg": [{"Overview": "api/pkg.md"}, {"sub": "api/pkg.sub.md"}]}])
+
+
+class TestChildren(unittest.TestCase):
+    """
+    Finding what packages hold.
+    """
+
+    def test_children(self) -> None:
+        """
+        Every part of a dotted name before the last is a package.
+        """
+        got = tree.children(["a.b.c", "a.d", "e"])
+
+        self.assertEqual(got, {"a": ["a.b", "a.d"], "a.b": ["a.b.c"]})
+
+
+class TestPackagePage(unittest.TestCase):
+    """
+    The page for a package, and a module that is one too.
+    """
+
+    ROWS = [
+        {"name": "pkg.sub", "kind": "package", "summary": ""},
+        {"name": "pkg.zed", "kind": "module", "summary": "Does zed."},
+    ]
+
+    def test_package_page(self) -> None:
+        """
+        A package page lists its packages and modules with links.
+        """
+        text = render.package_page("pkg", self.ROWS)
+
+        self.assertIn('<p class="api-kind">package</p>', text)
+        self.assertIn("**Packages**", text)
+        self.assertIn("| [`sub`](pkg.sub.md) |  |", text)
+        self.assertIn("| [`zed`](pkg.zed.md) | Does zed. |", text)
+
+    def test_module_that_is_a_package(self) -> None:
+        """
+        A module page can carry the same listing.
+        """
+        module = python.read_module(SOURCE, "pkg")
+        text = render.module_page(module, "class", "pkg.py", self.ROWS)
+
+        self.assertIn("| [`zed`](pkg.zed.md) | Does zed. |", text)
+
+
+class TestLinks(unittest.TestCase):
+    """
+    Finding and rewriting links in Markdown.
+    """
+
+    def test_xrefs_skip_code(self) -> None:
+        """
+        Links by dotted name are found, but not inside a fence.
+        """
+        text = "See [x][pkg.a] and [y][pkg.b].\n```\n[z][pkg.c]\n```\n"
+
+        self.assertEqual(links.xrefs_in(text), ["pkg.a", "pkg.b"])
+
+    def test_rewrite_file_links(self) -> None:
+        """
+        Addresses of Markdown links are rewritten, and others are left.
+        """
+        text = "[a](docs/a.md#x) [b](https://example.invalid/) [c](docs/c.md)"
+        out = links.rewrite_file_links(text, lambda address, anchor: "../" + address[5:] + anchor if address != "docs/c.md" else None)
+
+        self.assertEqual(out, "[a](../a.md#x) [b](https://example.invalid/) [c](docs/c.md)")
+
+    def test_title(self) -> None:
+        """
+        A page's title is the front matter's, else its first heading.
+        """
+        self.assertEqual(links.title_of("---\ntitle: Named\n---\n# Heading\n", "f"), "Named")
+        self.assertEqual(links.title_of("text\n# Heading {#id}\n", "f"), "Heading")
+        self.assertEqual(links.title_of("none", "f"), "f")
+
+
+class TestXref(unittest.TestCase):
+    """
+    The Markdown extension for links by dotted name.
+    """
+
+    def test_placeholder(self) -> None:
+        """
+        A link by dotted name becomes a placeholder for the build to fill.
+        """
+        import markdown
+
+        out = markdown.markdown("See [`make`][pkg.core.make].", extensions=["mkdocs_api.xref"])
+
+        self.assertIn('data-xref="pkg.core.make"', out)
+        self.assertIn("<code>make</code>", out)
+
+    def test_defined_reference_is_left_alone(self) -> None:
+        """
+        A reference defined in the page is an ordinary link.
+        """
+        import markdown
+
+        out = markdown.markdown("See [x][pkg.a].\n\n[pkg.a]: https://example.invalid/", extensions=["mkdocs_api.xref"])
+
+        self.assertIn('href="https://example.invalid/"', out)
+        self.assertNotIn("data-xref", out)
+
+
+class TestSeeAlso(unittest.TestCase):
+    """
+    The See also section.
+    """
+
+    def test_entries(self) -> None:
+        """
+        Entries are a target and an optional description.
+        """
+        doc = docstring.parse("S.\n\nSee also:\n    docs/a-b.md: The guide\n    pkg.core.make\n")
+
+        self.assertEqual(doc.sections[0].entries, [("docs/a-b.md", "The guide"), ("pkg.core.make", "")])
+
+    def test_rendered_as_a_list(self) -> None:
+        """
+        The renderer writes each entry as a bullet.
+        """
+        module = python.read_module(b'def f():\n    """\n    S.\n\n    See also:\n        x\n    """\n', "m")
+        module.members[0].doc.sections[0].entries = [("[A](a.md)", "about a")]
+        text = render.module_page(module, "class", "m.py")
+
+        self.assertIn('<p class="api-label">see also</p>\n\n- [A](a.md) \u2014 about a', text)
+
+
+class TestBacklinks(unittest.TestCase):
+    """
+    The list of pages that link to a symbol.
+    """
+
+    def test_rendered(self) -> None:
+        """
+        A symbol with links in shows a labelled list.
+        """
+        module = python.read_module(SOURCE, "pkg.sample")
+        module.members[3].linked_from = [{"title": "The guide", "href": "../guide.md"}]
+        text = render.module_page(module, "class", "pkg/sample.py")
+
+        self.assertIn('<p class="api-label">pages that link here</p>\n\n- [The guide](../guide.md)', text)
+
+
+class TestIndex(unittest.TestCase):
+    """
+    Where symbols are, and the symbol list.
+    """
+
+    def setUp(self) -> None:
+        """
+        Read the sample.
+        """
+        self.module = python.read_module(SOURCE, "pkg.sample")
+
+    def test_locate_by_class(self) -> None:
+        """
+        With a page per class, a method is on its class's page.
+        """
+        where = index.locate(self.module, "class", "api")
+
+        self.assertEqual(where["pkg.sample.Thing.grow"], "api/pkg.sample.Thing.md")
+        self.assertEqual(where["pkg.sample.helper"], "api/pkg.sample.md")
+
+    def test_locate_by_module(self) -> None:
+        """
+        With a page per module, everything is on the module's page.
+        """
+        where = index.locate(self.module, "module", "api")
+
+        self.assertEqual(set(where.values()), {"api/pkg.sample.md"})
+
+    def test_roles(self) -> None:
+        """
+        Roles follow the python domain's names.
+        """
+        roles = dict(index.entries(self.module))
+
+        self.assertEqual(roles["pkg.sample"], "module")
+        self.assertEqual(roles["pkg.sample.Thing"], "class")
+        self.assertEqual(roles["pkg.sample.Thing.grow"], "method")
+        self.assertEqual(roles["pkg.sample.Thing.size"], "attribute")
+        self.assertEqual(roles["pkg.sample.LIMIT"], "data")
+        self.assertEqual(roles["pkg.sample.helper"], "function")
+
+    def test_inventory_round_trip(self) -> None:
+        """
+        What is written can be read back, with the shorthand expanded.
+        """
+        data = inventory.write([("pkg.sample.helper", "function", "api/pkg.sample/#$")], "T", "1")
+
+        self.assertTrue(data.startswith(b"# Sphinx inventory version 2\n# Project: T\n"))
+        self.assertEqual(inventory.read(data), [("pkg.sample.helper", "function", "api/pkg.sample/#pkg.sample.helper")])
 
 
 class TestSentence(unittest.TestCase):

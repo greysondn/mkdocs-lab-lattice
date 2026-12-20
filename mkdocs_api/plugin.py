@@ -2,6 +2,8 @@
 The `api` MkDocs plugin.
 """
 import os
+import posixpath
+import re
 from pathlib import Path
 
 from mkdocs.config import base
@@ -11,10 +13,20 @@ from mkdocs.plugins import BasePlugin
 from mkdocs.plugins import get_plugin_logger
 from mkdocs.structure.files import File
 from mkdocs.structure.files import Files
+from mkdocs.structure.pages import Page
+from mkdocs.utils import get_relative_url
 
+from mkdocs_api import index
+from mkdocs_api import inventory
+from mkdocs_api import links
+from mkdocs_api import provenance
 from mkdocs_api import python
 from mkdocs_api import render
 from mkdocs_api import tree
+from mkdocs_api.docstring import SEE_ALSO
+from mkdocs_api.model import Symbol
+from mkdocs_provenance import attribution
+from mkdocs_provenance import blame
 
 LOG = get_plugin_logger("api")
 """
@@ -52,6 +64,14 @@ class ApiConfig(base.Config):
     `mkdocs.yaml`. Empty means the folder `mkdocs.yaml` is in.
     """
 
+    provenance = config_options.Type(bool, default=True)
+    """
+    Whether to show who wrote each symbol, from `git blame`, as an icon after
+    its heading. The `provenance` plugin's settings for models and icons are
+    used if it is on; otherwise the defaults. Files git does not track get
+    no icons.
+    """
+
     nav_title = config_options.Type(str, default="API")
     """
     The title of the navigation section the API pages are added to. If the
@@ -60,19 +80,29 @@ class ApiConfig(base.Config):
     """
 
 
+XREF_HTML = re.compile(r'<a\s+[^>]*?data-xref="([^"]+)"[^>]*>(.*?)</a>', re.DOTALL)
+"""
+The placeholder the Markdown extension writes for a link to a symbol.
+"""
+
+
 class ApiPlugin(BasePlugin[ApiConfig]):
     """
-    Writes an API page for each configured Python module, read with
-    tree-sitter. Everything in the file is shown, private names included; a
-    symbol without a docstring shows its signature only.
+    Writes API pages for the configured Python modules, read with
+    tree-sitter: a page per module (and per class, if asked), a page per
+    package, the navigation tree, links between them and the rest of the
+    site, and a symbol list (`objects.inv`). Everything in a file is shown,
+    private names included; a symbol without a docstring shows its signature
+    only.
     """
 
     def on_config(self, config:MkDocsConfig) -> MkDocsConfig:
         """
         Make sure the Markdown extensions the pages need are on.
 
-        The headings carry their dotted path as an id, written `{#id}`, and
-        each parameter is a block with Markdown inside it.
+        Headings carry their dotted path as an id, written `{#id}`; each
+        parameter is a block with Markdown inside it; and `[text][pkg.name]`
+        links to a symbol by name.
 
         Args:
             config: the project's configuration
@@ -80,26 +110,29 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         Returns:
             The configuration.
         """
-        for name in ("attr_list", "md_in_html"):
+        for name in ("attr_list", "md_in_html", "mkdocs_api.xref"):
             if name not in config.markdown_extensions:
                 config.markdown_extensions.append(name)
 
+        self.where = {}
+        self.roles = []
+        self.files = None
+
         return config
 
-    def on_files(self, files:Files, config:MkDocsConfig) -> Files:
+    def load(self, base_folder:Path, root:Path) -> list[dict]:
         """
-        Add a generated page for each module.
+        Read the configured modules.
 
         Args:
-            files: the project's files
-            config: the project's configuration
+            base_folder: the folder `mkdocs.yaml` is in
+            root: the folder source paths are shown relative to
 
         Returns:
-            The files.
+            A dict for each module that could be read, with `name`, `module`
+            (the symbol), `path` (the file) and `shown` (its path as shown).
         """
-        base_folder = Path(config.config_file_path).parent
-        root = (base_folder / self.config.source_root).resolve()
-        found = []
+        ret = []
 
         for entry in self.config.modules:
             path = base_folder / entry["file"]
@@ -110,16 +143,275 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                 name = entry.get("name", path.stem)
                 module = python.read_module(path.read_bytes(), name)
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
-                made = render.pages(module, self.config.page_per, self.config.folder, shown)
 
-                for page, text in made.items():
-                    files.append(File.generated(config, page, content=text))
+                ret.append({"name": name, "module": module, "path": path, "shown": shown})
 
-                found.append((name, [each.name for each in module.members if each.kind == "class"]))
+        return ret
 
-        self.add_to_nav(config, found)
+    def on_files(self, files:Files, config:MkDocsConfig) -> Files:
+        """
+        Add the generated pages.
+
+        Args:
+            files: the project's files
+            config: the project's configuration
+
+        Returns:
+            The files.
+        """
+        base_folder = Path(config.config_file_path).parent
+        root = (base_folder / self.config.source_root).resolve()
+        loaded = self.load(base_folder, root)
+        by_name = {each["name"]: each for each in loaded}
+        kids = tree.children(list(by_name))
+        packages = [name for name in kids if name not in by_name]
+        folder = self.config.folder
+        per = self.config.page_per
+
+        self.files = files
+        self.where = {}
+        self.roles = []
+
+        for each in loaded:
+            self.where.update(index.locate(each["module"], per, folder))
+            self.roles += index.entries(each["module"])
+
+        for name in packages:
+            self.where[name] = "{}/{}.md".format(folder, name)
+            self.roles.append((name, "module"))
+
+        for each in loaded:
+            self.fix_docs(each["module"], root, Path(config.docs_dir).resolve())
+
+        self.find_backlinks(loaded, files)
+
+        for each in loaded:
+            module = each["module"]
+            extra = ""
+
+            if self.config.provenance:
+                extra = self.provenance_for(module, each["path"], config)
+
+            made = render.pages(module, per, folder, each["shown"], extra, self.rows_for(module.path, kids, by_name))
+
+            for page, text in made.items():
+                files.append(File.generated(config, page, content=text))
+
+        for name in packages:
+            text = render.package_page(name, self.rows_for(name, kids, by_name))
+            files.append(File.generated(config, "{}/{}.md".format(folder, name), content=text))
+
+        classes = [(each["name"], [member.name for member in each["module"].members if member.kind == "class"]) for each in loaded]
+        self.add_to_nav(config, classes)
 
         return files
+
+    def rows_for(self, name:str, kids:dict, by_name:dict) -> list[dict]:
+        """
+        Describe what a package holds, for its page.
+
+        Args:
+            name: the package's dotted name
+            kids: what each package holds, from `tree.children`
+            by_name: the loaded modules by dotted name
+
+        Returns:
+            A dict for each child with `name`, `kind` and `summary` (the first
+            sentence of its docs, if it is a module with any).
+        """
+        ret = []
+
+        for child in kids.get(name, []):
+            summary = ""
+            kind = "module"
+
+            if child in kids:
+                kind = "package"
+
+            if (child in by_name) and (by_name[child]["module"].doc is not None):
+                summary = render.first_sentence(by_name[child]["module"].doc.summary)
+
+            ret.append({"name": child, "kind": kind, "summary": summary})
+
+        return ret
+
+    def fix_docs(self, module:Symbol, root:Path, docs:Path) -> None:
+        """
+        Resolve the links in every doc comment of a module.
+
+        A link to a Markdown file, written as the path to the page's source
+        from the project's root, is turned into a link the page can follow.
+        Entries of a `See also` section become links: to a page if the target
+        is a Markdown file, to a symbol if it is a dotted name.
+
+        Args:
+            module: the module symbol
+            root: the project's root folder
+            docs: the docs folder
+        """
+        folder = self.config.folder
+
+        def resolve(address:str, anchor:str) -> str|None:
+            """
+            Turn a path from the project's root into a link from the API
+            pages, or None if there is no such page.
+            """
+            path = (root / address).resolve()
+            ret = None
+
+            if path.is_file() and (docs in path.parents):
+                ret = posixpath.relpath(path.relative_to(docs).as_posix(), folder) + anchor
+            else:
+                LOG.warning("%s: link to %s, which is not a page of this site", module.path, address)
+
+            return ret
+
+        for symbol in provenance.walk(module):
+            doc = symbol.doc
+
+            if doc is None:
+                continue
+
+            doc.summary = links.rewrite_file_links(doc.summary, resolve)
+            doc.body = links.rewrite_file_links(doc.body, resolve)
+
+            for section in doc.sections:
+                if section.name in SEE_ALSO:
+                    section.entries = [self.see_entry(target, text, resolve) for target, text in section.entries]
+                else:
+                    section.text = links.rewrite_file_links(section.text, resolve)
+                    section.entries = [(name, links.rewrite_file_links(text, resolve)) for name, text in section.entries]
+
+    def see_entry(self, target:str, text:str, resolve) -> tuple[str, str]:
+        """
+        Turn an entry of a `See also` section into a link and a description.
+
+        Args:
+            target: a page's source path from the project's root, optionally
+                with an anchor, or a symbol's dotted name
+            text: the description, or an empty string
+            resolve: turns a page path into an address
+
+        Returns:
+            (Markdown link, description).
+        """
+        page, _, anchor = target.partition("#")
+        link = "[`{0}`][{0}]".format(target)
+
+        if page.endswith(".md"):
+            address = resolve(page, "#" + anchor if anchor else "")
+            link = target
+
+            if address is not None:
+                link = "[{}]({})".format(text or target, address)
+                text = ""
+
+        return (link, text)
+
+    def find_backlinks(self, loaded:list[dict], files:Files) -> None:
+        """
+        Work out which pages link to which symbols, and record it on them.
+
+        Links come from the site's own pages (by dotted name or by a link to
+        an API page) and from other symbols' doc comments.
+
+        Args:
+            loaded: the loaded modules
+            files: the project's files
+        """
+        folder = self.config.folder
+        ids = set(self.where)
+        pages = {page: posixpath.basename(page)[:-3] for page in set(self.where.values())}
+        found = {}
+
+        for file in files.documentation_pages():
+            text = file.content_string
+            hits = {each for each in links.xrefs_in(text) if each in ids}
+
+            for address, anchor in links.file_links_in(text):
+                target = posixpath.normpath(posixpath.join(posixpath.dirname(file.src_uri), address))
+
+                if target in pages:
+                    name = anchor.lstrip("#")
+
+                    if name not in ids:
+                        name = pages[target]
+
+                    hits.add(name)
+
+            for each in sorted(hits):
+                found.setdefault(each, []).append({
+                    "title": links.title_of(text, file.src_uri),
+                    "href": posixpath.relpath(file.src_uri, folder),
+                })
+
+        for each in loaded:
+            for symbol in provenance.walk(each["module"]):
+                for name in sorted(set(self.names_in(symbol))):
+                    if (name in ids) and (name != symbol.path):
+                        found.setdefault(name, []).append({
+                            "title": "`{}`".format(symbol.path),
+                            "href": "{}#{}".format(posixpath.basename(self.where[symbol.path]), symbol.path),
+                        })
+
+        for each in loaded:
+            for symbol in provenance.walk(each["module"]):
+                symbol.linked_from = found.get(symbol.path, [])
+
+    def names_in(self, symbol:Symbol) -> list[str]:
+        """
+        Find the symbols a symbol's doc comment links to by dotted name.
+
+        Args:
+            symbol: any symbol
+
+        Returns:
+            The dotted names.
+        """
+        ret = []
+
+        if symbol.doc is not None:
+            texts = [symbol.doc.summary, symbol.doc.body]
+
+            for section in symbol.doc.sections:
+                texts.append(section.text)
+
+                for name, text in section.entries:
+                    texts += [name, text]
+
+            for text in texts:
+                ret += links.xrefs_in(text)
+
+        return ret
+
+    def provenance_for(self, module:Symbol, path:Path, config:MkDocsConfig) -> str:
+        """
+        Work out the provenance data for a module's pages.
+
+        Args:
+            module: the module symbol
+            path: the source file
+            config: the project's configuration
+
+        Returns:
+            The text to put at the end of each of the module's pages, or an
+            empty string if the file has no history.
+        """
+        pattern = blame.DEFAULT_MODEL_PATTERN
+        icons = dict(attribution.DEFAULT_ICONS)
+        other = config.plugins.get("provenance")
+
+        if other is not None:
+            pattern = other.config.model_pattern
+            icons.update(other.config.icons)
+
+        entries = provenance.symbols_by(module, path, pattern, attribution.people_of(config.extra))
+        ret = ""
+
+        if entries is not None:
+            ret = provenance.trailer(entries, icons)
+
+        return ret
 
     def add_to_nav(self, config:MkDocsConfig, found:list[tuple[str, list[str]]]) -> None:
         """
@@ -142,3 +434,55 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                 return
 
         config.nav.append({self.config.nav_title: entries})
+
+    def on_page_content(self, html:str, page:Page, config:MkDocsConfig, files:Files) -> str:
+        """
+        Fill in the links to symbols that the Markdown extension left.
+
+        Args:
+            html: the page's content
+            page: the page
+            config: the project's configuration
+            files: the project's files
+
+        Returns:
+            The content, with each `[text][dotted.name]` a link. A name that
+            is not a symbol is a warning (which fails a strict build) and is
+            left as plain text.
+        """
+        def fill(match) -> str:
+            """
+            Make one link.
+            """
+            name = match.group(1)
+            target = None
+
+            if name in self.where:
+                target = files.get_file_from_path(self.where[name])
+
+            if target is None:
+                LOG.warning("%s: no API symbol named '%s' to link to", page.file.src_uri, name)
+                ret = '<span class="xref-broken">{}</span>'.format(match.group(2))
+            else:
+                ret = '<a class="xref" href="{}#{}">{}</a>'.format(get_relative_url(target.url, page.url), name, match.group(2))
+
+            return ret
+
+        return XREF_HTML.sub(fill, html)
+
+    def on_post_build(self, config:MkDocsConfig) -> None:
+        """
+        Write the symbol list, `objects.inv`, to the site's root.
+
+        Args:
+            config: the project's configuration
+        """
+        if self.where and (self.files is not None):
+            entries = []
+
+            for name, role in self.roles:
+                target = self.files.get_file_from_path(self.where[name])
+                entries.append((name, role, target.url + "#$"))
+
+            data = inventory.write(entries, config.site_name or "", "0.0.0")
+            (Path(config.site_dir) / "objects.inv").write_bytes(data)

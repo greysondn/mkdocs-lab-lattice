@@ -9,7 +9,11 @@
 (function () {
     "use strict";
 
-    const MARGIN = 30;
+    // The gutter is 32px wide and the icon 24px, so the icon sits 4px in.
+    const MARGIN = 28;
+
+    // How long the icon stays after the pointer leaves, so it can be reached.
+    const GRACE = 250;
 
     /**
      * Make an icon's content: text, or an image if the value is an address.
@@ -62,7 +66,13 @@
         for (const who of info.by) {
             line(box, who.label, "");
 
-            const meta = [who.date, who.hash, who.summary].filter(function (part) {
+            const parts = [who.date, who.hash, who.summary];
+
+            if (who.lines !== undefined) {
+                parts.unshift(who.lines + (who.lines === 1 ? " line" : " lines"));
+            }
+
+            const meta = parts.filter(function (part) {
                 return part !== "";
             });
 
@@ -81,9 +91,9 @@
     }
 
     /**
-     * Set up the page's marks and icon.
+     * Set up the margin icon for the blocks of a page.
      */
-    function init() {
+    function initMargin() {
         const content = document.querySelector(".site-content");
         const script = document.querySelector("script.provenance-data");
 
@@ -155,10 +165,77 @@
             }
         });
 
-        content.addEventListener("mouseleave", function () {
-            icon.dataset.visible = "false";
-            current = null;
+        let timer = null;
+
+        /**
+         * Hide the icon after a short wait.
+         */
+        function later() {
+            clearTimeout(timer);
+            timer = setTimeout(function () {
+                icon.dataset.visible = "false";
+                current = null;
+            }, GRACE);
+        }
+
+        content.addEventListener("mouseleave", later);
+        icon.addEventListener("mouseenter", function () {
+            clearTimeout(timer);
         });
+        icon.addEventListener("mouseleave", later);
+        content.addEventListener("mouseover", function () {
+            clearTimeout(timer);
+        });
+    }
+
+    /**
+     * Put an icon after each heading of an API page, saying who wrote the
+     * code under it. A symbol can span many lines, so the details list every
+     * contributor.
+     */
+    function initHeadings() {
+        const script = document.querySelector("script.api-provenance");
+
+        if (script === null) {
+            return;
+        }
+
+        const data = JSON.parse(script.textContent);
+
+        for (const [path, info] of Object.entries(data.entries)) {
+            const heading = document.getElementById(path);
+
+            if ((heading !== null) && (heading.querySelector(".prov-inline") === null)) {
+                const mark = document.createElement("span");
+                const glyph = document.createElement("span");
+                const box = document.createElement("div");
+
+                mark.className = "prov-icon prov-inline";
+                mark.dataset.kind = info.kind;
+                mark.setAttribute("aria-label", info.by.map(function (who) {
+                    return who.label;
+                }).join(", "));
+
+                if (info.person !== "") {
+                    mark.dataset.person = info.person;
+                }
+
+                glyph.className = "prov-glyph";
+                box.className = "prov-details";
+                setIcon(glyph, data.icons[info.kind]);
+                describe(box, info);
+                mark.append(glyph, box);
+                heading.appendChild(mark);
+            }
+        }
+    }
+
+    /**
+     * Set up everything on the page.
+     */
+    function init() {
+        initMargin();
+        initHeadings();
     }
 
     init();

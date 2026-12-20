@@ -12,6 +12,7 @@ from mkdocs.plugins import get_plugin_logger
 from mkdocs.structure.files import Files
 from mkdocs.structure.pages import Page
 
+from mkdocs_provenance import attribution
 from mkdocs_provenance import blame
 from mkdocs_provenance import blocks
 
@@ -42,18 +43,6 @@ class ProvenanceConfig(base.Config):
     """
 
 
-DEFAULT_PEOPLE = ["greysondn", "claude"]
-"""
-The people the theme defines itself (see the admonitions feature), so a
-model named Claude is matched without the project listing it.
-"""
-
-DEFAULT_ICONS = {"human": "\u270e", "model": "\u2726", "locked": "\U0001f512"}
-"""
-Used for any icon the site does not set.
-"""
-
-
 class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
     """
     Records who wrote each block of each page, from `git blame`, so the theme
@@ -76,10 +65,7 @@ class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
             The configuration.
         """
         self.data = {}
-        self.people = {name: {} for name in DEFAULT_PEOPLE}
-
-        for name, entry in (config.extra.get("people") or {}).items():
-            self.people.setdefault(name, {}).update(entry or {})
+        self.people = attribution.people_of(config.extra)
 
         return config
 
@@ -138,53 +124,23 @@ class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
             details: commit details by hash
 
         Returns:
-            A dict with `by` (who wrote it, oldest first), `kind` (`model` if
-            any author is a model), `person` (an id from `extra.people`, or
-            an empty string), `locked` and `reason`.
+            A dict with `by` (who wrote it, most lines first), `kind` (`model`
+            if any author is a model), `person` (an id from `extra.people`,
+            or an empty string), `locked` and `reason`.
         """
-        counts = {}
-        by = []
         reason = ""
-        person = ""
-
-        for number in range(block["start"], block["end"] + 1):
-            index = number + offset - 1
-
-            if index < len(hashes):
-                counts[hashes[index]] = counts.get(hashes[index], 0) + 1
-
-        # The commit that wrote most of the block speaks for it.
-        main = ""
-
-        if counts:
-            main = max(counts, key=counts.get)
-
-        for each in counts:
-            commit = details.get(each)
-
-            if commit is None:
-                by.append({"label": "Uncommitted", "kind": "human", "date": "", "summary": "", "hash": ""})
-            else:
-                who = blame.credit(commit, self.config.model_pattern)
-
-                by.append({"label": who["label"], "kind": who["kind"], "date": commit["date"], "summary": commit["summary"], "hash": each[:7]})
-
-                if each == main:
-                    person = blame.find_person(who["names"], self.people)
-
-        by.sort(key=lambda item: item["date"])
+        hashes_here = hashes[block["start"] + offset - 1:block["end"] + offset]
+        made = attribution.who_wrote(hashes_here, details, self.config.model_pattern, self.people)
 
         if locked:
             for lock in locks:
                 if (lock["open"] < block["start"]) and (block["end"] < lock["close"]):
                     reason = lock["reason"]
 
-        kind = "human"
+        made["locked"] = locked
+        made["reason"] = reason
 
-        if any(item["kind"] == "model" for item in by):
-            kind = "model"
-
-        return {"by": by, "kind": kind, "person": person, "locked": locked, "reason": reason}
+        return made
 
     def warn_locks(self, page:Page, lines:list[str], locks:list[dict], hashes:list[str], offset:int, details:dict) -> None:
         """
@@ -233,7 +189,7 @@ class ProvenancePlugin(BasePlugin[ProvenanceConfig]):
         ret = html
 
         if page.file.src_uri in self.data:
-            icons = dict(DEFAULT_ICONS)
+            icons = dict(attribution.DEFAULT_ICONS)
             icons.update(self.config.icons)
 
             payload = json.dumps({"blocks": self.data[page.file.src_uri], "icons": icons}).replace("<", "\\u003c")

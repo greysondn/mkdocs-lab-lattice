@@ -1,8 +1,8 @@
-/* The provenance icon: one, in the left margin, beside the block pointed at. */
-.site-content {
-    position: relative;
-}
-
+/*
+ * The provenance icon: one, in the gutter of the page's column, beside the
+ * block pointed at. The gutter itself is made by `.site-content` in the
+ * theme's stylesheet.
+ */
 .prov-icon {
     position: absolute;
     z-index: 5;
@@ -98,8 +98,36 @@
     font-weight: 700;
 }
 
+/*
+ * The same icon, inline after an API heading, where it is always there. The
+ * details open below it. It inherits the heading's look, so the text is set
+ * back to the body's.
+ */
+.prov-inline {
+    position: relative;
+    display: inline-block;
+    margin-left: var(--space-0\.5);
+    vertical-align: middle;
+    cursor: help;
+    font-family: var(--font-body);
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.prov-inline .prov-details {
+    top: calc(100% + var(--space-0\.25));
+    left: 0;
+    font-family: var(--font-body);
+    font-weight: 400;
+}
+
+.prov-inline .prov-details p {
+    font-size: 0.8125rem;
+}
+
 @media (max-width: 760px) {
-    .prov-icon {
+    .prov-icon:not(.prov-inline) {
         display: none !important;
     }
 }

@@ -161,3 +161,9 @@ class Symbol:
     """
     What it holds, in source order.
     """
+
+    linked_from:list[dict] = field(default_factory=list)
+    """
+    The pages that link to it, as dicts with `title` and `href`. Filled in by
+    the build after the model is read, not by an extractor.
+    """

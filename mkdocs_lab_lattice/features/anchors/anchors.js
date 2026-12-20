@@ -66,7 +66,8 @@
 
         for (const heading of content.querySelectorAll(LEVELS)) {
             if (heading.querySelector(".anchor-link") === null) {
-                heading.appendChild(makeLink(heading));
+                // Before any provenance icon, so the chain comes first.
+                heading.insertBefore(makeLink(heading), heading.querySelector(".prov-inline"));
             }
         }
     }

@@ -72,3 +72,11 @@ digit = "0" | "1" | "2" | "3" ;
 This paragraph is between lock markers. A model must report a problem here
 instead of editing it, and the provenance icon says so.
 <!-- /ai-lock -->
+
+## The API pages
+
+The header menu is resolved by [`resolve`][mkdocs_header_menu.resolve.resolve] and
+configured through [`HeaderMenuPlugin`][mkdocs_header_menu.plugin.HeaderMenuPlugin].
+Those links name a symbol, not a page, so they keep working if the API pages are
+arranged differently.
+

@@ -3,6 +3,7 @@ Tests for splitting pages into blocks and crediting commits.
 """
 import unittest
 
+from mkdocs_provenance import attribution
 from mkdocs_provenance import blame
 from mkdocs_provenance import blocks
 
@@ -174,6 +175,47 @@ class TestFindPerson(unittest.TestCase):
         An unknown name gives an empty string.
         """
         self.assertEqual(blame.find_person(["Zed"], {"ada": {}}), "")
+
+
+class TestWhoWrote(unittest.TestCase):
+    """
+    Crediting a run of lines.
+    """
+
+    def test_main_contributor_and_line_counts(self) -> None:
+        """
+        The person who wrote most lines speaks for the run, and every
+        contributor is listed with their line count, most lines first.
+        """
+        details = {
+            "a" * 40: {"author": "Ada", "committer": "Ada", "coauthors": [], "date": "2026-01-01", "iso": "2026-01-01T00:00:00+00:00", "summary": "first"},
+            "b" * 40: {"author": "Ada", "committer": "Ada", "coauthors": ["Claude Sonnet 5.5"], "date": "2026-02-01", "iso": "2026-02-01T00:00:00+00:00", "summary": "second"},
+        }
+        people = {"ada": {"git": ["Ada"]}, "claude": {}}
+        got = attribution.who_wrote(["a" * 40, "b" * 40, "b" * 40], details, blame.DEFAULT_MODEL_PATTERN, people)
+
+        self.assertEqual(got["person"], "claude")
+        self.assertEqual(got["kind"], "model")
+        self.assertEqual([(each["hash"], each["lines"]) for each in got["by"]], [("bbbbbbb", 2), ("aaaaaaa", 1)])
+
+    def test_uncommitted(self) -> None:
+        """
+        Lines git does not know are credited to nobody.
+        """
+        got = attribution.who_wrote(["0" * 40], {}, blame.DEFAULT_MODEL_PATTERN, {})
+
+        self.assertEqual(got["by"][0]["label"], "Uncommitted")
+        self.assertEqual(got["person"], "")
+
+    def test_people_merge(self) -> None:
+        """
+        A project's people merge into the theme's defaults.
+        """
+        got = attribution.people_of({"people": {"claude": {"git": ["C"]}, "new": {}}})
+
+        self.assertEqual(got["claude"], {"git": ["C"]})
+        self.assertIn("greysondn", got)
+        self.assertIn("new", got)
 
 
 class TestParse(unittest.TestCase):

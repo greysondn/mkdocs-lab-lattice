@@ -32,6 +32,16 @@ plugins:
         modules:
             - file: ../mkdocs_header_menu/plugin.py
               name: mkdocs_header_menu.plugin
+            - file: ../mkdocs_header_menu/resolve.py
+              name: mkdocs_header_menu.resolve
+            - file: ../mkdocs_provenance/__init__.py
+              name: mkdocs_provenance
+            - file: ../mkdocs_provenance/attribution.py
+              name: mkdocs_provenance.attribution
+            - file: ../mkdocs_provenance/blame.py
+              name: mkdocs_provenance.blame
+            - file: ../mkdocs_provenance/blocks.py
+              name: mkdocs_provenance.blocks
     - tags
     - slashpages:
         pages:
