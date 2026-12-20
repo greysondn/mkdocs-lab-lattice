@@ -13,6 +13,8 @@ dependencies = [
     "fonttools>=4.40",
     "mkdocs>=1.6",
     "pillow",
+    "tree-sitter",
+    "tree-sitter-python",
     "pyyaml",
 ]
 
@@ -23,6 +25,7 @@ lab-lattice = "mkdocs_lab_lattice"
 coverage = "mkdocs_coverage.plugin:CoveragePlugin"
 header-menu = "mkdocs_header_menu.plugin:HeaderMenuPlugin"
 provenance = "mkdocs_provenance.plugin:ProvenancePlugin"
+api = "mkdocs_api.plugin:ApiPlugin"
 selfhost = "mkdocs_selfhost.plugin:SelfHostPlugin"
 selfhost-check = "mkdocs_selfhost_check.plugin:SelfHostCheckPlugin"
 slashpages = "mkdocs_slashpages.plugin:SlashPagesPlugin"
@@ -31,7 +34,7 @@ tags = "mkdocs_tags.plugin:TagsPlugin"
 woff2 = "mkdocs_woff2.plugin:Woff2Plugin"
 
 [tool.setuptools]
-packages = ["mkdocs_coverage", "mkdocs_header_menu", "mkdocs_lab_lattice", "mkdocs_provenance", "mkdocs_selfhost", "mkdocs_selfhost_check", "mkdocs_slashpages", "mkdocs_social_cards", "mkdocs_tags", "mkdocs_woff2"]
+packages = ["mkdocs_api", "mkdocs_coverage", "mkdocs_header_menu", "mkdocs_lab_lattice", "mkdocs_provenance", "mkdocs_selfhost", "mkdocs_selfhost_check", "mkdocs_slashpages", "mkdocs_social_cards", "mkdocs_tags", "mkdocs_woff2"]
 
 [tool.setuptools.package-data]
 mkdocs_lab_lattice = ["**/*"]
