@@ -129,6 +129,9 @@ plugins:
             - ai
             - colophon
             - ideas
+            - sitemap
+            - slashes
+            - tags
     - robust-chat
 
 extra:

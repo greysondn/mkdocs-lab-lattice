@@ -44,6 +44,9 @@ plugins:
             - about
             - colophon
             - changelog
+            - sitemap
+            - slashes
+            - tags
     - robust-chat
 
 extra:

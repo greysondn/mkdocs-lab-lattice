@@ -7,6 +7,7 @@ from mkdocs.config import base
 from mkdocs.config import config_options
 from mkdocs.config.defaults import MkDocsConfig
 from mkdocs.plugins import BasePlugin
+from mkdocs.plugins import event_priority
 from mkdocs.plugins import get_plugin_logger
 from mkdocs.structure.files import File
 from mkdocs.structure.files import Files
@@ -50,7 +51,8 @@ class SlashPagesConfig(base.Config):
     pages = config_options.Type(list, default=[])
     """
     The slash pages this site has, by name: `about`, `ai`, `changelog`,
-    `colophon`, `contact`, `faq`, `ideas`, `privacy`, `roadmap`.
+    `colophon`, `contact`, `faq`, `ideas`, `privacy`, `roadmap`, `sitemap`,
+    `slashes`, `tags`.
     """
 
     changelog_file = config_options.Type(str, default="")
@@ -64,20 +66,46 @@ class SlashPagesConfig(base.Config):
     The template slash pages use.
     """
 
+    tags_page = config_options.Type(str, default="tags/index.md")
+    """
+    The tag index, under the docs folder, which `/tags` links to. The `tags`
+    plugin writes it; this plugin only warns when it is not there.
+    """
+
 
 class SlashPagesPlugin(BasePlugin[SlashPagesConfig]):
     """
     Makes the named slash pages exist and look like slash pages.
 
-    A page written by hand as `docs/<name>.md` is used as it is. `colophon`
-    and `changelog` are generated when there is no such file. Any other that
-    is named and missing is a warning, which fails a strict build: those say
-    what the project itself says, and this plugin will not write that.
+    A page written by hand as `docs/<name>.md` is used as it is. `colophon`,
+    `changelog`, `sitemap` and `slashes` are generated when there is no such
+    file. `tags` is the tag index, which the `tags` plugin writes. Any other
+    that is named and missing is a warning, which fails a strict build: those
+    say what the project itself says, and this plugin will not write that.
     """
 
+    def src_uri_of(self, name:str) -> str:
+        """
+        Say where a slash page's source is.
+
+        Args:
+            name: a slash page's name
+
+        Returns:
+            Its path under the docs folder.
+        """
+        ret = "{}.md".format(name)
+
+        if name == "tags":
+            ret = self.config.tags_page
+
+        return ret
+
+    @event_priority(-50)
     def on_files(self, files:Files, config:MkDocsConfig) -> Files:
         """
-        Add the generated slash pages and report missing ones.
+        Add the generated slash pages and report missing ones. It runs after
+        the other plugins, so that it sees the tag index and every page.
 
         Args:
             files: the project's files
@@ -89,9 +117,11 @@ class SlashPagesPlugin(BasePlugin[SlashPagesConfig]):
         root = Path(config.config_file_path).parent
 
         for name in self.config.pages:
-            src_uri = "{}.md".format(name)
+            src_uri = self.src_uri_of(name)
 
-            if name not in generate.KNOWN:
+            if name in ("sitemap", "slashes"):
+                continue
+            elif name not in generate.KNOWN:
                 LOG.warning("Unknown slash page '%s'. Known: %s.", name, ", ".join(sorted(generate.KNOWN)))
             elif files.get_file_from_path(src_uri) is not None:
                 continue
@@ -115,7 +145,41 @@ class SlashPagesPlugin(BasePlugin[SlashPagesConfig]):
             else:
                 LOG.warning("/%s is listed but docs/%s is missing. It says %s", name, src_uri, generate.KNOWN[name].lower())
 
+        # These two read the others, so they go last.
+        if ("sitemap" in self.config.pages) and (files.get_file_from_path("sitemap.md") is None):
+            files.append(File.generated(config, "sitemap.md", content=generate.sitemap(self.listed(files))))
+
+        if ("slashes" in self.config.pages) and (files.get_file_from_path("slashes.md") is None):
+            entries = []
+
+            for name in self.config.pages:
+                if name in generate.KNOWN:
+                    entries.append((name, self.src_uri_of(name)))
+
+            files.append(File.generated(config, "slashes.md", content=generate.slashes(entries)))
+
         return files
+
+    def listed(self, files:Files) -> list[tuple[str, str]]:
+        """
+        List the pages the sitemap shows: the ones written by hand, and the
+        slash pages this plugin generated. Pages other plugins generate, such
+        as one for each tag, are left out.
+
+        Args:
+            files: the project's files
+
+        Returns:
+            The path and title of each.
+        """
+        ret = []
+        slash = [self.src_uri_of(name) for name in self.config.pages]
+
+        for file in files.documentation_pages():
+            if (file.src_uri != "sitemap.md") and ((not file.generated_by) or (file.src_uri in slash)):
+                ret.append((file.src_uri, generate.title_of(file.src_uri, file.content_string)))
+
+        return ret
 
     def on_page_markdown(self, markdown:str, page:Page, config:MkDocsConfig, files:Files) -> str:
         """
@@ -130,7 +194,7 @@ class SlashPagesPlugin(BasePlugin[SlashPagesConfig]):
         Returns:
             The Markdown, unchanged.
         """
-        names = ["{}.md".format(name) for name in self.config.pages]
+        names = ["{}.md".format(name) for name in self.config.pages if name != "tags"]
 
         if page.file.src_uri in names:
             page.meta.setdefault("template", self.config.template)
@@ -157,7 +221,7 @@ class SlashPagesPlugin(BasePlugin[SlashPagesConfig]):
                 links.append({
                     "name": "/" + name,
                     "title": generate.KNOWN[name],
-                    "url": get_relative_url("{}/".format(name), page.url),
+                    "url": get_relative_url(generate.address(self.src_uri_of(name)), page.url),
                 })
 
         context["slash_links"] = links
