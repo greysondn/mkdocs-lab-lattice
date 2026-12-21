@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What to get me (mockup)</title>
+<!-- A throwaway mockup, apart from the site. It loads only the Lab Lattice files in this repo. -->
+<link rel="stylesheet" href="../lab-lattice/tokens.css">
+<link rel="stylesheet" href="../lab-lattice/components/bundle.css">
+<style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--surface-0); color: var(--ink); font-family: var(--font-body); font-size: 18px; line-height: 26px; }
+    main { max-width: 640px; margin: 0 auto; padding: var(--space-1); }
+    h1 { margin: 0 0 var(--space-0\.5); }
+    h2 { margin: var(--space-1) 0 var(--space-0\.5); }
+    p { margin: 0 0 var(--space-0\.5); }
+    small, .small { font-size: 14px; line-height: 20px; color: var(--neutral-65); }
+    .stack > * + * { margin-top: var(--space-0\.5); }
+    .choices { display: grid; gap: var(--space-0\.5); }
+    .choice { width: 100%; min-height: 56px; justify-content: flex-start; text-align: left; font-size: 18px; line-height: 26px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-0\.5); }
+    .pair .choice { justify-content: center; text-align: center; }
+    .quiet { font-weight: 400; }
+    .q { background: var(--surface-1); border: 1px solid var(--outline-1); border-radius: var(--radius-1); padding: var(--space-1); }
+    .q.asked { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .q h3 { margin: 0 0 var(--space-0\.5); font-size: 18px; line-height: 26px; }
+    .order { background: var(--surface-1); border: 1px solid var(--outline-2); border-radius: var(--radius-1); padding: var(--space-1); }
+    .order ul, .notes ul { margin: 0; padding-left: 1.2em; }
+    .order li.pending { color: var(--neutral-65); }
+    .notes { margin-top: var(--space-0\.5); }
+    .bar { position: sticky; bottom: 0; padding: var(--space-0\.5) 0; background: var(--surface-0); }
+    .row { display: flex; gap: var(--space-0\.5); flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: var(--space-1); }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-0\.5); padding: 0; margin: 0; list-style: none; }
+    .chips li { background: var(--surface-2); border: 1px solid var(--outline-2); border-radius: var(--radius-1); padding: 2px var(--space-0\.5); }
+    input[type="text"] { width: 100%; min-height: 56px; font: inherit; color: var(--ink); background: var(--surface-1); border: 1px solid var(--outline-2); border-radius: var(--radius-1); padding: 0 var(--space-1); }
+    input[type="text"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    #card { position: fixed; inset: 0; z-index: 10; overflow: auto; background: var(--surface-0); padding: var(--space-1); }
+    #card[hidden] { display: none; }
+    #card .inner { max-width: 640px; margin: 0 auto; }
+    #card .say { font-size: 34px; line-height: 44px; margin: 0 0 var(--space-1); font-family: var(--font-display); }
+    #card .say.extra { font-size: 26px; line-height: 36px; font-family: var(--font-body); }
+</style>
+</head>
+<body>
+<main>
+    <h1>What to get me</h1>
+    <p class="small">Mockup. The answers are from your notes; the wording is a guess. Where nothing is written, it says so.</p>
+    <div id="app"></div>
+</main>
+<div id="card" hidden></div>
+
+<script>
+"use strict";
+
+const NOT_WRITTEN = "Nothing is written for this. Ask me.";
+
+// What the outline in the Markdown would turn into. A choice has `line` (an order line), `note` (for the person
+// ordering) and `counter` (extra words for the worker, on the card). A question marked `optional` adds a line only
+// when a choice has one. `keywords` help the typed question find it.
+const PLACES = [
+    {
+        id: "bk", name: "Burger King",
+        fixed: ["Impossible Whopper, no cheese, no mayo"],
+        questions: [
+            {
+                id: "temp", text: "Do you think the food will come hot or cold?", pending: "Side",
+                keywords: "side hot cold warm fries halvsies food",
+                choices: [
+                    { label: "Hot", line: "Side: halvsies" },
+                    { label: "Cold", line: "Side: french fries" },
+                ],
+            },
+            {
+                id: "drink", text: "Is the drink off the fountain, or given to a worker?", pending: "Medium drink",
+                keywords: "drink soda pop fountain worker dr pepper fanta",
+                choices: [
+                    { label: "Fountain", line: "Medium drink: half Dr. Pepper, half Fanta" },
+                    { label: "A worker gives it to me", line: "Medium drink: Dr. Pepper" },
+                ],
+            },
+            {
+                id: "hungry", text: "Do I seem especially hungry?", optional: true,
+                keywords: "hungry double extra patty manager",
+                choices: [
+                    {
+                        label: "Yes",
+                        note: "Ask the manager, politely, if they will make me a double. A normal worker cannot ring up a double Impossible Whopper, but the manager can do a special ring-up and charge for the extra patty. They have reference sheets for dietary needs.",
+                        counter: "Could I ask the manager about a special ring-up? A double Impossible Whopper, with the extra patty charged.",
+                    },
+                    { label: "No" },
+                ],
+            },
+        ],
+    },
+    {
+        id: "hardees", name: "Hardee's",
+        fixed: [],
+        questions: [
+            {
+                id: "meal", text: "Is it breakfast time or dinner time?", optional: true,
+                keywords: "breakfast dinner time morning meal",
+                choices: [
+                    { label: "Breakfast" },
+                    { label: "Dinner", note: "I would have to look at the menu, I am sorry. I do not have a go-to order for dinner." },
+                ],
+            },
+            {
+                id: "bath", text: "Am I going to be somewhere I can rush to the bathroom?", pending: "Food",
+                when: (a) => a.meal === 0,
+                keywords: "bathroom toilet food biscuit gravy hash browns stomach",
+                choices: [
+                    { label: "Yes", line: "Sausage gravy and biscuit, with a medium hash browns on the side" },
+                    { label: "No" },
+                ],
+            },
+            {
+                id: "monster", text: "Have you seen me with a Monster in my hands?", pending: "Drink",
+                when: (a) => a.meal === 0,
+                keywords: "drink monster energy soda dr pepper",
+                choices: [
+                    { label: "Yes", note: "I have a Monster, I am fine. No drink needed." },
+                    { label: "No", line: "Dr. Pepper", note: "Hardee's does not have Fanta." },
+                ],
+            },
+        ],
+    },
+    {
+        id: "pizza", name: "Ordering a pizza", list: true,
+        groups: [
+            { title: "I will eat", items: ["Onions", "Pepperoni", "Mushrooms", "Green peppers", "Red peppers", "Steak", "Pineapple"] },
+            { title: "I will not eat", items: ["Ham", "Anchovies"] },
+        ],
+        text: "I prefer vegetarian ovo-lacto options, and I prefer it not be plain. I will eat a plain cheese pizza. I just do not prefer it.",
+        keywords: "pizza toppings eat vegetarian cheese",
+    },
+];
+
+// Questions someone is likely to ask that nobody has written yet. They show the empty state.
+const STUBS = ["What about dessert?", "Where should we eat out?", "Which places are too loud?"];
+
+const state = { view: "home", place: null, answers: {}, asked: null, search: "" };
+const app = document.getElementById("app");
+const card = document.getElementById("card");
+
+function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+        if (k === "class") el.className = v;
+        else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+        else if (v !== false && v !== null && v !== undefined) el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid);
+    return el;
+}
+
+function go(view, place, asked) {
+    state.view = view;
+    state.place = place || null;
+    state.asked = asked || null;
+    render();
+    window.scrollTo(0, 0);
+    if (asked) {
+        const el = document.querySelector(".q.asked");
+        if (el) el.scrollIntoView({ block: "center" });
+    }
+}
+
+function placeById(id) { return PLACES.find((p) => p.id === id); }
+function answersOf(id) { return state.answers[id] || (state.answers[id] = {}); }
+function visibleQuestions(place) { const a = answersOf(place.id); return place.questions.filter((q) => !q.when || q.when(a)); }
+
+// Build the order. Returns lines, pending names, notes and what the worker should read.
+function assemble(place) {
+    const a = answersOf(place.id);
+    const out = { lines: [...place.fixed], pending: [], notes: [], counter: [] };
+
+    for (const q of visibleQuestions(place)) {
+        const i = a[q.id];
+        if (i === undefined) {
+            if (!q.optional) out.pending.push(q.pending);
+        } else if (i === -1) {
+            out.notes.push((q.pending || q.text) + ": " + (q.fallback || NOT_WRITTEN));
+        } else {
+            const c = q.choices[i];
+            // An answer that says nothing, to a question that needs an answer, is a gap in what is written.
+            if (!q.optional && !c.line && !c.note) out.notes.push(q.pending + ": " + NOT_WRITTEN);
+            if (c.line) out.lines.push(c.line);
+            if (c.note) out.notes.push(c.note);
+            if (c.counter) out.counter.push(c.counter);
+        }
+    }
+
+    return out;
+}
+
+function words(text) {
+    const stop = new Set(["the", "a", "an", "is", "are", "do", "does", "i", "me", "my", "we", "you", "what", "about", "to", "of", "in", "on", "and", "or", "it", "for", "should"]);
+    return text.toLowerCase().replace(/[^a-z0-9' ]/g, " ").split(/\s+/).filter((w) => w && !stop.has(w));
+}
+
+// Find authored questions for a typed one. Nothing is generated: it only points at what is written.
+function search(text) {
+    const asked = new Set(words(text));
+    const hits = [];
+
+    for (const p of PLACES) {
+        if (p.list) {
+            const s = [...words(p.name + " " + p.keywords)].filter((w) => asked.has(w)).length;
+            if (s) hits.push({ s, label: p.name, place: p.id });
+        } else {
+            for (const q of p.questions) {
+                const s = [...words(p.name + " " + q.text + " " + q.keywords)].filter((w) => asked.has(w)).length;
+                if (s) hits.push({ s, label: p.name + ": " + q.text, place: p.id, q: q.id });
+            }
+        }
+    }
+
+    for (const t of STUBS) {
+        const s = words(t).filter((w) => asked.has(w)).length;
+        if (s) hits.push({ s, label: t, stub: true });
+    }
+
+    return hits.sort((x, y) => y.s - x.s).slice(0, 4);
+}
+
+function choiceButton(label, pressed, onclick, key, extra) {
+    return h("button", { type: "button", class: "button choice" + (extra ? " " + extra : ""), "aria-pressed": pressed ? "true" : "false", "data-key": key, onclick }, label);
+}
+
+function orderBlock(place) {
+    const o = assemble(place);
+    const lines = [...o.lines.map((l) => h("li", {}, l)), ...o.pending.map((p) => h("li", { class: "pending" }, p + ": pick below"))];
+
+    return h("div", { class: "order", "aria-live": "polite" },
+        h("h2", { style: "margin-top:0" }, "Your order"),
+        lines.length ? h("ul", {}, lines) : h("p", { class: "small" }, "Nothing yet."),
+        o.notes.length ? h("div", { class: "notes" }, h("p", { class: "small" }, "For you, not the worker"), h("ul", {}, o.notes.map((n) => h("li", {}, n)))) : null,
+    );
+}
+
+function questionBlock(place, q) {
+    const a = answersOf(place.id);
+    const buttons = q.choices.map((c, i) => choiceButton(c.label, a[q.id] === i, () => { a[q.id] = a[q.id] === i ? undefined : i; render(); }, place.id + q.id + i));
+    const none = choiceButton("They do not have it", a[q.id] === -1, () => { a[q.id] = a[q.id] === -1 ? undefined : -1; render(); }, place.id + q.id + "none", "quiet");
+
+    return h("section", { class: "q" + (state.asked === q.id ? " asked" : "") },
+        h("h3", {}, q.text),
+        h("div", { class: q.choices.length === 2 ? "stack" : "choices" },
+            h("div", { class: q.choices.length === 2 ? "pair" : "choices" }, buttons), none));
+}
+
+function placeView(place) {
+    if (place.list) {
+        return h("div", { class: "stack" },
+            place.groups.map((g) => h("section", { class: "q" }, h("h3", {}, g.title), h("ul", { class: "chips" }, g.items.map((i) => h("li", {}, i))))),
+            h("section", { class: "q" }, h("p", {}, place.text)));
+    }
+
+    const qs = visibleQuestions(place);
+    return h("div", { class: "stack" }, orderBlock(place), qs.map((q) => questionBlock(place, q)),
+        h("div", { class: "bar" }, h("button", { type: "button", class: "button button-info choice", style: "justify-content:center", onclick: showCard }, "Show this to the worker")));
+}
+
+function showCard() {
+    const o = assemble(placeById(state.place));
+    const said = [...o.lines, ...o.counter];
+
+    card.replaceChildren(h("div", { class: "inner" },
+        h("p", { class: "small" }, o.pending.length ? "Not finished: " + o.pending.join(", ") + " still to pick." : "Hello. This is my order."),
+        said.map((s, i) => h("p", { class: "say" + (i >= o.lines.length ? " extra" : "") }, s)),
+        h("button", { type: "button", class: "button choice", style: "justify-content:center", onclick: () => { card.hidden = true; } }, "Back")));
+    card.hidden = false;
+    card.scrollTop = 0;
+}
+
+function homeView() {
+    return h("div", { class: "stack" },
+        h("h2", {}, "Where are you?"),
+        h("div", { class: "choices" },
+            PLACES.map((p) => choiceButton(p.name, false, () => go("place", p.id), "home" + p.id)),
+            choiceButton("Somewhere else", false, () => go("else"), "homeelse"),
+            choiceButton("I have a question", false, () => go("ask"), "homeask", "button-info")));
+}
+
+function elseView() {
+    return h("div", { class: "stack" }, h("div", { class: "q" }, h("p", {}, NOT_WRITTEN), h("p", { class: "small" }, "A place with no page gets the author's general answers once there are some. There are none in this mockup.")));
+}
+
+function askView() {
+    const results = state.search ? search(state.search) : [];
+    const input = h("input", { type: "text", id: "ask", placeholder: "Type a question", value: state.search, "data-key": "ask", autocomplete: "off",
+        oninput: (e) => { state.search = e.target.value; render(); } });
+
+    return h("div", { class: "stack" },
+        h("h2", {}, "Ask"),
+        input,
+        state.search ? (results.length
+            ? h("div", { class: "choices" }, results.map((r) => choiceButton(r.label + (r.stub ? " (not written yet)" : ""), false, () => r.stub ? go("stub") : go("place", r.place, r.q), "hit" + r.label)))
+            : h("div", { class: "q" }, h("p", {}, "I do not have that written down. Ask me."))) : null,
+        h("h2", {}, "Everything that is written"),
+        h("div", { class: "choices" },
+            PLACES.flatMap((p) => p.list
+                ? [choiceButton(p.name, false, () => go("place", p.id), "all" + p.id, "quiet")]
+                : p.questions.map((q) => choiceButton(p.name + ": " + q.text, false, () => go("place", p.id, q.id), "all" + p.id + q.id, "quiet"))),
+            STUBS.map((t) => choiceButton(t + " (not written yet)", false, () => go("stub"), "stub" + t, "quiet"))));
+}
+
+function render() {
+    const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.key : null;
+    const place = state.place ? placeById(state.place) : null;
+    let view = homeView();
+    let title = null;
+
+    if (state.view === "place") { view = placeView(place); title = place.name; }
+    else if (state.view === "else") { view = elseView(); title = "Somewhere else"; }
+    else if (state.view === "ask") { view = askView(); title = "I have a question"; }
+    else if (state.view === "stub") { view = elseView(); title = "Not written yet"; }
+
+    const head = title ? h("div", { class: "row" }, h("h2", { style: "margin:0" }, title), h("button", { type: "button", class: "button", onclick: () => go("home") }, "Start over")) : null;
+
+    app.replaceChildren(...[head, view].filter((el) => el !== null));
+
+    if (focused) {
+        const el = app.querySelector('[data-key="' + focused.replace(/"/g, '\\"') + '"]');
+        if (el) { el.focus(); if (el.tagName === "INPUT") el.setSelectionRange(el.value.length, el.value.length); }
+    }
+}
+
+render();
+</script>
+</body>
+</html>
