@@ -389,18 +389,32 @@ function itemView(item) {
 }
 
 function serveView() {
-    return h("div", { class: "stack" }, h("p", {}, "What are you serving?"),
+    return h("div", { class: "stack" }, h("p", {}, "What are you preparing?"),
         h("div", { class: "choices" }, ITEMS.map((it) => choiceButton(it.name, false, () => openItem(it.id), "item" + it.id))));
 }
 
 function homeView() {
     return h("div", { class: "stack" },
-        h("h2", {}, "Where are you?"),
+        h("h2", {}, "What's up?"),
         h("div", { class: "choices" },
-            PLACES.map((p) => choiceButton(p.name, false, () => go("place", p.id), "home" + p.id)),
-            choiceButton("Somewhere else", false, () => go("else"), "homeelse"),
-            choiceButton("Serving me something", false, () => go("serve"), "homeserve"),
-            choiceButton("I have a question", false, () => go("ask"), "homeask", "button-info")));
+            choiceButton("I'm placing an order for food", false, () => go("order"), "door-order"),
+            choiceButton("I'm preparing food", false, () => go("serve"), "door-serve"),
+            choiceButton("I'm buying groceries", false, () => go("groceries"), "door-groceries"),
+            choiceButton("I want to scan a UPC and see how you feel about it", false, () => go("scan"), "door-scan"),
+            choiceButton("I'd like to take you out to eat", false, () => go("out"), "door-out"),
+            choiceButton("I just wanted to ask a question", false, () => go("ask"), "door-ask", "button-info")));
+}
+
+function orderView() {
+    return h("div", { class: "stack" }, h("p", {}, "Where are you ordering?"),
+        h("div", { class: "choices" }, PLACES.map((p) => choiceButton(p.name, false, () => go("place", p.id), "home" + p.id))));
+}
+
+// A door with nothing written behind it yet. It says what it will hold, and says it is empty.
+function emptyDoor(blurb, items) {
+    return h("div", { class: "stack" }, h("p", {}, blurb),
+        items.length ? h("div", { class: "q" }, h("ul", {}, items.map((i) => h("li", {}, i + " (not written yet)")))) : null,
+        h("p", { class: "small" }, NOT_WRITTEN));
 }
 
 function elseView() {
@@ -434,10 +448,13 @@ function render() {
     let title = null;
 
     if (state.view === "place") { view = placeView(place); title = place.name; }
-    else if (state.view === "else") { view = elseView(); title = "Somewhere else"; }
     else if (state.view === "ask") { view = askView(); title = "I have a question"; }
     else if (state.view === "stub") { view = elseView(); title = "Not written yet"; }
-    else if (state.view === "serve") { view = serveView(); title = "Serving me something"; }
+    else if (state.view === "serve") { view = serveView(); title = "I'm preparing food"; }
+    else if (state.view === "order") { view = orderView(); title = "Placing an order"; }
+    else if (state.view === "groceries") { view = emptyDoor("Shopping lists, and what to get for a get-together.", ["Snacks", "Candy", "Monster flavours", "Planning a get-together"]); title = "Buying groceries"; }
+    else if (state.view === "scan") { view = emptyDoor("Scan a barcode, or type its number, and see what I think of it. Not built in this mockup.", []); title = "Scan a UPC"; }
+    else if (state.view === "out") { view = emptyDoor("Where to take me, and what to know before you do.", ["What kind of restaurant do I take you to?", "Where can you usually talk, and where does it get hard?", "What kind of environment should I avoid?", "What kind of place do you especially like?", "We are in this city: is there a restaurant you know here, and what is the order?"]); title = "Taking me out to eat"; }
     else if (state.view === "item") { const it = ITEMS.find((i) => i.id === state.item); view = itemView(it); title = it.name; }
 
     const head = title ? h("div", { class: "row" }, h("h2", { style: "margin:0" }, title), h("button", { type: "button", class: "button", onclick: () => go("home") }, "Start over")) : null;
