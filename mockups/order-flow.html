@@ -34,6 +34,12 @@
     .chips li { background: var(--surface-2); border: 1px solid var(--outline-2); border-radius: var(--radius-1); padding: 2px var(--space-0\.5); }
     input[type="text"] { width: 100%; min-height: 56px; font: inherit; color: var(--ink); background: var(--surface-1); border: 1px solid var(--outline-2); border-radius: var(--radius-1); padding: 0 var(--space-1); }
     input[type="text"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .swatches { display: flex; gap: 4px; margin-bottom: 40px; }
+    .swatch { flex: 1; height: 72px; position: relative; border: 1px solid var(--outline-2); border-radius: var(--radius-1); }
+    .swatch.pick { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .swatch .pin { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); font-size: 14px; line-height: 20px; }
+    .tag { font-size: 14px; line-height: 20px; color: var(--neutral-75); margin: 0 0 var(--space-0\.5); }
+    figure { margin: 0; }
     #card { position: fixed; inset: 0; z-index: 10; overflow: auto; background: var(--surface-0); padding: var(--space-1); }
     #card[hidden] { display: none; }
     #card .inner { max-width: 640px; margin: 0 auto; }
@@ -138,7 +144,32 @@ const PLACES = [
 // Questions someone is likely to ask that nobody has written yet. They show the empty state.
 const STUBS = ["What about dessert?", "Where should we eat out?", "Which places are too loud?"];
 
-const state = { view: "home", place: null, answers: {}, asked: null, search: "" };
+// Things that are not an order but are served to me. A way to serve one has a preference (best, fine or never), an
+// effort (1 to 3), what it needs, and for a never, why. A picture answers a question that words do badly.
+const PREF = { best: "Best", fine: "Fine", never: "Never" };
+const EFFORT = { 1: "Almost no effort", 2: "Some effort", 3: "A lot of effort" };
+const ITEMS = [
+    {
+        id: "pizza", name: "Leftover pizza", keywords: "pizza leftover leftovers reheat heat hot cold skillet air fryer microwave fridge",
+        intro: "I will eat it. The question is how I like it served.",
+        ways: [
+            { label: "Skillet, covered, with water", pref: "best", effort: 3, needs: ["a skillet", "a small metal cup", "a lid"], how: "Hot. Put it in a skillet, put some water in a small metal condiment cup next to it, put it on low, cover it, and pull it out when the cheese starts melting." },
+            { label: "Air fryer", pref: "fine", effort: 2, needs: ["an air fryer"], how: "350 degrees for about 5 minutes." },
+            { label: "Cold, straight from the fridge", pref: "fine", effort: 1, needs: [], how: "Serve it as it is. I am lazy: I eat leftover pizza cold, straight out of the fridge, when I am writing code." },
+            { label: "Microwave", pref: "never", needs: ["a microwave"], reason: "It gets floppy, and floppy plus my tremors is a recipe for disaster." },
+        ],
+    },
+    {
+        id: "toast", name: "Toast", keywords: "toast bread toaster brown done shade dark light",
+        picture: {
+            title: "How I like my toast", pick: 4,
+            alt: "Seven shades of toast, palest to darkest. The fourth is mine.",
+            caption: "Go by the colour, not the number: toasters differ. On my toaster at home there is a marker line for this. Placeholder swatches and a placeholder pick; the real answer is a photo of my own toast.",
+        },
+    },
+];
+
+const state = { view: "home", place: null, answers: {}, asked: null, search: "", item: null, gone: new Set(), pos: 0, easier: false, all: false };
 const app = document.getElementById("app");
 const card = document.getElementById("card");
 
@@ -215,6 +246,11 @@ function search(text) {
         }
     }
 
+    for (const it of ITEMS) {
+        const s = [...words(it.name + " " + it.keywords)].filter((w) => asked.has(w)).length;
+        if (s) hits.push({ s, label: it.name, item: it.id });
+    }
+
     for (const t of STUBS) {
         const s = words(t).filter((w) => asked.has(w)).length;
         if (s) hits.push({ s, label: t, stub: true });
@@ -273,12 +309,97 @@ function showCard() {
     card.scrollTop = 0;
 }
 
+function openItem(id) {
+    Object.assign(state, { view: "item", item: id, place: null, asked: null, gone: new Set(), pos: 0, easier: false, all: false });
+    render();
+    window.scrollTo(0, 0);
+}
+
+const RANK = { best: 0, fine: 1, never: 2 };
+
+// The ways I can use right now: not a never, and nothing it needs has been ruled out. Best first, or easiest first.
+function usable(item) {
+    const ways = item.ways.filter((w) => w.pref !== "never" && w.needs.every((n) => !state.gone.has(n)));
+    // Within a preference the order is the author's, because sort is stable; effort only matters when asked for.
+    return ways.sort((a, b) => state.easier ? a.effort - b.effort || RANK[a.pref] - RANK[b.pref] : RANK[a.pref] - RANK[b.pref]);
+}
+
+function wayCard(w) {
+    return h("section", { class: "q" },
+        h("h3", {}, w.label),
+        h("p", { class: "tag" }, w.pref === "never" ? PREF.never : PREF[w.pref] + " · " + EFFORT[w.effort]),
+        h("p", {}, w.how || w.reason),
+        w.needs.length ? h("p", { class: "small" }, "Needs: " + w.needs.join(", ")) : h("p", { class: "small" }, "Needs nothing."));
+}
+
+function waysBlock(item) {
+    const set = (patch) => () => { Object.assign(state, patch); render(); };
+
+    if (state.all) {
+        const every = item.ways.slice().sort((a, b) => RANK[a.pref] - RANK[b.pref]);
+
+        return h("div", { class: "stack" }, h("h2", {}, "Every way"), every.map(wayCard),
+            choiceButton("Back to one way at a time", false, set({ all: false }), "back", "quiet"));
+    }
+
+    const list = usable(item);
+    const w = list[state.pos];
+    const out = h("div", { class: "stack" });
+
+    if (w) {
+        out.append(h("h2", {}, state.pos === 0 ? (state.easier ? "The easiest way" : "The best way") : "Another way"), wayCard(w),
+            h("div", { class: "choices" }, w.needs.map((n) => choiceButton("I do not have " + n, false, () => { state.gone.add(n); render(); }, "gone" + n, "quiet"))));
+    } else {
+        out.append(h("div", { class: "q" }, h("p", {}, list.length ? "That is every way I have written down for what you have." : "Nothing is written for what you have. Ask me.")));
+    }
+
+    if (state.gone.size) {
+        out.append(h("p", { class: "small" }, "Leaving out anything that needs: " + [...state.gone].join(", ") + "."),
+            choiceButton("Count them again", false, () => { state.gone = new Set(); state.pos = 0; render(); }, "again", "quiet"));
+    }
+
+    out.append(h("div", { class: "choices" },
+        h("button", { type: "button", class: "button choice", "data-key": "other", disabled: state.pos >= list.length - 1, onclick: set({ pos: state.pos + 1 }) }, "Another way"),
+        choiceButton("Something easier", state.easier, set({ easier: true, pos: 0 }), "easier"),
+        choiceButton("Show me every way", false, set({ all: true }), "all", "button-info")));
+
+    return out;
+}
+
+function pictureBlock(p) {
+    const shades = ["--orange-85", "--orange-75", "--orange-65", "--orange-55", "--orange-45", "--orange-35", "--orange-25"];
+
+    return h("figure", { class: "q" },
+        h("h3", {}, p.title),
+        h("div", { class: "swatches", role: "img", "aria-label": p.alt },
+            shades.map((v, i) => h("div", { class: "swatch" + (i + 1 === p.pick ? " pick" : ""), style: "background:var(" + v + ")" }, i + 1 === p.pick ? h("span", { class: "pin" }, "Mine") : null))),
+        h("figcaption", { class: "small" }, p.caption));
+}
+
+function itemView(item) {
+    const never = (item.ways || []).filter((w) => w.pref === "never");
+
+    return h("div", { class: "stack" },
+        item.intro ? h("p", {}, item.intro) : null,
+        never.length ? h("div", { class: "admonition admonition-danger" },
+            h("div", { class: "admonition-title" }, "Whatever you do"),
+            h("div", { class: "admonition-body" }, never.map((w) => h("p", {}, h("strong", {}, w.label + ": "), w.reason)))) : null,
+        item.picture ? pictureBlock(item.picture) : null,
+        item.ways ? waysBlock(item) : null);
+}
+
+function serveView() {
+    return h("div", { class: "stack" }, h("p", {}, "What are you serving?"),
+        h("div", { class: "choices" }, ITEMS.map((it) => choiceButton(it.name, false, () => openItem(it.id), "item" + it.id))));
+}
+
 function homeView() {
     return h("div", { class: "stack" },
         h("h2", {}, "Where are you?"),
         h("div", { class: "choices" },
             PLACES.map((p) => choiceButton(p.name, false, () => go("place", p.id), "home" + p.id)),
             choiceButton("Somewhere else", false, () => go("else"), "homeelse"),
+            choiceButton("Serving me something", false, () => go("serve"), "homeserve"),
             choiceButton("I have a question", false, () => go("ask"), "homeask", "button-info")));
 }
 
@@ -295,13 +416,14 @@ function askView() {
         h("h2", {}, "Ask"),
         input,
         state.search ? (results.length
-            ? h("div", { class: "choices" }, results.map((r) => choiceButton(r.label + (r.stub ? " (not written yet)" : ""), false, () => r.stub ? go("stub") : go("place", r.place, r.q), "hit" + r.label)))
+            ? h("div", { class: "choices" }, results.map((r) => choiceButton(r.label + (r.stub ? " (not written yet)" : ""), false, () => r.stub ? go("stub") : r.item ? openItem(r.item) : go("place", r.place, r.q), "hit" + r.label)))
             : h("div", { class: "q" }, h("p", {}, "I do not have that written down. Ask me."))) : null,
         h("h2", {}, "Everything that is written"),
         h("div", { class: "choices" },
             PLACES.flatMap((p) => p.list
                 ? [choiceButton(p.name, false, () => go("place", p.id), "all" + p.id, "quiet")]
                 : p.questions.map((q) => choiceButton(p.name + ": " + q.text, false, () => go("place", p.id, q.id), "all" + p.id + q.id, "quiet"))),
+            ITEMS.map((it) => choiceButton(it.name, false, () => openItem(it.id), "all" + it.id, "quiet")),
             STUBS.map((t) => choiceButton(t + " (not written yet)", false, () => go("stub"), "stub" + t, "quiet"))));
 }
 
@@ -315,6 +437,8 @@ function render() {
     else if (state.view === "else") { view = elseView(); title = "Somewhere else"; }
     else if (state.view === "ask") { view = askView(); title = "I have a question"; }
     else if (state.view === "stub") { view = elseView(); title = "Not written yet"; }
+    else if (state.view === "serve") { view = serveView(); title = "Serving me something"; }
+    else if (state.view === "item") { const it = ITEMS.find((i) => i.id === state.item); view = itemView(it); title = it.name; }
 
     const head = title ? h("div", { class: "row" }, h("h2", { style: "margin:0" }, title), h("button", { type: "button", class: "button", onclick: () => go("home") }, "Start over")) : null;
 
