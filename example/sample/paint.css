@@ -1,0 +1,20 @@
+/** Paint for a fence that was never built. */
+
+:root {
+    /** The color of the fence, had there been one. */
+    --fence: #8a7a5c;
+}
+
+/**
+ * One picket. It is very much on its own.
+ */
+.picket {
+    background: var(--fence);
+}
+
+@media (max-width: 760px) {
+    /** On a small screen the picket is smaller, and no less alone. */
+    .picket {
+        width: 1rem;
+    }
+}

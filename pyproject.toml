@@ -14,7 +14,10 @@ dependencies = [
     "mkdocs>=1.6",
     "pillow",
     "tree-sitter",
+    "tree-sitter-css",
+    "tree-sitter-javascript",
     "tree-sitter-python",
+    "tree-sitter-typescript",
     "pyyaml",
 ]
 

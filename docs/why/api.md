@@ -34,4 +34,4 @@ Private names and undocumented symbols are shown, the second as a signature only
 
 ## Doc comments
 
-Python and Glorp doc comments follow the owner's code style, which is Google's. Rich text is Markdown. JavaScript doc comments are undecided and not wanted for now.
+Python and Glorp doc comments follow the owner's code style, which is Google's. JavaScript, TypeScript and CSS use `/** */` comments with TSDoc's and JSDoc's tags, which is what people who write those languages already write. The owner had no preference, so that is Claude's first choice. Rich text is Markdown.

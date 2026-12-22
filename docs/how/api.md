@@ -2,12 +2,12 @@
 category: How
 tags:
     - api
-description: Generate API pages from Python and Glorp source, link to them, and link out of them.
+description: Generate API pages from Python, Glorp, JavaScript, TypeScript and CSS source, link to them, and link out of them.
 ---
 
 # Document code
 
-The `api` plugin reads Python and Glorp files with tree-sitter and writes a page for each module, class and package. [Documenting a Python module](../tutorial/api.md) is the walk-through. This page is the rest of it.
+The `api` plugin reads Python, Glorp, JavaScript, TypeScript and CSS files with tree-sitter and writes a page for each module, class and package. [Documenting a Python module](../tutorial/api.md) is the walk-through. This page is the rest of it.
 
 ```yaml
 plugins:
@@ -42,6 +42,39 @@ The extra compiles the Glorp grammar as it installs, so it needs a C compiler, s
 
 A `.glorp` file is listed under `modules` as a Python file is, and its pages read the same way. Doc comments are read where Glorp allows them: on a module, a class, a function or method, and a field. A module's variables and constants have none, so they show their signature only. Imports are not shown.
 
+## JavaScript and TypeScript
+
+List the file under `modules`. The suffix picks the grammar: `.js`, `.jsx`, `.mjs` and `.cjs` for JavaScript, `.ts`, `.mts`, `.cts` and `.tsx` for TypeScript. Nothing extra is installed.
+
+Classes, interfaces, enums, namespaces, functions, type aliases and variables are shown, exported or not, each as its declaration is written. A `const` holding a function is a function. A script wrapped in `(function () { ... })();` is read from the inside. Imports, `require` among them, code that only runs and names taken apart from another value (`const { a } = b`) are not shown.
+
+A doc comment is a `/** */` comment before the declaration, in the form TSDoc and JSDoc share:
+
+```typescript
+/**
+ * Turn a target into an address.
+ *
+ * @param target - a page, or a dotted name
+ *
+ * @returns the address
+ *
+ * See the note on links.
+ *
+ * @see docs/how/api.md The page that describes this
+ */
+function resolve(target: string): string {
+```
+
+The first paragraph is the summary. `@param`, `@returns`, `@throws`, `@example` and `@see` become the same parts a Python page has, any other tag is a part under its own name, and `{@link name}` is shown as code, or as a link if it is a web address. In JavaScript the types come from `{Type}` in the tags.
+
+The first comment in a file is the module's when a blank line or an import follows it, or when it carries `@module`, `@file` or `@packageDocumentation`.
+
+## CSS
+
+A `.css` file's page lists its rules, custom properties and `@keyframes`. A rule inside `@media` or `@supports` is shown inside it, so the signature says when it applies. Doc comments are `/** */` comments before a rule, a property or an animation. A plain `/* */` comment is left alone.
+
+The CSS grammar does not read an escaped dot in a selector, as in `.p-\.25`. The build warns, which fails a strict build.
+
 ## Glorp annotations
 
 A Glorp project can describe a game's classes, variables and functions in YAML, with no source for them. List the file in place of a module:
@@ -67,7 +100,7 @@ With `page_per: class` each top-level class has its own page, and the module's p
 
 ## Writing doc comments
 
-The style is Google's: a summary, extended text, then sections.
+In Python and Glorp the style is Google's: a summary, extended text, then sections.
 
 ```python
 def resolve(target:str) -> str:
@@ -104,4 +137,4 @@ At the end of a build the plugin writes `objects.inv` at the site's root, in the
 
 ## Not built
 
-Only Python and Glorp are read. A file in any other language is not documented incorrectly: give it to the plugin and it is read as Python, so do not. Types inside signatures are not links.
+Only the languages above are read. A file in any other language is not documented incorrectly: give it to the plugin and it is read as Python, so do not. Types inside signatures are not links.

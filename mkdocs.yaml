@@ -36,14 +36,20 @@ plugins:
         modules:
             - file: mkdocs_api/__init__.py
               name: mkdocs_api
+            - file: mkdocs_api/css.py
+              name: mkdocs_api.css
             - file: mkdocs_api/docstring.py
               name: mkdocs_api.docstring
+            - file: mkdocs_api/ecmascript.py
+              name: mkdocs_api.ecmascript
             - file: mkdocs_api/glorp.py
               name: mkdocs_api.glorp
             - file: mkdocs_api/index.py
               name: mkdocs_api.index
             - file: mkdocs_api/inventory.py
               name: mkdocs_api.inventory
+            - file: mkdocs_api/jsdoc.py
+              name: mkdocs_api.jsdoc
             - file: mkdocs_api/links.py
               name: mkdocs_api.links
             - file: mkdocs_api/model.py
@@ -56,6 +62,8 @@ plugins:
               name: mkdocs_api.python
             - file: mkdocs_api/render.py
               name: mkdocs_api.render
+            - file: mkdocs_api/syntax.py
+              name: mkdocs_api.syntax
             - file: mkdocs_api/tree.py
               name: mkdocs_api.tree
             - file: mkdocs_api/xref.py

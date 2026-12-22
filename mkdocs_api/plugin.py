@@ -17,6 +17,8 @@ from mkdocs.structure.pages import Page
 from mkdocs.utils import get_relative_url
 
 from mkdocs_api import annotations
+from mkdocs_api import css
+from mkdocs_api import ecmascript
 from mkdocs_api import glorp
 from mkdocs_api import index
 from mkdocs_api import inventory
@@ -26,6 +28,7 @@ from mkdocs_api import python
 from mkdocs_api import render
 from mkdocs_api import tree
 from mkdocs_api.docstring import SEE_ALSO
+from mkdocs_api.model import CONTAINERS
 from mkdocs_api.model import Symbol
 from mkdocs_provenance import attribution
 from mkdocs_provenance import blame
@@ -43,8 +46,9 @@ class ApiConfig(base.Config):
 
     modules = config_options.Type(list, default=[])
     """
-    The modules to document. Each is a dict with `file` (a Python or Glorp
-    file, relative to `mkdocs.yaml`) and, optionally, `name` (the dotted module
+    The modules to document. Each is a dict with `file` (a Python, Glorp,
+    JavaScript, TypeScript or CSS file, relative to `mkdocs.yaml`; the suffix
+    says which) and, optionally, `name` (the dotted module
     name, which is the page's title and the start of every anchor; it
     defaults to the file's name). Or a dict with `annotations` instead: a
     Glorp project file whose classes, variables and functions are documented,
@@ -92,7 +96,7 @@ The placeholder the Markdown extension writes for a link to a symbol.
 
 class ApiPlugin(BasePlugin[ApiConfig]):
     """
-    Writes API pages for the configured Python and Glorp modules, read with
+    Writes API pages for the configured modules, read with
     tree-sitter: a page per module (and per class, if asked), a page per
     package, the navigation tree, links between them and the rest of the
     site, and a symbol list (`objects.inv`). Everything in a file is shown,
@@ -152,6 +156,10 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             # The file's suffix says what language it is in.
             if (path.suffix == glorp.SUFFIX):
                 reader = glorp
+            elif (path.suffix == css.SUFFIX):
+                reader = css
+            elif (path.suffix in ecmascript.LANGUAGES):
+                reader = ecmascript
 
             if (not path.is_file()):
                 LOG.warning("No such file: %s", path)
@@ -162,7 +170,13 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                 )
             else:
                 name:str = entry.get("name", path.stem)
-                module = reader.read_module(path.read_bytes(), name)
+                if (reader is ecmascript):
+                    module = reader.read_module(
+                        path.read_bytes(), name, path.suffix,
+                    )
+                else:
+                    module = reader.read_module(path.read_bytes(), name)
+
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
 
                 ret.append({"name": name, "module": module, "path": path, "shown": shown})
@@ -253,7 +267,7 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             text = render.package_page(name, self.rows_for(name, kids, by_name))
             files.append(File.generated(config, "{}/{}.md".format(folder, name), content=text))
 
-        classes = [(each["name"], [member.name for member in each["module"].members if member.kind == "class"]) for each in loaded]
+        classes = [(each["name"], [member.path.rpartition(".")[2] for member in each["module"].members if member.kind in CONTAINERS]) for each in loaded]
         self.add_to_nav(config, classes)
 
         return files

@@ -5,6 +5,11 @@ renderer reads. Plain data, so it could be cached or written out.
 from dataclasses import dataclass
 from dataclasses import field
 
+CONTAINERS = ("class", "interface", "enum", "namespace")
+"""
+The kinds that hold members, and can have a page of their own.
+"""
+
 
 @dataclass
 class Param:
@@ -93,7 +98,8 @@ class Symbol:
 
     kind:str
     """
-    `module`, `class`, `function`, `method` or `variable`.
+    `module`, `function`, `method`, `variable`, one of `CONTAINERS`, or
+    `type`, `rule` or `keyframes`.
     """
 
     name:str
@@ -145,6 +151,12 @@ class Symbol:
     bases:str|None = None
     """
     A class's base list as written, or None.
+    """
+
+    code:str|None = None
+    """
+    The signature as the source writes it. None means the renderer writes one
+    from the other fields, in Python's form.
     """
 
     decorators:list[str] = field(default_factory=list)

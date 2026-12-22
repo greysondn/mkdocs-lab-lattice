@@ -2,6 +2,7 @@
 Where each symbol is: which page holds it, and what kind of thing it is for
 the symbol list. No MkDocs in here.
 """
+from mkdocs_api.model import CONTAINERS
 from mkdocs_api.model import Symbol
 
 
@@ -33,7 +34,7 @@ def locate(module:Symbol, per:str, folder:str) -> dict[str, str]:
     for member in module.members:
         page = own
 
-        if (member.kind == "class") and (per == "class"):
+        if (member.kind in CONTAINERS) and (per == "class"):
             page = "{}/{}.md".format(folder, member.path)
 
         add(member, page)
@@ -53,11 +54,13 @@ def role_of(symbol:Symbol, parent:Symbol|None) -> str:
         One of the roles in `inventory.ROLES`.
     """
     ret = "module"
-    in_class = (parent is not None) and (parent.kind == "class")
+    in_class = (parent is not None) and (parent.kind in CONTAINERS)
 
     if symbol.kind in ("class", "function", "method"):
         ret = symbol.kind
-    elif symbol.kind == "variable":
+    elif symbol.kind in CONTAINERS:
+        ret = "class"
+    elif symbol.kind != "module":
         ret = "data"
 
         if in_class:

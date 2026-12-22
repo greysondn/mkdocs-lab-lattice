@@ -6,6 +6,7 @@ import html
 import re
 
 from mkdocs_api.docstring import SEE_ALSO
+from mkdocs_api.model import CONTAINERS
 from mkdocs_api.model import Doc
 from mkdocs_api.model import Param
 from mkdocs_api.model import Symbol
@@ -23,6 +24,26 @@ Sections whose text is shown as it is, in a preformatted block.
 WIDTH = 72
 """
 Past this many characters a signature is wrapped, one parameter per line.
+"""
+
+NOTHING = (None, "None", "void", "Promise<void>")
+"""
+Return types that are not worth a part of their own.
+"""
+
+GROUPS = (
+    ("Classes", ("class",)),
+    ("Interfaces", ("interface",)),
+    ("Enums", ("enum",)),
+    ("Namespaces", ("namespace",)),
+    ("Functions", ("function",)),
+    ("Types", ("type",)),
+    ("Variables", ("variable",)),
+    ("Rules", ("rule",)),
+    ("Animations", ("keyframes",)),
+)
+"""
+The parts of a module's page, in order, and the kinds in each.
 """
 
 IMPLICIT = ("self", "cls")
@@ -80,6 +101,9 @@ def signature(symbol:Symbol) -> str:
     Returns:
         The line or lines of code.
     """
+    if symbol.code is not None:
+        return symbol.code
+
     ret = symbol.name
     prefix = "".join("@" + each + "\n" for each in symbol.decorators)
 
@@ -256,7 +280,7 @@ def doc_lines(symbol:Symbol) -> list[str]:
 
     named = doc is not None and any(each.name in RETURN_NAMES for each in doc.sections)
 
-    if function and (not named) and (symbol.returns not in (None, "None")):
+    if function and (not named) and (symbol.returns not in NOTHING):
         ret += returns_lines(symbol, "")
 
     if doc is not None:
@@ -579,9 +603,7 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
     Returns:
         The page, as Markdown.
     """
-    classes = of_kind(module.members, "class")
-    functions = of_kind(module.members, "function")
-    variables = of_kind(module.members, "variable")
+    groups = [(title, of_kind(module.members, *kinds)) for title, kinds in GROUPS]
 
     def href(symbol:Symbol) -> str:
         """
@@ -589,7 +611,7 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
         """
         ret = "#" + symbol.path
 
-        if (symbol.kind == "class") and (per == "class"):
+        if (symbol.kind in CONTAINERS) and (per == "class"):
             ret = symbol.path + ".md"
 
         return ret
@@ -598,27 +620,19 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
     ret += kind_line(module, source)
     ret += doc_lines(module)
     ret += listing_lines(rows or [])
-    ret += summary_table("Classes", classes, href)
-    ret += summary_table("Functions", functions, href)
-    ret += summary_table("Variables", variables, href)
 
-    if (per == "module") and classes:
-        ret += ["## Classes", ""]
+    for title, group in groups:
+        ret += summary_table(title, group, href)
 
-        for each in classes:
-            ret += entry_lines(each, 3, True, source)
+    for title, group in groups:
+        # With a page per class, what holds others is written there.
+        holds = bool(group) and (group[0].kind in CONTAINERS)
 
-    if functions:
-        ret += ["## Functions", ""]
+        if group and ((not holds) or (per == "module")):
+            ret += ["## " + title, ""]
 
-        for each in functions:
-            ret += entry_lines(each, 3, False, source)
-
-    if variables:
-        ret += ["## Variables", ""]
-
-        for each in variables:
-            ret += entry_lines(each, 3, False, source)
+            for each in group:
+                ret += entry_lines(each, 3, holds, source)
 
     return "\n".join(ret).rstrip("\n") + "\n"
 
@@ -636,8 +650,8 @@ def class_page(cls:Symbol, module:Symbol, source:str) -> str:
         The page, as Markdown: a link back, the signature and docs, tables of
         what it holds, then each member in full.
     """
-    nested = of_kind(cls.members, "class")
-    attributes = of_kind(cls.members, "variable")
+    nested = of_kind(cls.members, *CONTAINERS)
+    attributes = of_kind(cls.members, "variable", "type")
     methods = of_kind(cls.members, "function", "method")
 
     def href(symbol:Symbol) -> str:
@@ -684,7 +698,7 @@ def pages(module:Symbol, per:str, folder:str, source:str, extra:str = "", rows:l
     ret = {"{}/{}.md".format(folder, module.path): module_page(module, per, source, rows)}
 
     if per == "class":
-        for each in of_kind(module.members, "class"):
+        for each in of_kind(module.members, *CONTAINERS):
             ret["{}/{}.md".format(folder, each.path)] = class_page(each, module, source)
 
     return {page: text + extra for page, text in ret.items()}

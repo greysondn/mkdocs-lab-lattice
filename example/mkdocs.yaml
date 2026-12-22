@@ -38,6 +38,12 @@ plugins:
               name: sample.util
             - file: sample/counter.glorp
               name: sample.counter
+            - file: sample/tide.ts
+              name: sample.tide
+            - file: sample/bell.js
+              name: sample.bell
+            - file: sample/paint.css
+              name: sample.paint
     - tags
     - slashpages:
         pages:

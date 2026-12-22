@@ -17,7 +17,7 @@ This site is built with the theme and its plugins. When a page here says a featu
 - **Navigation:** breadcrumbs, instant page swaps, a header menu with dropdowns, and a local search page.
 - **Palettes:** dark, light, or both with a lights switch.
 - **Writing:** admonitions, code copy, Mermaid diagrams (railroad diagrams included), tags and categories, slash pages such as `/about` and `/colophon`, and chat threads.
-- **Code:** API pages read from Python and Glorp source with tree-sitter, with cross references, backlinks and a symbol list for other sites to link into (`objects.inv`).
+- **Code:** API pages read from Python, Glorp, JavaScript, TypeScript and CSS source with tree-sitter, with cross references, backlinks and a symbol list for other sites to link into (`objects.inv`).
 - **Provenance:** an icon beside each block, and beside each API heading, saying who wrote it, from `git blame`. Passages can be locked against model edits.
 - **Privacy:** everything a page loads is served from the site itself.
 - **Reports:** a coverage page from coverage.py's JSON report, and social cards for link previews.
