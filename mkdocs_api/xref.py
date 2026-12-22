@@ -12,7 +12,7 @@ import xml.etree.ElementTree as etree
 from markdown.extensions import Extension
 from markdown.inlinepatterns import InlineProcessor
 
-PATTERN = r"\[([^\[\]]+)\]\[([A-Za-z_][\w.]*)\]"
+PATTERN = r"\[([^\[\]]+)\]\[((?:[a-z]+/)?[A-Za-z_][\w.]*)\]"
 """
 A link with a dotted name where an address would be.
 """

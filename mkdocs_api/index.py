@@ -5,6 +5,47 @@ the symbol list. No MkDocs in here.
 from mkdocs_api.model import CONTAINERS
 from mkdocs_api.model import Symbol
 
+LANGUAGES = {
+    "python":     "Python",
+    "glorp":      "Glorp",
+    "javascript": "JavaScript",
+    "typescript": "TypeScript",
+    "css":        "CSS",
+}
+"""
+Each language's folder name and title, in the order the navigation lists
+them.
+"""
+
+RESERVED = ("index", "README")
+"""
+File names MkDocs treats as the page of the folder they are in.
+"""
+
+
+def page(folder:str, path:str) -> str:
+    """
+    Name the page for a module, package or class.
+
+    Args:
+        folder: the folder of the language's pages
+        path: the dotted path
+
+    Returns:
+        A folder for each part of the path but the last, which names the file.
+        A part that MkDocs would take for a folder's own page gets an
+        underscore.
+    """
+    parts:list[str] = []
+
+    for part in path.split("."):
+        if (part in RESERVED):
+            part = part + "_"
+
+        parts.append(part)
+
+    return "{}/{}.md".format(folder, "/".join(parts))
+
 
 def locate(module:Symbol, per:str, folder:str) -> dict[str, str]:
     """
@@ -19,25 +60,25 @@ def locate(module:Symbol, per:str, folder:str) -> dict[str, str]:
         A dict from dotted path to the page's path under the docs folder. With
         a page per class, a class and everything in it is on the class's page.
     """
-    own = "{}/{}.md".format(folder, module.path)
+    own = page(folder, module.path)
     ret = {module.path: own}
 
-    def add(symbol:Symbol, page:str) -> None:
+    def add(symbol:Symbol, found:str) -> None:
         """
         Record a symbol and what it holds.
         """
-        ret[symbol.path] = page
+        ret[symbol.path] = found
 
         for member in symbol.members:
-            add(member, page)
+            add(member, found)
 
     for member in module.members:
-        page = own
+        held = own
 
         if (member.kind in CONTAINERS) and (per == "class"):
-            page = "{}/{}.md".format(folder, member.path)
+            held = page(folder, member.path)
 
-        add(member, page)
+        add(member, held)
 
     return ret
 

@@ -3,7 +3,7 @@ Finding and rewriting links in Markdown text. No MkDocs in here.
 """
 import re
 
-XREF = re.compile(r"\[[^\[\]]+\]\[([A-Za-z_][\w.]*)\]")
+XREF = re.compile(r"\[[^\[\]]+\]\[((?:[a-z]+/)?[A-Za-z_][\w.]*)\]")
 """
 A link to a symbol by dotted name.
 """

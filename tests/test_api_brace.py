@@ -204,16 +204,16 @@ class TestTypeScript(unittest.TestCase):
         self.assertEqual(
             sorted(made),
             [
-                "api/made.up.Bell.md",
-                "api/made.up.Ferry.md",
-                "api/made.up.Harbor.md",
-                "api/made.up.md",
+                "api/made/up.md",
+                "api/made/up/Bell.md",
+                "api/made/up/Ferry.md",
+                "api/made/up/Harbor.md",
             ],
         )
-        self.assertIn("## Types", made["api/made.up.md"])
+        self.assertIn("## Types", made["api/made/up.md"])
         self.assertEqual(
             index.locate(self.module, "class", "api")["made.up.Ferry.lit"],
-            "api/made.up.Ferry.md",
+            "api/made/up/Ferry.md",
         )
 
 

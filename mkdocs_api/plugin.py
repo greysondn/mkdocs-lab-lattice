@@ -4,6 +4,7 @@ The `api` MkDocs plugin.
 import os
 import posixpath
 import re
+from functools import partial
 from pathlib import Path
 
 from mkdocs.config import base
@@ -57,7 +58,8 @@ class ApiConfig(base.Config):
 
     folder = config_options.Type(str, default="api")
     """
-    The folder under the docs folder that the generated pages go in.
+    The folder under the docs folder that the generated pages go in. Each
+    language has a folder of its own inside it.
     """
 
     page_per = config_options.Choice(("class", "module"), default="class")
@@ -92,6 +94,32 @@ XREF_HTML = re.compile(r'<span\s+[^>]*?data-xref="([^"]+)"[^>]*>(.*?)</span>', r
 """
 The placeholder the Markdown extension writes for a link to a symbol.
 """
+
+
+def language_of(suffix:str) -> str:
+    """
+    Name the language of a source file.
+
+    Args:
+        suffix: the file's suffix, with its dot
+
+    Returns:
+        A key of `index.LANGUAGES`.
+    """
+    ret:str = "python"
+
+    if (suffix == glorp.SUFFIX):
+        ret = "glorp"
+    elif (suffix == css.SUFFIX):
+        ret = "css"
+    elif (suffix in (".ts", ".mts", ".cts", ".tsx")):
+        ret = "typescript"
+    elif (suffix in ecmascript.LANGUAGES):
+        ret = "javascript"
+    else:
+        ret = "python"
+
+    return ret
 
 
 class ApiPlugin(BasePlugin[ApiConfig]):
@@ -137,8 +165,9 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             root: the folder source paths are shown relative to
 
         Returns:
-            A dict for each module that could be read, with `name`, `module`
-            (the symbol), `path` (the file) and `shown` (its path as shown).
+            A dict for each module that could be read, with `name`, `language`
+            (a key of `index.LANGUAGES`), `module` (the symbol), `path` (the
+            file) and `shown` (its path as shown).
         """
         ret:list[dict] = []
 
@@ -179,7 +208,13 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
                 shown = Path(os.path.relpath(path.resolve(), root)).as_posix()
 
-                ret.append({"name": name, "module": module, "path": path, "shown": shown})
+                ret.append({
+                    "name":     name,
+                    "language": language_of(path.suffix),
+                    "module":   module,
+                    "path":     path,
+                    "shown":    shown,
+                })
 
         return ret
 
@@ -205,6 +240,7 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             ret = [
                 {
                     "name": module.path,
+                    "language": "glorp",
                     "module": module,
                     "path": path,
                     "shown": shown,
@@ -228,49 +264,136 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         base_folder = Path(config.config_file_path).parent
         root = (base_folder / self.config.source_root).resolve()
         loaded = self.load(base_folder, root)
-        by_name = {each["name"]: each for each in loaded}
-        kids = tree.children(list(by_name))
-        packages = [name for name in kids if name not in by_name]
-        folder = self.config.folder
+        docs = Path(config.docs_dir).resolve()
         per = self.config.page_per
+        groups = {
+            language: [each for each in loaded if each["language"] == language]
+            for language in index.LANGUAGES
+        }
+        groups = {language: group for language, group in groups.items() if group}
 
         self.files = files
         self.where = {}
         self.roles = []
 
-        for each in loaded:
-            self.where.update(index.locate(each["module"], per, folder))
-            self.roles += index.entries(each["module"])
+        # Every address has to be known before any link is resolved.
+        holds = {}
 
-        for name in packages:
-            self.where[name] = "{}/{}.md".format(folder, name)
-            self.roles.append((name, "module"))
+        for language, group in groups.items():
+            folder = self.folder_of(language)
+            by_name = {}
+
+            for each in group:
+                if each["name"] in by_name:
+                    LOG.warning(
+                        "Two %s modules are named '%s'; give one a `name`",
+                        language, each["name"],
+                    )
+
+                by_name[each["name"]] = each
+
+            kids = tree.children(list(by_name))
+            packages = [name for name in kids if name not in by_name]
+            holds[language] = (by_name, kids, packages)
+
+            for each in group:
+                for name, found in index.locate(each["module"], per, folder).items():
+                    self.where[(language, name)] = found
+
+                for name, role in index.entries(each["module"]):
+                    self.roles.append((language, name, role))
+
+            for name in packages:
+                self.where[(language, name)] = index.page(folder, name)
+                self.roles.append((language, name, "module"))
 
         for each in loaded:
-            self.fix_docs(each["module"], root, Path(config.docs_dir).resolve())
+            self.fix_docs(each["module"], each["language"], root, docs)
 
         self.find_backlinks(loaded, files)
+        sections = []
 
-        for each in loaded:
-            module = each["module"]
-            extra = ""
+        for language, group in groups.items():
+            folder = self.folder_of(language)
+            by_name, kids, packages = holds[language]
 
-            if self.config.provenance:
-                extra = self.provenance_for(module, each["path"], config)
+            for each in group:
+                module = each["module"]
+                extra = ""
 
-            made = render.pages(module, per, folder, each["shown"], extra, self.rows_for(module.path, kids, by_name))
+                if self.config.provenance:
+                    extra = self.provenance_for(module, each["path"], config)
 
-            for page, text in made.items():
-                files.append(File.generated(config, page, content=text))
+                made = render.pages(module, per, folder, each["shown"], extra, self.rows_for(module.path, kids, by_name))
 
-        for name in packages:
-            text = render.package_page(name, self.rows_for(name, kids, by_name))
-            files.append(File.generated(config, "{}/{}.md".format(folder, name), content=text))
+                for page, text in made.items():
+                    files.append(File.generated(config, page, content=text))
 
-        classes = [(each["name"], [member.path.rpartition(".")[2] for member in each["module"].members if member.kind in CONTAINERS]) for each in loaded]
-        self.add_to_nav(config, classes)
+            for name in packages:
+                text = render.package_page(name, self.rows_for(name, kids, by_name))
+                files.append(File.generated(config, index.page(folder, name), content=text))
+
+            classes = [(each["name"], [member.path.rpartition(".")[2] for member in each["module"].members if member.kind in CONTAINERS]) for each in group]
+            sections.append({index.LANGUAGES[language]: tree.build(classes, per, folder)})
+
+        self.add_to_nav(config, sections)
 
         return files
+
+    def folder_of(self, language:str) -> str:
+        """
+        Name the folder a language's pages go in.
+
+        Args:
+            language: a key of `index.LANGUAGES`
+
+        Returns:
+            The folder, under the docs folder.
+        """
+        return "{}/{}".format(self.config.folder, language)
+
+    def language_at(self, page:str) -> str|None:
+        """
+        Tell which language a page documents.
+
+        Args:
+            page: the page's path under the docs folder
+
+        Returns:
+            A key of `index.LANGUAGES`, or None for any other page.
+        """
+        ret:str|None = None
+
+        for language in index.LANGUAGES:
+            if page.startswith(self.folder_of(language) + "/"):
+                ret = language
+
+        return ret
+
+    def matches(self, reference:str, current:str|None) -> list[tuple[str, str]]:
+        """
+        Find the symbols a reference can mean.
+
+        Args:
+            reference: a dotted name, optionally after `language/`
+            current: the language of the page or comment it is written in
+
+        Returns:
+            (language, dotted name) pairs. A name with no language means the
+            current one if it has that name, and otherwise every language that
+            does. More than one pair is ambiguous.
+        """
+        language, slash, name = reference.rpartition("/")
+        ret:list[tuple[str, str]] = []
+
+        if slash:
+            ret = [each for each in [(language, name)] if each in self.where]
+        elif (current, name) in self.where:
+            ret = [(current, name)]
+        else:
+            ret = [(each, name) for each in index.LANGUAGES if (each, name) in self.where]
+
+        return ret
 
     def rows_for(self, name:str, kids:dict, by_name:dict) -> list[dict]:
         """
@@ -301,7 +424,7 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
         return ret
 
-    def fix_docs(self, module:Symbol, root:Path, docs:Path) -> None:
+    def fix_docs(self, module:Symbol, language:str, root:Path, docs:Path) -> None:
         """
         Resolve the links in every doc comment of a module.
 
@@ -312,15 +435,14 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
         Args:
             module: the module symbol
+            language: the module's language
             root: the project's root folder
             docs: the docs folder
         """
-        folder = self.config.folder
-
-        def resolve(address:str, anchor:str) -> str|None:
+        def address_from(folder:str, address:str, anchor:str) -> str|None:
             """
-            Turn a path from the project's root into a link from the API
-            pages, or None if there is no such page.
+            Turn a path from the project's root into a link from a page in a
+            folder, or None if there is no such page.
             """
             path = (root / address).resolve()
             ret = None
@@ -338,6 +460,11 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             if doc is None:
                 continue
 
+            resolve = partial(
+                address_from,
+                posixpath.dirname(self.where[(language, symbol.path)]),
+            )
+
             doc.summary = links.rewrite_file_links(doc.summary, resolve)
             doc.body = links.rewrite_file_links(doc.body, resolve)
 
@@ -354,7 +481,8 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
         Args:
             target: a page's source path from the project's root, optionally
-                with an anchor, or a symbol's dotted name
+                with an anchor, or a symbol's dotted name, which may follow
+                `language/`
             text: the description, or an empty string
             resolve: turns a page path into an address
 
@@ -362,7 +490,13 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             (Markdown link, description).
         """
         page, _, anchor = target.partition("#")
-        link = "[`{0}`][{0}]".format(target)
+        shown = target
+
+        # A language prefix chooses the target; it is not part of the name.
+        if target.partition("/")[0] in index.LANGUAGES:
+            shown = target.partition("/")[2]
+
+        link = "[`{}`][{}]".format(shown, target)
 
         if page.endswith(".md"):
             address = resolve(page, "#" + anchor if anchor else "")
@@ -385,44 +519,69 @@ class ApiPlugin(BasePlugin[ApiConfig]):
             loaded: the loaded modules
             files: the project's files
         """
-        folder = self.config.folder
-        ids = set(self.where)
-        pages = {page: posixpath.basename(page)[:-3] for page in set(self.where.values())}
+        # A page's own symbol is the one with the shortest path on it.
+        subjects = {}
+
+        for (language, name), page in sorted(self.where.items(), key=lambda item: -len(item[0][1])):
+            subjects[page] = (language, name)
+
         found = {}
 
         for file in files.documentation_pages():
             text = file.content_string
-            hits = {each for each in links.xrefs_in(text) if each in ids}
+            current = self.language_at(file.src_uri)
+            hits = set()
+
+            for reference in links.xrefs_in(text):
+                meant = self.matches(reference, current)
+
+                if len(meant) == 1:
+                    hits.add(meant[0])
 
             for address, anchor in links.file_links_in(text):
                 target = posixpath.normpath(posixpath.join(posixpath.dirname(file.src_uri), address))
 
-                if target in pages:
-                    name = anchor.lstrip("#")
+                if target in subjects:
+                    language, name = subjects[target]
 
-                    if name not in ids:
-                        name = pages[target]
+                    if (language, anchor.lstrip("#")) in self.where:
+                        name = anchor.lstrip("#")
 
-                    hits.add(name)
+                    hits.add((language, name))
 
             for each in sorted(hits):
                 found.setdefault(each, []).append({
                     "title": links.title_of(text, file.src_uri),
-                    "href": posixpath.relpath(file.src_uri, folder),
+                    "page": file.src_uri,
+                    "anchor": "",
                 })
 
         for each in loaded:
+            language = each["language"]
+
             for symbol in provenance.walk(each["module"]):
-                for name in sorted(set(self.names_in(symbol))):
-                    if (name in ids) and (name != symbol.path):
-                        found.setdefault(name, []).append({
+                for reference in sorted(set(self.names_in(symbol))):
+                    meant = self.matches(reference, language)
+
+                    if (len(meant) == 1) and (meant[0] != (language, symbol.path)):
+                        found.setdefault(meant[0], []).append({
                             "title": "`{}`".format(symbol.path),
-                            "href": "{}#{}".format(posixpath.basename(self.where[symbol.path]), symbol.path),
+                            "page": self.where[(language, symbol.path)],
+                            "anchor": "#" + symbol.path,
                         })
 
         for each in loaded:
+            language = each["language"]
+
             for symbol in provenance.walk(each["module"]):
-                symbol.linked_from = found.get(symbol.path, [])
+                start = posixpath.dirname(self.where[(language, symbol.path)])
+                symbol.linked_from = [
+                    {
+                        "title": entry["title"],
+                        "href": posixpath.relpath(entry["page"], start) + entry["anchor"],
+                    }
+                    for entry in found.get((language, symbol.path), [])
+                ]
 
     def names_in(self, symbol:Symbol) -> list[str]:
         """
@@ -485,17 +644,15 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
         return ret
 
-    def add_to_nav(self, config:MkDocsConfig, found:list[tuple[str, list[str]]]) -> None:
+    def add_to_nav(self, config:MkDocsConfig, entries:list) -> None:
         """
-        Add the API pages to the navigation as a tree of packages, modules
-        and classes.
+        Add the API pages to the navigation: a section for each language, and
+        in it a tree of packages, modules and classes.
 
         Args:
             config: the project's configuration
-            found: each module's dotted name and the names of its classes
+            entries: the sections, in the form of MkDocs' `nav`
         """
-        entries = tree.build(found, self.config.page_per, self.config.folder)
-
         if (config.nav is None) or (not entries):
             return
 
@@ -519,21 +676,31 @@ class ApiPlugin(BasePlugin[ApiConfig]):
 
         Returns:
             The content, with each `[text][dotted.name]` a link. A name that
-            is not a symbol is a warning (which fails a strict build) and is
+            is in several languages, or is not a symbol, is a warning (which fails a strict build) and is
             left as plain text.
         """
         def fill(match) -> str:
             """
             Make one link.
             """
-            name = match.group(1)
+            reference = match.group(1)
+            meant = self.matches(reference, self.language_at(page.file.src_uri))
+            name = ""
             target = None
 
-            if name in self.where:
-                target = files.get_file_from_path(self.where[name])
+            if len(meant) == 1:
+                name = meant[0][1]
+                target = files.get_file_from_path(self.where[meant[0]])
 
-            if target is None:
-                LOG.warning("%s: no API symbol named '%s' to link to", page.file.src_uri, name)
+            if len(meant) > 1:
+                LOG.warning(
+                    "%s: '%s' is in more than one language; write %s",
+                    page.file.src_uri, reference,
+                    " or ".join("{}/{}".format(*each) for each in meant),
+                )
+                ret = '<span class="xref-broken">{}</span>'.format(match.group(2))
+            elif target is None:
+                LOG.warning("%s: no API symbol named '%s' to link to", page.file.src_uri, reference)
                 ret = '<span class="xref-broken">{}</span>'.format(match.group(2))
             else:
                 ret = '<a class="xref" href="{}#{}">{}</a>'.format(get_relative_url(target.url, page.url), name, match.group(2))
@@ -552,9 +719,19 @@ class ApiPlugin(BasePlugin[ApiConfig]):
         if self.where and (self.files is not None):
             entries = []
 
-            for name, role in self.roles:
-                target = self.files.get_file_from_path(self.where[name])
-                entries.append((name, role, target.url + "#$"))
+            names = [name for _, name, _ in self.roles]
+
+            for language, name, role in self.roles:
+                target = self.files.get_file_from_path(self.where[(language, name)])
+                listed = name
+                address = target.url + "#$"
+
+                # A name two languages share is listed once for each.
+                if names.count(name) > 1:
+                    listed = "{}/{}".format(language, name)
+                    address = target.url + "#" + name
+
+                entries.append((listed, role, address))
 
             data = inventory.write(entries, config.site_name or "", "0.0.0")
             (Path(config.site_dir) / "objects.inv").write_bytes(data)

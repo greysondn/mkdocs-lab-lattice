@@ -77,7 +77,7 @@ nav:
 mkdocs serve
 ```
 
-There is a new section, API, in the left navigation. Under it is `greeter`, and under that an Overview page. The page opens with the module's description and a table of what it holds, then shows `greet` in full: its signature, the parameters as `name:Type` with their descriptions, and what it returns. Under the heading is the kind and the file and line the function is on.
+There is a new section, API, in the left navigation. Under it is Python, then `greeter`, and under that an Overview page. The page opens with the module's description and a table of what it holds, then shows `greet` in full: its signature, the parameters as `name:Type` with their descriptions, and what it returns. Under the heading is the kind and the file and line the function is on.
 
 ## 5. Link to it
 

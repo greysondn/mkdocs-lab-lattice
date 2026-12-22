@@ -105,8 +105,8 @@ class TestGlorp(unittest.TestCase):
         """
         made = render.pages(self.module, "class", "api", "made/up.glorp")
 
-        self.assertIn("api/made.up.Counter.md", made)
-        self.assertIn("how much", made["api/made.up.Counter.md"])
+        self.assertIn("api/made/up/Counter.md", made)
+        self.assertIn("how much", made["api/made/up/Counter.md"])
 
     def test_broken_file_warns(self) -> None:
         """

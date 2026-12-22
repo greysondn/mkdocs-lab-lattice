@@ -2,6 +2,7 @@
 Building the navigation tree for the API pages, from the modules' dotted
 names. No MkDocs in here: it writes entries in the form of MkDocs' `nav`.
 """
+from mkdocs_api import index
 
 
 def children(names:list[str]) -> dict[str, list[str]]:
@@ -78,11 +79,11 @@ def module_entries(name:str, classes:list[str], per:str, folder:str) -> list:
         A module's overview page, followed by its classes when each class has
         a page of its own.
     """
-    ret = [{"Overview": "{}/{}.md".format(folder, name)}]
+    ret = [{"Overview": index.page(folder, name)}]
 
     if per == "class":
         for each in sorted(classes, key=str.lower):
-            ret.append({each: "{}/{}.{}.md".format(folder, name, each)})
+            ret.append({each: index.page(folder, "{}.{}".format(name, each))})
 
     return ret
 
@@ -110,9 +111,9 @@ def entries_of(node:dict, per:str, folder:str) -> list:
         module = child["module"]
 
         if module is None:
-            ret.append({part: [{"Overview": "{}/{}.md".format(folder, child["name"])}] + inner})
+            ret.append({part: [{"Overview": index.page(folder, child["name"])}] + inner})
         elif (per == "module") and (not inner):
-            ret.append({part: "{}/{}.md".format(folder, module[0])})
+            ret.append({part: index.page(folder, module[0])})
         else:
             ret.append({part: module_entries(module[0], module[1], per, folder) + inner})
 

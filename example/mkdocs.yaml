@@ -22,7 +22,7 @@ plugins:
             - Extras:
                 - Chat threads: chats.md
                 - A long page: long.md
-                - API: api/sample.board.md
+                - API: api/python/sample/board.md
                 - About: about.md
                 - Colophon: colophon.md
                 - Source: https://example.invalid/

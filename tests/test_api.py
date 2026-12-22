@@ -178,23 +178,23 @@ class TestRender(unittest.TestCase):
         module = python.read_module(SOURCE, "pkg.sample")
         self.by_class = render.pages(module, "class", "api", "pkg/sample.py")
         self.by_module = render.pages(module, "module", "api", "pkg/sample.py")
-        self.module_page = self.by_class["api/pkg.sample.md"]
-        self.class_page = self.by_class["api/pkg.sample.Thing.md"]
-        self.whole = self.by_module["api/pkg.sample.md"]
+        self.module_page = self.by_class["api/pkg/sample.md"]
+        self.class_page = self.by_class["api/pkg/sample/Thing.md"]
+        self.whole = self.by_module["api/pkg/sample.md"]
 
     def test_page_sets(self) -> None:
         """
         A page per class adds class pages; per module is one page.
         """
-        self.assertEqual(sorted(self.by_class), ["api/pkg.sample.Thing.md", "api/pkg.sample.md"])
-        self.assertEqual(sorted(self.by_module), ["api/pkg.sample.md"])
+        self.assertEqual(sorted(self.by_class), ["api/pkg/sample.md", "api/pkg/sample/Thing.md"])
+        self.assertEqual(sorted(self.by_module), ["api/pkg/sample.md"])
 
     def test_module_page_lists_classes_but_does_not_hold_them(self) -> None:
         """
         In class mode the module page links to the class page and has no
         heading for it.
         """
-        self.assertIn("| [`Thing`](pkg.sample.Thing.md) | A thing. |", self.module_page)
+        self.assertIn("| [`Thing`](sample/Thing.md) | A thing. |", self.module_page)
         self.assertNotIn("{#pkg.sample.Thing}", self.module_page)
         self.assertIn("{#pkg.sample.helper}", self.module_page)
 
@@ -210,7 +210,7 @@ class TestRender(unittest.TestCase):
         """
         A class page links back and has summaries before detail.
         """
-        self.assertIn("Module: [pkg.sample](pkg.sample.md)", self.class_page)
+        self.assertIn("Module: [pkg.sample](../sample.md)", self.class_page)
         self.assertLess(self.class_page.index("**Methods**"), self.class_page.index("## Methods"))
         self.assertIn("| [`grow(by, *rest, mode, **extra)`](#pkg.sample.Thing.grow) | Grow it. |", self.class_page)
 
@@ -283,13 +283,13 @@ class TestTree(unittest.TestCase):
         """
         got = tree.build(self.MODULES, "class", "api")
 
-        self.assertEqual(got[0], {"other": [{"Overview": "api/other.md"}, {"One": "api/other.One.md"}]})
+        self.assertEqual(got[0], {"other": [{"Overview": "api/other.md"}, {"One": "api/other/One.md"}]})
         self.assertEqual(
             got[1],
             {"pkg": [
                 {"Overview": "api/pkg.md"},
-                {"a": [{"Overview": "api/pkg.a.md"}]},
-                {"b": [{"Overview": "api/pkg.b.md"}, {"alpha": "api/pkg.b.alpha.md"}, {"Zed": "api/pkg.b.Zed.md"}]},
+                {"a": [{"Overview": "api/pkg/a.md"}]},
+                {"b": [{"Overview": "api/pkg/b.md"}, {"alpha": "api/pkg/b/alpha.md"}, {"Zed": "api/pkg/b/Zed.md"}]},
             ]},
         )
 
@@ -300,7 +300,7 @@ class TestTree(unittest.TestCase):
         got = tree.build(self.MODULES, "module", "api")
 
         self.assertEqual(got[0], {"other": "api/other.md"})
-        self.assertEqual(got[1], {"pkg": [{"Overview": "api/pkg.md"}, {"a": "api/pkg.a.md"}, {"b": "api/pkg.b.md"}]})
+        self.assertEqual(got[1], {"pkg": [{"Overview": "api/pkg.md"}, {"a": "api/pkg/a.md"}, {"b": "api/pkg/b.md"}]})
 
     def test_package_that_is_also_a_module(self) -> None:
         """
@@ -308,7 +308,7 @@ class TestTree(unittest.TestCase):
         """
         got = tree.build([("pkg", []), ("pkg.sub", [])], "module", "api")
 
-        self.assertEqual(got, [{"pkg": [{"Overview": "api/pkg.md"}, {"sub": "api/pkg.sub.md"}]}])
+        self.assertEqual(got, [{"pkg": [{"Overview": "api/pkg.md"}, {"sub": "api/pkg/sub.md"}]}])
 
 
 class TestChildren(unittest.TestCase):
@@ -343,8 +343,8 @@ class TestPackagePage(unittest.TestCase):
 
         self.assertIn('<p class="api-kind">package</p>', text)
         self.assertIn("**Packages**", text)
-        self.assertIn("| [`sub`](pkg.sub.md) |  |", text)
-        self.assertIn("| [`zed`](pkg.zed.md) | Does zed. |", text)
+        self.assertIn("| [`sub`](pkg/sub.md) |  |", text)
+        self.assertIn("| [`zed`](pkg/zed.md) | Does zed. |", text)
 
     def test_module_that_is_a_package(self) -> None:
         """
@@ -353,7 +353,7 @@ class TestPackagePage(unittest.TestCase):
         module = python.read_module(SOURCE, "pkg")
         text = render.module_page(module, "class", "pkg.py", self.ROWS)
 
-        self.assertIn("| [`zed`](pkg.zed.md) | Does zed. |", text)
+        self.assertIn("| [`zed`](pkg/zed.md) | Does zed. |", text)
 
 
 class TestLinks(unittest.TestCase):
@@ -517,8 +517,8 @@ class TestIndex(unittest.TestCase):
         """
         where = index.locate(self.module, "class", "api")
 
-        self.assertEqual(where["pkg.sample.Thing.grow"], "api/pkg.sample.Thing.md")
-        self.assertEqual(where["pkg.sample.helper"], "api/pkg.sample.md")
+        self.assertEqual(where["pkg.sample.Thing.grow"], "api/pkg/sample/Thing.md")
+        self.assertEqual(where["pkg.sample.helper"], "api/pkg/sample.md")
 
     def test_locate_by_module(self) -> None:
         """
@@ -526,7 +526,7 @@ class TestIndex(unittest.TestCase):
         """
         where = index.locate(self.module, "module", "api")
 
-        self.assertEqual(set(where.values()), {"api/pkg.sample.md"})
+        self.assertEqual(set(where.values()), {"api/pkg/sample.md"})
 
     def test_roles(self) -> None:
         """

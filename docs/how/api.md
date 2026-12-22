@@ -96,7 +96,19 @@ Types come from the hints and are `Unknown` where there is none, which is accura
 
 ## One class per page, or one module
 
-With `page_per: class` each top-level class has its own page, and the module's page lists the classes and holds the functions and variables. With `page_per: module` a module is one page. Python's own documentation uses the second. The navigation goes package, module and, in class mode, class. A package that is not itself a configured module gets a page listing what it holds.
+With `page_per: class` each top-level class has its own page, and the module's page lists the classes and holds the functions and variables. With `page_per: module` a module is one page. Python's own documentation uses the second. The navigation goes language, package, module and, in class mode, class. A package that is not itself a configured module gets a page listing what it holds.
+
+## Where the pages go
+
+Each language has its own folder of pages and its own section of the navigation: Python, Glorp, JavaScript, TypeScript and CSS. A folder follows for each part of the dotted name.
+
+| Symbol | Page |
+| --- | --- |
+| the Python module `pkg.mod` | `api/python/pkg/mod.md` |
+| its class `Thing` | `api/python/pkg/mod/Thing.md` |
+| the TypeScript module `pkg.mod` | `api/typescript/pkg/mod.md` |
+
+So two languages can use one name. A part of a name that is `index` or `README` gets an underscore, as `index_`, because MkDocs gives those file names to the folder's own page. Anchors are the dotted name, without the language.
 
 ## Writing doc comments
 
@@ -125,15 +137,17 @@ Doc text is Markdown and keeps its line breaks, so a list in a description needs
 
 | From | To | Write |
 | --- | --- | --- |
-| a page | a symbol | `[text][pkg.mod.Name]`. It leads to the right page and heading in either `page_per` mode. A name that is not a symbol is a warning. |
+| a page | a symbol | `[text][pkg.mod.Name]`, or `[text][python/pkg.mod.Name]` to say which language. It leads to the right page and heading in either `page_per` mode. |
 | a doc comment | a page | A link to the page's source file, relative to `source_root`: `[the guide](docs/how/api.md)`. The build rewrites it. A missing page is a warning. |
-| a doc comment | a page or symbol | An entry in a `See also` section: `target: description`, where the target is a `.md` path or a dotted name. |
+| a doc comment | a page or symbol | An entry in a `See also` section: `target: description`, where the target is a `.md` path or a dotted name, with or without a language. |
+
+A name with no language means the language it is written in: a doc comment's own, or an API page's. If that language does not have it, or the page is one of yours, it means whichever language does. A name that more than one language has is then ambiguous, and one that none has is missing. Both are warnings.
 
 Each symbol ends with a list called "pages that link here", built from the site's pages and from other symbols' doc comments. The link text is the page's `title` or its first heading.
 
 ## The symbol list
 
-At the end of a build the plugin writes `objects.inv` at the site's root, in the format Sphinx reads, so that other sites can link into this one. Every name is listed in the Python domain, Glorp names included, as Sphinx has no Glorp one.
+At the end of a build the plugin writes `objects.inv` at the site's root, in the format Sphinx reads, so that other sites can link into this one. Every name is listed in the Python domain, Glorp names included, as Sphinx has no Glorp one. A name two languages share is listed once for each, as `python/pkg.mod` and `typescript/pkg.mod`.
 
 ## Not built
 

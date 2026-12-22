@@ -36,7 +36,7 @@ Markers inside a fenced block are text, not markers. See [Lock a passage](../how
 
 | Written | Where | Result |
 | --- | --- | --- |
-| `[text][pkg.mod.Name]` | a page or a doc comment | A link to the API page and heading of that symbol. |
+| `[text][pkg.mod.Name]` | a page or a doc comment | A link to the API page and heading of that symbol. Write `language/pkg.mod.Name` where two languages share the name. |
 | `[text](path/to/page.md)` | a doc comment | A link to a page, relative to the API plugin's `source_root`. |
 | `target: description` | a `See also` section | A link to a page or symbol with a description. |
 

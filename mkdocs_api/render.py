@@ -3,8 +3,10 @@ Turning the model into a page of Markdown. The renderer knows nothing about
 the language the symbols came from.
 """
 import html
+import posixpath
 import re
 
+from mkdocs_api import index
 from mkdocs_api.docstring import SEE_ALSO
 from mkdocs_api.model import CONTAINERS
 from mkdocs_api.model import Doc
@@ -445,6 +447,23 @@ def id_text(path:str) -> str:
     return ret
 
 
+def link_between(start:str, end:str) -> str:
+    """
+    Link from one generated page to another.
+
+    Args:
+        start: the dotted path of the page the link is on
+        end: the dotted path of the page it leads to
+
+    Returns:
+        The relative address of the second page's source.
+    """
+    return posixpath.relpath(
+        index.page("api", end),
+        posixpath.dirname(index.page("api", start)),
+    )
+
+
 def rows_table(title:str, rows:list[dict]) -> list[str]:
     """
     Write a table of the modules and packages inside a package.
@@ -463,7 +482,8 @@ def rows_table(title:str, rows:list[dict]) -> list[str]:
         ret = ["**{}**".format(title), "", "| Name | Description |", "| --- | --- |"]
 
         for row in rows:
-            ret.append("| [`{}`]({}.md) | {} |".format(row["name"].rpartition(".")[2], row["name"], cell(row["summary"])))
+            holder, _, short = row["name"].rpartition(".")
+            ret.append("| [`{}`]({}) | {} |".format(short, link_between(holder, row["name"]), cell(row["summary"])))
 
         ret.append("")
 
@@ -612,7 +632,7 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
         ret = "#" + symbol.path
 
         if (symbol.kind in CONTAINERS) and (per == "class"):
-            ret = symbol.path + ".md"
+            ret = link_between(module.path, symbol.path)
 
         return ret
 
@@ -662,7 +682,7 @@ def class_page(cls:Symbol, module:Symbol, source:str) -> str:
 
     ret = ["# {} {{#{}}}".format(heading_text(cls.name), id_text(cls.path)), ""]
     ret += kind_line(cls, source)
-    ret += ["Module: [{}]({}.md)".format(module.name, module.path), ""]
+    ret += ["Module: [{}]({})".format(module.name, link_between(cls.path, module.path)), ""]
     ret += signature_block(cls)
     ret += doc_lines(cls)
     ret += summary_table("Classes", nested, href)
@@ -695,10 +715,10 @@ def pages(module:Symbol, per:str, folder:str, source:str, extra:str = "", rows:l
     Returns:
         A dict from page path to Markdown.
     """
-    ret = {"{}/{}.md".format(folder, module.path): module_page(module, per, source, rows)}
+    ret = {index.page(folder, module.path): module_page(module, per, source, rows)}
 
     if per == "class":
         for each in of_kind(module.members, *CONTAINERS):
-            ret["{}/{}.md".format(folder, each.path)] = class_page(each, module, source)
+            ret[index.page(folder, each.path)] = class_page(each, module, source)
 
     return {page: text + extra for page, text in ret.items()}
