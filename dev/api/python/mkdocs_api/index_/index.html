@@ -797,6 +797,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li class="nav-section">
                                         <details >
+                                            <summary class="nav-section-title">schema</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../schema/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../schema/Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
                                             <summary class="nav-section-title">syntax</summary>
                                             
                         <ul>
@@ -1857,7 +1888,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <tbody>
 <tr>
 <td><a href="#mkdocs_api.index.LANGUAGES"><code>LANGUAGES</code></a></td>
-<td>Each language's folder name and title, in the order the navigation lists them.</td>
+<td>Each section's folder name and title, in the order the navigation lists them: the programming languages, and the schemas of files.</td>
 </tr>
 <tr>
 <td><a href="#mkdocs_api.index.RESERVED"><code>RESERVED</code></a></td>
@@ -1867,7 +1898,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </table>
 <h2 id="functions">Functions</h2>
 <h3 id="mkdocs_api.index.page">page</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:26</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:27</span></p>
 
 <pre class="api-sig"><code>def page(folder: str, path: str) -&gt; str</code></pre>
 
@@ -1891,7 +1922,7 @@ A part that MkDocs would take for a folder's own page gets an
 underscore.</p>
 </div>
 <h3 id="mkdocs_api.index.locate">locate</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:50</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:51</span></p>
 
 <pre class="api-sig"><code>def locate(module: Symbol, per: str, folder: str) -&gt; dict[str, str]</code></pre>
 
@@ -1918,7 +1949,7 @@ underscore.</p>
 a page per class, a class and everything in it is on the class's page.</p>
 </div>
 <h3 id="mkdocs_api.index.role_of">role_of</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:86</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:87</span></p>
 
 <pre class="api-sig"><code>def role_of(symbol: Symbol, parent: Symbol|None) -&gt; str</code></pre>
 
@@ -1940,7 +1971,7 @@ a page per class, a class and everything in it is on the class's page.</p>
 <p>One of the roles in <code>inventory.ROLES</code>.</p>
 </div>
 <h3 id="mkdocs_api.index.entries">entries</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:113</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:114</span></p>
 
 <pre class="api-sig"><code>def entries(module: Symbol) -&gt; list[tuple[str, str]]</code></pre>
 
@@ -1963,14 +1994,14 @@ a page per class, a class and everything in it is on the class's page.</p>
 
 <pre class="api-sig"><code>LANGUAGES = { ...</code></pre>
 
-<p>Each language's folder name and title, in the order the navigation lists them.</p>
+<p>Each section's folder name and title, in the order the navigation lists them: the programming languages, and the schemas of files.</p>
 <h3 id="mkdocs_api.index.RESERVED">RESERVED</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/index.py:20</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/index.py:21</span></p>
 
 <pre class="api-sig"><code>RESERVED = ("index", "README")</code></pre>
 
 <p>File names MkDocs treats as the page of the folder they are in.</p>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.index": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 83}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 54}], "kind": "model", "person": ""}, "mkdocs_api.index.LANGUAGES": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": "claude"}, "mkdocs_api.index.RESERVED": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.index.page": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 22}], "kind": "model", "person": "claude"}, "mkdocs_api.index.locate": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 26}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 8}], "kind": "model", "person": ""}, "mkdocs_api.index.role_of": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 21}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.index.entries": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.index": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 83}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 55}], "kind": "model", "person": ""}, "mkdocs_api.index.LANGUAGES": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.index.RESERVED": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.index.page": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 22}], "kind": "model", "person": "claude"}, "mkdocs_api.index.locate": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 26}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 8}], "kind": "model", "person": ""}, "mkdocs_api.index.role_of": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 21}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.index.entries": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
