@@ -39,6 +39,16 @@ class TestWoff2(unittest.TestCase):
         self.assertIn('url(x/y.woff2) format("woff2")', out)
         self.assertIn("url(pic.png)", out)
 
+    def test_folder_named_like_a_stylesheet(self) -> None:
+        """
+        A page's folder ending in `.css` is not read as a stylesheet.
+        """
+        site = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, site)
+        (site / "api" / "package.css").mkdir(parents=True)
+
+        self.assertEqual(convert.convert_site(site), [])
+
     def test_convert_site(self) -> None:
         """
         A converted font is smaller, keeps its glyphs and names, replaces

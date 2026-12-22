@@ -96,7 +96,10 @@ class SelfHostCheckPlugin(BasePlugin[SelfHostCheckConfig]):
         Args:
             config: the project's configuration
         """
-        for path in sorted(Path(config.site_dir).rglob("*.css")):
+        # A page's folder can be named so, such as `api/package.css/`.
+        styles = Path(config.site_dir).rglob("*.css")
+
+        for path in sorted(each for each in styles if each.is_file()):
             text = path.read_text(encoding="utf-8", errors="replace")
             external = finder.find_external(
                 finder.find_in_css(text),

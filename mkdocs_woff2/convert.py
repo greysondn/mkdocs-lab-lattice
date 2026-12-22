@@ -87,7 +87,8 @@ def convert_site(site_dir:Path) -> list[tuple[Path, int, int]]:
             ret.append((path, before, target.stat().st_size))
             path.unlink()
 
-    for path in site_dir.rglob("*.css"):
+    # A page's folder can be named so, such as `api/package.css/`.
+    for path in [each for each in site_dir.rglob("*.css") if each.is_file()]:
         css = path.read_text(encoding="utf-8")
         fixed = rewrite_css(css)
 
