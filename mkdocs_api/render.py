@@ -18,7 +18,7 @@ UNKNOWN = "Unknown"
 The type shown when there is no type hint, as pyright calls it.
 """
 
-LITERAL_SECTIONS = ("Example", "Examples")
+LITERAL_SECTIONS = ("Example", "Examples", "Other rules")
 """
 Sections whose text is shown as it is, in a preformatted block.
 """
@@ -411,6 +411,54 @@ def summary_table(title:str, symbols:list[Symbol], href) -> list[str]:
     return ret
 
 
+def fields_table(title:str, symbols:list[Symbol], href) -> list[str]:
+    """
+    Write a table of a schema's fields or definitions. Unlike other tables it
+    keeps the order of the file.
+
+    Args:
+        title: the label above the table
+        symbols: the fields or definitions
+        href: a function that gives the link target for a symbol
+
+    Returns:
+        Lines of Markdown, or an empty list if there are no symbols.
+    """
+    ret:list[str] = []
+
+    if (symbols):
+        needed:bool = not symbols[0].definition
+        head:str = "| Name | Type | Description |"
+        rule:str = "| --- | --- | --- |"
+
+        if (needed):
+            head = "| Name | Type | Required | Description |"
+            rule = "| --- | --- | --- | --- |"
+
+        ret = ["**{}**".format(title), "", head, rule]
+
+        for symbol in symbols:
+            line:str = ""
+
+            if (symbol.doc is not None):
+                line = cell(first_sentence(symbol.doc.summary))
+
+            row:list[str] = [
+                "[`{}`]({})".format(cell(symbol.name), href(symbol)),
+                "`{}`".format(cell(symbol.annotation or "any")),
+            ]
+
+            if (needed):
+                row.append("yes" if symbol.required else "")
+
+            row.append(line)
+            ret.append("| " + " | ".join(row) + " |")
+
+        ret.append("")
+
+    return ret
+
+
 def heading_text(name:str) -> str:
     """
     Escape a name so it reads as it is written in a heading or in its id.
@@ -641,6 +689,30 @@ def module_page(module:Symbol, per:str, source:str, rows:list[dict]|None = None)
     ret += doc_lines(module)
     ret += listing_lines(rows or [])
 
+    if (module.kind == "schema"):
+        groups = [
+            ("Fields", [each for each in module.members if not each.definition]),
+            ("Definitions", [each for each in module.members if each.definition]),
+        ]
+
+        for title, group in groups:
+            ret += fields_table(title, group, href)
+
+        for title, group in groups:
+            # With a page per class, objects are written on their own.
+            shown = [
+                each for each in group
+                if ((per == "module") or (each.kind not in CONTAINERS))
+            ]
+
+            if (shown):
+                ret += ["## " + title, ""]
+
+                for each in shown:
+                    ret += entry_lines(each, 3, True, source)
+
+        groups = []
+
     for title, group in groups:
         ret += summary_table(title, group, href)
 
@@ -685,6 +757,17 @@ def class_page(cls:Symbol, module:Symbol, source:str) -> str:
     ret += ["Module: [{}]({})".format(module.name, link_between(cls.path, module.path)), ""]
     ret += signature_block(cls)
     ret += doc_lines(cls)
+
+    if (cls.kind == "object"):
+        ret += fields_table("Fields", cls.members, href)
+        nested, attributes, methods = [], [], []
+
+        if (cls.members):
+            ret += ["## Fields", ""]
+
+            for each in cls.members:
+                ret += entry_lines(each, 3, True, source)
+
     ret += summary_table("Classes", nested, href)
     ret += summary_table("Attributes", attributes, href)
     ret += summary_table("Methods", methods, href)

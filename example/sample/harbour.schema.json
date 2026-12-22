@@ -1,0 +1,56 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Harbour register",
+    "description": "The harbour's register of everything moored in it.\n\nThe gulls keep a second copy, which is mostly about chips.",
+    "type": "object",
+    "required": ["harbour_name", "berths"],
+    "additionalProperties": false,
+    "properties": {
+        "harbour_name": {
+            "description": "What the sign at the entrance says, or said.",
+            "type": "string",
+            "minLength": 1,
+            "examples": ["Port Slightly Damp"]
+        },
+        "weather": {
+            "description": "What the harbourmaster insists it is doing.",
+            "type": "string",
+            "enum": ["drizzle", "fog", "more fog"],
+            "default": "fog"
+        },
+        "berths": {
+            "description": "One entry for each place to tie up.",
+            "type": "array",
+            "items": {"$ref": "#/$defs/berth"}
+        },
+        "office": {
+            "description": "A shed with ambitions.",
+            "type": "object",
+            "properties": {
+                "kettles": {
+                    "description": "Working ones only.",
+                    "type": "integer",
+                    "minimum": 1
+                }
+            }
+        }
+    },
+    "$defs": {
+        "berth": {
+            "description": "A place to tie up, occupied or merely claimed.",
+            "type": "object",
+            "required": ["number"],
+            "properties": {
+                "number": {
+                    "description": "Painted on the quay, more than once.",
+                    "type": "integer",
+                    "minimum": 1
+                },
+                "occupant": {
+                    "description": "The boat, or whatever is passing for one.",
+                    "type": ["string", "null"]
+                }
+            }
+        }
+    }
+}

@@ -5,7 +5,7 @@ renderer reads. Plain data, so it could be cached or written out.
 from dataclasses import dataclass
 from dataclasses import field
 
-CONTAINERS = ("class", "interface", "enum", "namespace")
+CONTAINERS = ("class", "interface", "enum", "namespace", "object")
 """
 The kinds that hold members, and can have a page of their own.
 """
@@ -99,7 +99,7 @@ class Symbol:
     kind:str
     """
     `module`, `function`, `method`, `variable`, one of `CONTAINERS`, or
-    `type`, `rule` or `keyframes`.
+    `type`, `rule`, `keyframes`, `schema` or `field`.
     """
 
     name:str
@@ -167,6 +167,16 @@ class Symbol:
     is_async:bool = False
     """
     Whether a function is declared `async`.
+    """
+
+    required:bool = False
+    """
+    Whether a file has to have a schema's field.
+    """
+
+    definition:bool = False
+    """
+    Whether this is a schema's shared definition and not a field of the file.
     """
 
     members:list["Symbol"] = field(default_factory=list)

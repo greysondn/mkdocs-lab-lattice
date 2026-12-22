@@ -11,10 +11,11 @@ LANGUAGES = {
     "javascript": "JavaScript",
     "typescript": "TypeScript",
     "css":        "CSS",
+    "schema":     "File Schemas",
 }
 """
-Each language's folder name and title, in the order the navigation lists
-them.
+Each section's folder name and title, in the order the navigation lists
+them: the programming languages, and the schemas of files.
 """
 
 RESERVED = ("index", "README")

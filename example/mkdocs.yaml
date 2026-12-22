@@ -44,6 +44,8 @@ plugins:
               name: sample.bell
             - file: sample/paint.css
               name: sample.paint
+            - file: sample/harbour.schema.json
+              name: sample.harbour
     - tags
     - slashpages:
         pages:

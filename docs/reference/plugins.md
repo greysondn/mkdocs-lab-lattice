@@ -12,7 +12,7 @@ All of these are in the one package, and installing the theme installs them. The
 
 | Plugin | Does | Options | How |
 | --- | --- | --- | --- |
-| `api` | API pages from Python, Glorp, JavaScript, TypeScript and CSS source. | [`ApiConfig`][mkdocs_api.plugin.ApiConfig] | [Document code](../how/api.md) |
+| `api` | API pages from Python, Glorp, JavaScript, TypeScript and CSS source, and from JSON Schema. | [`ApiConfig`][mkdocs_api.plugin.ApiConfig] | [Document code](../how/api.md) |
 | `coverage` | A page from coverage.py's report. | [`CoverageConfig`][mkdocs_coverage.plugin.CoverageConfig] | [Show test coverage](../how/coverage.md) |
 | `header-menu` | The menu in the header. | [`HeaderMenuConfig`][mkdocs_header_menu.plugin.HeaderMenuConfig] | [Build the header menu](../how/header-menu.md) |
 | `provenance` | Who wrote each block, and lock markers. | [`ProvenanceConfig`][mkdocs_provenance.plugin.ProvenanceConfig] | [Lock a passage](../how/locks.md) |

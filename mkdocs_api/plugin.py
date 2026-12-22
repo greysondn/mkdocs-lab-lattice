@@ -26,6 +26,7 @@ from mkdocs_api import inventory
 from mkdocs_api import links
 from mkdocs_api import provenance
 from mkdocs_api import python
+from mkdocs_api import schema
 from mkdocs_api import render
 from mkdocs_api import tree
 from mkdocs_api.docstring import SEE_ALSO
@@ -112,6 +113,8 @@ def language_of(suffix:str) -> str:
         ret = "glorp"
     elif (suffix == css.SUFFIX):
         ret = "css"
+    elif (suffix == schema.SUFFIX):
+        ret = "schema"
     elif (suffix in (".ts", ".mts", ".cts", ".tsx")):
         ret = "typescript"
     elif (suffix in ecmascript.LANGUAGES):
@@ -189,6 +192,8 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                 reader = css
             elif (path.suffix in ecmascript.LANGUAGES):
                 reader = ecmascript
+            elif (path.suffix == schema.SUFFIX):
+                reader = schema
 
             if (not path.is_file()):
                 LOG.warning("No such file: %s", path)
@@ -198,11 +203,18 @@ class ApiPlugin(BasePlugin[ApiConfig]):
                     path,
                 )
             else:
-                name:str = entry.get("name", path.stem)
+                # `harbour.schema.json` is the schema of `harbour`.
+                name:str = entry.get("name", path.stem.removesuffix(".schema"))
                 if (reader is ecmascript):
                     module = reader.read_module(
                         path.read_bytes(), name, path.suffix,
                     )
+                elif (reader is schema):
+                    try:
+                        module = reader.read_module(path.read_bytes(), name)
+                    except ValueError as error:
+                        LOG.warning("Cannot read %s: %s", path, error)
+                        continue
                 else:
                     module = reader.read_module(path.read_bytes(), name)
 

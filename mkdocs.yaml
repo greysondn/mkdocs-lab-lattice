@@ -62,6 +62,8 @@ plugins:
               name: mkdocs_api.python
             - file: mkdocs_api/render.py
               name: mkdocs_api.render
+            - file: mkdocs_api/schema.py
+              name: mkdocs_api.schema
             - file: mkdocs_api/syntax.py
               name: mkdocs_api.syntax
             - file: mkdocs_api/tree.py

@@ -2,7 +2,7 @@
 category: How
 tags:
     - api
-description: Generate API pages from Python, Glorp, JavaScript, TypeScript and CSS source, link to them, and link out of them.
+description: Generate API pages from Python, Glorp, JavaScript, TypeScript and CSS source and from JSON Schema, link to them, and link out of them.
 ---
 
 # Document code
@@ -88,6 +88,22 @@ plugins:
 
 Each namespace in it is a module page: its classes with their fields and methods, its variables and its functions, with the address of each. This needs [glorp](https://github.com/greysondn/glorp) installed beside the theme.
 
+## File schemas
+
+A `.json` file in `modules` is read as a [JSON Schema](https://json-schema.org/), and documents the files it describes, JSON or YAML. Those files are not read, so their fields are described in the schema.
+
+```yaml
+modules:
+    - file: harbour.schema.json
+      name: harbour
+```
+
+The name defaults to the file's name without `.json` or `.schema.json`.
+
+The pages are under File Schemas. A field with fields of its own, or a list or map of them, is documented like a class. A definition from `$defs` or `definitions` is listed apart, and a field that uses one links to it. `description` is Markdown, and may hold `[text][name]` links; `markdownDescription` is used in its place where there is one, and `title` where there is neither.
+
+Types, required fields, allowed values, defaults, limits, `pattern`, `format` and `examples` are written out. Any other keyword, such as `if` or `oneOf`, is shown as JSON under "Other rules". A `$ref` to another file is named, not followed.
+
 ## What a page shows
 
 Everything: private names, and symbols with no doc comment, which show their signature only. A page opens with the description and tables of what it holds, in alphabetical order, then each item in full in source order. Under each heading is its kind and its file and line. Each parameter, return value and exception is a block: `name:Type` on its own line, then its description, however long.
@@ -100,7 +116,7 @@ With `page_per: class` each top-level class has its own page, and the module's p
 
 ## Where the pages go
 
-Each language has its own folder of pages and its own section of the navigation: Python, Glorp, JavaScript, TypeScript and CSS. A folder follows for each part of the dotted name.
+Each language has its own folder of pages and its own section of the navigation: Python, Glorp, JavaScript, TypeScript, CSS and File Schemas, whose folder is `schema`. A folder follows for each part of the dotted name.
 
 | Symbol | Page |
 | --- | --- |
