@@ -432,6 +432,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li class="nav-section">
                                         <details >
+                                            <summary class="nav-section-title">css</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css.Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
                                             <summary class="nav-section-title">docstring</summary>
                                             
                         <ul>
@@ -441,6 +472,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                         <a href="../mkdocs_api.docstring/"
                                            >
                                             Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">ecmascript</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript.Reader/"
+                                           >
+                                            Reader
                                         </a>
                                     </li>
                                 
@@ -505,6 +567,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.inventory/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">jsdoc</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.jsdoc/"
                                            >
                                             Overview
                                         </a>
@@ -691,6 +775,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.render/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">syntax</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.syntax/"
                                            >
                                             Overview
                                         </a>
@@ -1690,16 +1796,17 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
     </nav>
 
     <h1 id="mkdocs_slashpages.plugin.SlashPagesPlugin">SlashPagesPlugin</h1>
-<p class="api-kind">class &middot; <span class="api-source">mkdocs_slashpages/plugin.py:68</span></p>
+<p class="api-kind">class &middot; <span class="api-source">mkdocs_slashpages/plugin.py:76</span></p>
 
 <p>Module: <a href="../mkdocs_slashpages.plugin/">mkdocs_slashpages.plugin</a></p>
 <pre class="api-sig"><code>class SlashPagesPlugin(BasePlugin[SlashPagesConfig])</code></pre>
 
 <p>Makes the named slash pages exist and look like slash pages.</p>
-<p>A page written by hand as <code>docs/&lt;name&gt;.md</code> is used as it is. <code>colophon</code>
-and <code>changelog</code> are generated when there is no such file. Any other that
-is named and missing is a warning, which fails a strict build: those say
-what the project itself says, and this plugin will not write that.</p>
+<p>A page written by hand as <code>docs/&lt;name&gt;.md</code> is used as it is. <code>colophon</code>,
+<code>changelog</code>, <code>sitemap</code> and <code>slashes</code> are generated when there is no such
+file. <code>tags</code> is the tag index, which the <code>tags</code> plugin writes. Any other
+that is named and missing is a warning, which fails a strict build: those
+say what the project itself says, and this plugin will not write that.</p>
 <p><strong>Methods</strong></p>
 <table>
 <thead>
@@ -1709,6 +1816,10 @@ what the project itself says, and this plugin will not write that.</p>
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.listed"><code>listed(files)</code></a></td>
+<td>List the pages the sitemap shows: the ones written by hand, and the slash pages this plugin generated.</td>
+</tr>
 <tr>
 <td><a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.on_files"><code>on_files(files, config)</code></a></td>
 <td>Add the generated slash pages and report missing ones.</td>
@@ -1721,15 +1832,38 @@ what the project itself says, and this plugin will not write that.</p>
 <td><a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_markdown"><code>on_page_markdown(markdown, page, config, files)</code></a></td>
 <td>Give slash pages the slash template, unless the page names its own.</td>
 </tr>
+<tr>
+<td><a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.src_uri_of"><code>src_uri_of(name)</code></a></td>
+<td>Say where a slash page's source is.</td>
+</tr>
 </tbody>
 </table>
 <h2 id="methods">Methods</h2>
+<h3 id="mkdocs_slashpages.plugin.SlashPagesPlugin.src_uri_of">src_uri_of</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:87</span></p>
+
+<pre class="api-sig"><code>def src_uri_of(self, name: str) -&gt; str</code></pre>
+
+<p>Say where a slash page's source is.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>a slash page's name</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>str</code></p>
+<p>Its path under the docs folder.</p>
+</div>
 <h3 id="mkdocs_slashpages.plugin.SlashPagesPlugin.on_files">on_files</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:78</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:105</span></p>
 
-<pre class="api-sig"><code>def on_files(self, files: Files, config: MkDocsConfig) -&gt; Files</code></pre>
+<pre class="api-sig"><code>@event_priority(-50)
+def on_files(self, files: Files, config: MkDocsConfig) -&gt; Files</code></pre>
 
-<p>Add the generated slash pages and report missing ones.</p>
+<p>Add the generated slash pages and report missing ones. It runs after the other plugins, so that it sees the tag index and every page.</p>
 <p class="api-label">args</p>
 
 <div class="api-arg">
@@ -1746,8 +1880,26 @@ what the project itself says, and this plugin will not write that.</p>
 <p><code>Files</code></p>
 <p>The files.</p>
 </div>
+<h3 id="mkdocs_slashpages.plugin.SlashPagesPlugin.listed">listed</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:163</span></p>
+
+<pre class="api-sig"><code>def listed(self, files: Files) -&gt; list[tuple[str, str]]</code></pre>
+
+<p>List the pages the sitemap shows: the ones written by hand, and the slash pages this plugin generated. Pages other plugins generate, such as one for each tag, are left out.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>files:Files</code></p>
+<p>the project's files</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[tuple[str, str]]</code></p>
+<p>The path and title of each.</p>
+</div>
 <h3 id="mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_markdown">on_page_markdown</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:120</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:184</span></p>
 
 <pre class="api-sig"><code>def on_page_markdown(
     self,
@@ -1783,7 +1935,7 @@ what the project itself says, and this plugin will not write that.</p>
 <p>The Markdown, unchanged.</p>
 </div>
 <h3 id="mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_context">on_page_context</h3>
-<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:140</span></p>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_slashpages/plugin.py:204</span></p>
 
 <pre class="api-sig"><code>def on_page_context(
     self,
@@ -1818,7 +1970,7 @@ what the project itself says, and this plugin will not write that.</p>
 <p><code>dict</code></p>
 <p>The context, with <code>slash_links</code>.</p>
 </div>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_slashpages.plugin": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 165}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.version_of": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 18}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 21}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.pages": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.changelog_file": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.template": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 98}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_files": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 41}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_markdown": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 19}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_context": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 26}], "kind": "model", "person": "claude"}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_slashpages.plugin": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 229}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.version_of": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 18}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 28}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.pages": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.changelog_file": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.template": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesConfig.tags_page": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 154}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.src_uri_of": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 16}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_files": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 57}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.listed": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_markdown": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 19}], "kind": "model", "person": "claude"}, "mkdocs_slashpages.plugin.SlashPagesPlugin.on_page_context": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 26}], "kind": "model", "person": "claude"}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
@@ -1846,7 +1998,17 @@ what the project itself says, and this plugin will not write that.</p>
     <ul>
         
             <li>
+                <a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.src_uri_of">src_uri_of</a>
+                
+            </li>
+        
+            <li>
                 <a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.on_files">on_files</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_slashpages.plugin.SlashPagesPlugin.listed">listed</a>
                 
             </li>
         
@@ -1892,6 +2054,12 @@ what the project itself says, and this plugin will not write that.</p>
                 <li><a href="../../colophon/" title="How this site is made.">/colophon</a></li>
             
                 <li><a href="../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../tags/" title="Every page, by tag.">/tags</a></li>
             
         </ul>
     </nav>

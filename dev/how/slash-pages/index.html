@@ -550,7 +550,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </span></code></pre></div>
 <!--prov:3-->
 
-<p>The names it knows are <code>about</code>, <code>ai</code>, <code>changelog</code>, <code>colophon</code>, <code>contact</code>, <code>faq</code>, <code>ideas</code>, <code>privacy</code> and <code>roadmap</code>. The owner chose them, after slashpages.net.</p>
+<p>The names it knows are <code>about</code>, <code>ai</code>, <code>changelog</code>, <code>colophon</code>, <code>contact</code>, <code>faq</code>, <code>ideas</code>, <code>privacy</code>, <code>roadmap</code>, <code>sitemap</code>, <code>slashes</code> and <code>tags</code>. The owner chose them, after slashpages.net.</p>
 <!--prov:4-->
 
 <h2 id="who-writes-them">Who writes them</h2>
@@ -559,8 +559,18 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>You do. A page's content is the project's own statement about itself, and the plugin does not write one for it. A listed page with no <code>docs/&lt;name&gt;.md</code> is a warning, which <code>--strict</code> turns into a failure.</p>
 <!--prov:6-->
 
-<p>Two are the exception. If <code>docs/colophon.md</code> does not exist, the plugin generates it: the versions of MkDocs, the theme and the plugins, and the build date. If <code>docs/changelog.md</code> does not exist, it generates one from a <code>CHANGELOG.md</code>, <code>changelog.md</code>, <code>changes.md</code> or <code>CHANGES.md</code> beside <code>mkdocs.yaml</code>. This site's <a href="../../colophon/">colophon</a> is generated. The plugin writes the pages that are facts. That is two of the nine.</p>
+<p>Two are the exception. If <code>docs/colophon.md</code> does not exist, the plugin generates it: the versions of MkDocs, the theme and the plugins, and the build date. If <code>docs/changelog.md</code> does not exist, it generates one from a <code>CHANGELOG.md</code>, <code>changelog.md</code>, <code>changes.md</code> or <code>CHANGES.md</code> beside <code>mkdocs.yaml</code>. This site's <a href="../../colophon/">colophon</a> is generated. The plugin writes the pages that are facts. That is four of the twelve.</p>
 <!--prov:7-->
+
+<ul>
+<li><code>/sitemap</code> lists every page you wrote, and the slash pages the plugin generated, nested by folder. A folder with no <code>index.md</code> is named without a link. Pages other plugins generate, such as one for each tag, are left out. Titles are read the way MkDocs reads them: the <code>title:</code> in the front matter, then the first heading, then the file's name.</li>
+<li><code>/slashes</code> lists the slash pages this site has, with what each is for.</li>
+<li><code>/tags</code> is not written here. It is the tag index that the <a href="../tags/"><code>tags</code> plugin</a> writes, so the footer link goes there, and a build warns if the index is missing. If you have moved that plugin's folder with <code>tags_dir</code>, say where the index is with <code>tags_page</code>.</li>
+</ul>
+<!--prov:8-->
+
+<p>Write <code>docs/sitemap.md</code> or <code>docs/slashes.md</code> yourself and the plugin uses yours.</p>
+<!--prov:9-->
 
 <table>
 <thead>
@@ -586,12 +596,17 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <td><code>kinds/slash.html</code></td>
 <td>The template slash pages use.</td>
 </tr>
+<tr>
+<td><code>tags_page</code></td>
+<td><code>tags/index.md</code></td>
+<td>The tag index that <code>/tags</code> links to.</td>
+</tr>
 </tbody>
 </table>
-<!--prov:8-->
+<!--prov:10-->
 
 <p>A page that is not a slash page can use the slash kind by naming the template in its front matter: <code>template: kinds/slash.html</code>.</p>
-<script type="application/json" class="provenance-data">{"blocks": [{"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 5}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}], "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="provenance-data">{"blocks": [{"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 3}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 6}], "kind": "model", "person": "claude", "locked": false, "reason": ""}, {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude", "locked": false, "reason": ""}], "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
 
     
     <footer class="page-tags">
@@ -660,6 +675,12 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                 <li><a href="../../colophon/" title="How this site is made.">/colophon</a></li>
             
                 <li><a href="../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../tags/" title="Every page, by tag.">/tags</a></li>
             
         </ul>
     </nav>

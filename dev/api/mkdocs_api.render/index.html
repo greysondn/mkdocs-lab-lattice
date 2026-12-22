@@ -432,6 +432,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li class="nav-section">
                                         <details >
+                                            <summary class="nav-section-title">css</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css.Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
                                             <summary class="nav-section-title">docstring</summary>
                                             
                         <ul>
@@ -441,6 +472,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                         <a href="../mkdocs_api.docstring/"
                                            >
                                             Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">ecmascript</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript.Reader/"
+                                           >
+                                            Reader
                                         </a>
                                     </li>
                                 
@@ -505,6 +567,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.inventory/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">jsdoc</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.jsdoc/"
                                            >
                                             Overview
                                         </a>
@@ -692,6 +776,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                     <li>
                                         <a href="./"
                                            aria-current="page">
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">syntax</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.syntax/"
+                                           >
                                             Overview
                                         </a>
                                     </li>
@@ -1814,12 +1920,20 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <td>Names of the section that describes parameters.</td>
 </tr>
 <tr>
+<td><a href="#mkdocs_api.render.GROUPS"><code>GROUPS</code></a></td>
+<td>The parts of a module's page, in order, and the kinds in each.</td>
+</tr>
+<tr>
 <td><a href="#mkdocs_api.render.IMPLICIT"><code>IMPLICIT</code></a></td>
 <td>First parameters of a method that are not given a type.</td>
 </tr>
 <tr>
 <td><a href="#mkdocs_api.render.LITERAL_SECTIONS"><code>LITERAL_SECTIONS</code></a></td>
 <td>Sections whose text is shown as it is, in a preformatted block.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.render.NOTHING"><code>NOTHING</code></a></td>
+<td>Return types that are not worth a part of their own.</td>
 </tr>
 <tr>
 <td><a href="#mkdocs_api.render.RETURN_NAMES"><code>RETURN_NAMES</code></a></td>
@@ -1837,7 +1951,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </table>
 <h2 id="functions">Functions</h2>
 <h3 id="mkdocs_api.render.cell">cell</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:34</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:55</span></p>
 
 <pre class="api-sig"><code>def cell(value: str) -&gt; str</code></pre>
 
@@ -1855,7 +1969,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>The text on one line, with pipes escaped.</p>
 </div>
 <h3 id="mkdocs_api.render.param_text">param_text</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:47</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:68</span></p>
 
 <pre class="api-sig"><code>def param_text(param: Param) -&gt; str</code></pre>
 
@@ -1873,7 +1987,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>For example <code>*args</code>, <code>by: int</code> or <code>size: int = 3</code>.</p>
 </div>
 <h3 id="mkdocs_api.render.signature">signature</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:73</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:94</span></p>
 
 <pre class="api-sig"><code>def signature(symbol: Symbol) -&gt; str</code></pre>
 
@@ -1891,7 +2005,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>The line or lines of code.</p>
 </div>
 <h3 id="mkdocs_api.render.label">label</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:129</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:153</span></p>
 
 <pre class="api-sig"><code>def label(text: str) -&gt; list[str]</code></pre>
 
@@ -1909,7 +2023,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.block">block</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:142</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:166</span></p>
 
 <pre class="api-sig"><code>def block(head: str, text: str) -&gt; list[str]</code></pre>
 
@@ -1931,7 +2045,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.params_lines">params_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:164</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:188</span></p>
 
 <pre class="api-sig"><code>def params_lines(symbol: Symbol, doc: Doc|None) -&gt; list[str]</code></pre>
 
@@ -1956,7 +2070,7 @@ still listed.</p>
 <p>Lines of Markdown, or an empty list if there is nothing to show.</p>
 </div>
 <h3 id="mkdocs_api.render.returns_lines">returns_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:217</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:241</span></p>
 
 <pre class="api-sig"><code>def returns_lines(symbol: Symbol, text: str) -&gt; list[str]</code></pre>
 
@@ -1978,7 +2092,7 @@ still listed.</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.doc_lines">doc_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:231</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:255</span></p>
 
 <pre class="api-sig"><code>def doc_lines(symbol: Symbol) -&gt; list[str]</code></pre>
 
@@ -1997,7 +2111,7 @@ still listed.</p>
 other sections in the order they were written.</p>
 </div>
 <h3 id="mkdocs_api.render.section_lines">section_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:274</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:298</span></p>
 
 <pre class="api-sig"><code>def section_lines(symbol: Symbol, section) -&gt; list[str]</code></pre>
 
@@ -2019,7 +2133,7 @@ other sections in the order they were written.</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.first_sentence">first_sentence</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:317</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:341</span></p>
 
 <pre class="api-sig"><code>def first_sentence(text: str) -&gt; str</code></pre>
 
@@ -2038,7 +2152,7 @@ other sections in the order they were written.</p>
 exclamation mark that is followed by a space.</p>
 </div>
 <h3 id="mkdocs_api.render.call_text">call_text</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:331</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:355</span></p>
 
 <pre class="api-sig"><code>def call_text(symbol: Symbol) -&gt; str</code></pre>
 
@@ -2056,7 +2170,7 @@ exclamation mark that is followed by a space.</p>
 <p>For example <code>grow(by)</code> or <code>Thing</code>.</p>
 </div>
 <h3 id="mkdocs_api.render.summary_table">summary_table</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:358</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:382</span></p>
 
 <pre class="api-sig"><code>def summary_table(title: str, symbols: list[Symbol], href) -&gt; list[str]</code></pre>
 
@@ -2082,7 +2196,7 @@ exclamation mark that is followed by a space.</p>
 <p>Lines of Markdown, or an empty list if there are no symbols.</p>
 </div>
 <h3 id="mkdocs_api.render.heading_text">heading_text</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:388</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:412</span></p>
 
 <pre class="api-sig"><code>def heading_text(name: str) -&gt; str</code></pre>
 
@@ -2100,7 +2214,7 @@ exclamation mark that is followed by a space.</p>
 <p>The name, with its underscores and asterisks escaped.</p>
 </div>
 <h3 id="mkdocs_api.render.id_text">id_text</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:402</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:426</span></p>
 
 <pre class="api-sig"><code>def id_text(path: str) -&gt; str</code></pre>
 
@@ -2118,7 +2232,7 @@ exclamation mark that is followed by a space.</p>
 <p>The path as it goes inside <code>{#...}</code>.</p>
 </div>
 <h3 id="mkdocs_api.render.rows_table">rows_table</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:424</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:448</span></p>
 
 <pre class="api-sig"><code>def rows_table(title: str, rows: list[dict]) -&gt; list[str]</code></pre>
 
@@ -2141,7 +2255,7 @@ possibly empty)</p>
 <p>Lines of Markdown, or an empty list if there are no rows.</p>
 </div>
 <h3 id="mkdocs_api.render.listing_lines">listing_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:449</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:473</span></p>
 
 <pre class="api-sig"><code>def listing_lines(rows: list[dict]) -&gt; list[str]</code></pre>
 
@@ -2159,7 +2273,7 @@ possibly empty)</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.package_page">package_page</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:465</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:489</span></p>
 
 <pre class="api-sig"><code>def package_page(name: str, rows: list[dict]) -&gt; str</code></pre>
 
@@ -2181,7 +2295,7 @@ possibly empty)</p>
 <p>The page, as Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.signature_block">signature_block</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:482</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:506</span></p>
 
 <pre class="api-sig"><code>def signature_block(symbol: Symbol) -&gt; list[str]</code></pre>
 
@@ -2201,7 +2315,7 @@ line numbers) do not decorate every signature.</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.kind_line">kind_line</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:500</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:524</span></p>
 
 <pre class="api-sig"><code>def kind_line(symbol: Symbol, source: str) -&gt; list[str]</code></pre>
 
@@ -2223,7 +2337,7 @@ line numbers) do not decorate every signature.</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.entry_lines">entry_lines</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:524</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:548</span></p>
 
 <pre class="api-sig"><code>def entry_lines(
     symbol: Symbol,
@@ -2258,7 +2372,7 @@ line numbers) do not decorate every signature.</p>
 <p>Lines of Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.of_kind">of_kind</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:550</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:574</span></p>
 
 <pre class="api-sig"><code>def of_kind(symbols: list[Symbol], *kinds: str) -&gt; list[Symbol]</code></pre>
 
@@ -2280,7 +2394,7 @@ line numbers) do not decorate every signature.</p>
 <p>The symbols, in their order.</p>
 </div>
 <h3 id="mkdocs_api.render.module_page">module_page</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:564</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:588</span></p>
 
 <pre class="api-sig"><code>def module_page(
     module: Symbol,
@@ -2319,7 +2433,7 @@ its own. With <code>module</code>, everything is on this page.</p>
 <p>The page, as Markdown.</p>
 </div>
 <h3 id="mkdocs_api.render.class_page">class_page</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:626</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:640</span></p>
 
 <pre class="api-sig"><code>def class_page(cls: Symbol, module: Symbol, source: str) -&gt; str</code></pre>
 
@@ -2346,7 +2460,7 @@ its own. With <code>module</code>, everything is on this page.</p>
 what it holds, then each member in full.</p>
 </div>
 <h3 id="mkdocs_api.render.pages">pages</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:668</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/render.py:682</span></p>
 
 <pre class="api-sig"><code>def pages(
     module: Symbol,
@@ -2393,42 +2507,54 @@ for one page holding everything</p>
 </div>
 <h2 id="variables">Variables</h2>
 <h3 id="mkdocs_api.render.UNKNOWN">UNKNOWN</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:13</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:14</span></p>
 
 <pre class="api-sig"><code>UNKNOWN = "Unknown"</code></pre>
 
 <p>The type shown when there is no type hint, as pyright calls it.</p>
 <h3 id="mkdocs_api.render.LITERAL_SECTIONS">LITERAL_SECTIONS</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:18</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:19</span></p>
 
 <pre class="api-sig"><code>LITERAL_SECTIONS = ("Example", "Examples")</code></pre>
 
 <p>Sections whose text is shown as it is, in a preformatted block.</p>
 <h3 id="mkdocs_api.render.WIDTH">WIDTH</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:23</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:24</span></p>
 
 <pre class="api-sig"><code>WIDTH = 72</code></pre>
 
 <p>Past this many characters a signature is wrapped, one parameter per line.</p>
+<h3 id="mkdocs_api.render.NOTHING">NOTHING</h3>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:29</span></p>
+
+<pre class="api-sig"><code>NOTHING = (None, "None", "void", "Promise&lt;void&gt;")</code></pre>
+
+<p>Return types that are not worth a part of their own.</p>
+<h3 id="mkdocs_api.render.GROUPS">GROUPS</h3>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:34</span></p>
+
+<pre class="api-sig"><code>GROUPS = ( ...</code></pre>
+
+<p>The parts of a module's page, in order, and the kinds in each.</p>
 <h3 id="mkdocs_api.render.IMPLICIT">IMPLICIT</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:28</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:49</span></p>
 
 <pre class="api-sig"><code>IMPLICIT = ("self", "cls")</code></pre>
 
 <p>First parameters of a method that are not given a type.</p>
 <h3 id="mkdocs_api.render.ARGS_NAMES">ARGS_NAMES</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:118</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:142</span></p>
 
 <pre class="api-sig"><code>ARGS_NAMES = ("Args", "Arguments", "Parameters")</code></pre>
 
 <p>Names of the section that describes parameters.</p>
 <h3 id="mkdocs_api.render.RETURN_NAMES">RETURN_NAMES</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:123</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/render.py:147</span></p>
 
 <pre class="api-sig"><code>RETURN_NAMES = ("Returns", "Return", "Yields")</code></pre>
 
 <p>Names of the section that describes what comes back.</p>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.render": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 606}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 84}], "kind": "model", "person": "claude"}, "mkdocs_api.render.UNKNOWN": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.LITERAL_SECTIONS": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.WIDTH": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.IMPLICIT": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.cell": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}], "kind": "model", "person": "claude"}, "mkdocs_api.render.param_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 24}], "kind": "model", "person": "claude"}, "mkdocs_api.render.signature": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 43}], "kind": "model", "person": "claude"}, "mkdocs_api.render.ARGS_NAMES": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.RETURN_NAMES": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.label": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}], "kind": "model", "person": "claude"}, "mkdocs_api.render.block": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_api.render.params_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 51}], "kind": "model", "person": "claude"}, "mkdocs_api.render.returns_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.doc_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 36}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 5}], "kind": "model", "person": "claude"}, "mkdocs_api.render.section_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 29}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.first_sentence": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.call_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 25}], "kind": "model", "person": "claude"}, "mkdocs_api.render.summary_table": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 28}], "kind": "model", "person": "claude"}, "mkdocs_api.render.heading_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.id_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_api.render.rows_table": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 23}], "kind": "human", "person": ""}, "mkdocs_api.render.listing_lines": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 14}], "kind": "human", "person": ""}, "mkdocs_api.render.package_page": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 14}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": ""}, "mkdocs_api.render.signature_block": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 16}], "kind": "model", "person": "claude"}, "mkdocs_api.render.kind_line": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 22}], "kind": "model", "person": "claude"}, "mkdocs_api.render.entry_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 24}], "kind": "model", "person": "claude"}, "mkdocs_api.render.of_kind": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.module_page": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 56}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 4}], "kind": "model", "person": "claude"}, "mkdocs_api.render.class_page": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 40}], "kind": "model", "person": "claude"}, "mkdocs_api.render.pages": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 18}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 5}], "kind": "model", "person": "claude"}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.render": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 581}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 84}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 39}], "kind": "model", "person": "claude"}, "mkdocs_api.render.UNKNOWN": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.LITERAL_SECTIONS": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.WIDTH": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.NOTHING": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.GROUPS": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}], "kind": "model", "person": "claude"}, "mkdocs_api.render.IMPLICIT": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.cell": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}], "kind": "model", "person": "claude"}, "mkdocs_api.render.param_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 24}], "kind": "model", "person": "claude"}, "mkdocs_api.render.signature": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 43}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 3}], "kind": "model", "person": "claude"}, "mkdocs_api.render.ARGS_NAMES": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.RETURN_NAMES": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.label": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}], "kind": "model", "person": "claude"}, "mkdocs_api.render.block": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_api.render.params_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 51}], "kind": "model", "person": "claude"}, "mkdocs_api.render.returns_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.doc_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 35}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 5}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.render.section_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 29}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.first_sentence": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.call_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 25}], "kind": "model", "person": "claude"}, "mkdocs_api.render.summary_table": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 28}], "kind": "model", "person": "claude"}, "mkdocs_api.render.heading_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.id_text": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_api.render.rows_table": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 23}], "kind": "human", "person": ""}, "mkdocs_api.render.listing_lines": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 14}], "kind": "human", "person": ""}, "mkdocs_api.render.package_page": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 14}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": ""}, "mkdocs_api.render.signature_block": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 16}], "kind": "model", "person": "claude"}, "mkdocs_api.render.kind_line": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 22}], "kind": "model", "person": "claude"}, "mkdocs_api.render.entry_lines": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 24}], "kind": "model", "person": "claude"}, "mkdocs_api.render.of_kind": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 12}], "kind": "model", "person": "claude"}, "mkdocs_api.render.module_page": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 35}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 4}], "kind": "model", "person": "claude"}, "mkdocs_api.render.class_page": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 38}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 2}], "kind": "model", "person": "claude"}, "mkdocs_api.render.pages": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 17}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 5}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
@@ -2602,6 +2728,16 @@ for one page holding everything</p>
             </li>
         
             <li>
+                <a href="#mkdocs_api.render.NOTHING">NOTHING</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.render.GROUPS">GROUPS</a>
+                
+            </li>
+        
+            <li>
                 <a href="#mkdocs_api.render.IMPLICIT">IMPLICIT</a>
                 
             </li>
@@ -2648,6 +2784,12 @@ for one page holding everything</p>
                 <li><a href="../../colophon/" title="How this site is made.">/colophon</a></li>
             
                 <li><a href="../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../tags/" title="Every page, by tag.">/tags</a></li>
             
         </ul>
     </nav>

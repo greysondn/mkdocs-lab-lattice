@@ -432,6 +432,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li class="nav-section">
                                         <details >
+                                            <summary class="nav-section-title">css</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css.Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
                                             <summary class="nav-section-title">docstring</summary>
                                             
                         <ul>
@@ -441,6 +472,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                         <a href="../mkdocs_api.docstring/"
                                            >
                                             Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">ecmascript</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript.Reader/"
+                                           >
+                                            Reader
                                         </a>
                                     </li>
                                 
@@ -505,6 +567,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.inventory/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">jsdoc</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.jsdoc/"
                                            >
                                             Overview
                                         </a>
@@ -691,6 +775,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.render/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">syntax</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.syntax/"
                                            >
                                             Overview
                                         </a>
@@ -1718,7 +1824,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </table>
 <h2 id="functions">Functions</h2>
 <h3 id="mkdocs_api.index.locate">locate</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:8</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:9</span></p>
 
 <pre class="api-sig"><code>def locate(module: Symbol, per: str, folder: str) -&gt; dict[str, str]</code></pre>
 
@@ -1745,7 +1851,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 a page per class, a class and everything in it is on the class's page.</p>
 </div>
 <h3 id="mkdocs_api.index.role_of">role_of</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:44</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:45</span></p>
 
 <pre class="api-sig"><code>def role_of(symbol: Symbol, parent: Symbol|None) -&gt; str</code></pre>
 
@@ -1767,7 +1873,7 @@ a page per class, a class and everything in it is on the class's page.</p>
 <p>One of the roles in <code>inventory.ROLES</code>.</p>
 </div>
 <h3 id="mkdocs_api.index.entries">entries</h3>
-<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:69</span></p>
+<p class="api-kind">function &middot; <span class="api-source">mkdocs_api/index.py:72</span></p>
 
 <pre class="api-sig"><code>def entries(module: Symbol) -&gt; list[tuple[str, str]]</code></pre>
 
@@ -1784,7 +1890,7 @@ a page per class, a class and everything in it is on the class's page.</p>
 <p><code>list[tuple[str, str]]</code></p>
 <p>(dotted path, role) pairs, the module first.</p>
 </div>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.index": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 93}], "kind": "human", "person": ""}, "mkdocs_api.index.locate": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 34}], "kind": "human", "person": ""}, "mkdocs_api.index.role_of": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 23}], "kind": "human", "person": ""}, "mkdocs_api.index.entries": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.index": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 90}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 6}], "kind": "model", "person": ""}, "mkdocs_api.index.locate": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 33}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": ""}, "mkdocs_api.index.role_of": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 21}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.index.entries": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
@@ -1858,6 +1964,12 @@ a page per class, a class and everything in it is on the class's page.</p>
                 <li><a href="../../colophon/" title="How this site is made.">/colophon</a></li>
             
                 <li><a href="../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../tags/" title="Every page, by tag.">/tags</a></li>
             
         </ul>
     </nav>

@@ -432,6 +432,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li class="nav-section">
                                         <details >
+                                            <summary class="nav-section-title">css</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.css.Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
                                             <summary class="nav-section-title">docstring</summary>
                                             
                         <ul>
@@ -441,6 +472,37 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                         <a href="../mkdocs_api.docstring/"
                                            >
                                             Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">ecmascript</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.ecmascript.Reader/"
+                                           >
+                                            Reader
                                         </a>
                                     </li>
                                 
@@ -505,6 +567,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.inventory/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">jsdoc</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.jsdoc/"
                                            >
                                             Overview
                                         </a>
@@ -691,6 +775,28 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                                 
                                     <li>
                                         <a href="../mkdocs_api.render/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">syntax</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../mkdocs_api.syntax/"
                                            >
                                             Overview
                                         </a>
@@ -1708,7 +1814,7 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </tr>
 <tr>
 <td><a href="../mkdocs_api.plugin.ApiPlugin/"><code>ApiPlugin</code></a></td>
-<td>Writes API pages for the configured Python and Glorp modules, read with tree-sitter: a page per module (and per class, if asked), a page per package, the navigation tree, links between them and the rest of the site, and a symbol list (<code>objects.inv</code>).</td>
+<td>Writes API pages for the configured modules, read with tree-sitter: a page per module (and per class, if asked), a page per package, the navigation tree, links between them and the rest of the site, and a symbol list (<code>objects.inv</code>).</td>
 </tr>
 </tbody>
 </table>
@@ -1733,18 +1839,18 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
 </table>
 <h2 id="variables">Variables</h2>
 <h3 id="mkdocs_api.plugin.LOG">LOG</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/plugin.py:33</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/plugin.py:36</span></p>
 
 <pre class="api-sig"><code>LOG = get_plugin_logger("api")</code></pre>
 
 <p>Where messages go.</p>
 <h3 id="mkdocs_api.plugin.XREF_HTML">XREF_HTML</h3>
-<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/plugin.py:87</span></p>
+<p class="api-kind">variable &middot; <span class="api-source">mkdocs_api/plugin.py:91</span></p>
 
 <pre class="api-sig"><code>XREF_HTML = re.compile(r'&lt;span\s+[^&gt;]*?data-xref="([^"]+)"[^&gt;]*&gt;(.*?)&lt;/span&gt;', re.DOTALL)</code></pre>
 
 <p>The placeholder the Markdown extension writes for a link to a symbol.</p>
-<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.plugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 359}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 187}], "kind": "model", "person": ""}, "mkdocs_api.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 38}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.modules": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.folder": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.page_per": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.source_root": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.provenance": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 1}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiConfig.nav_title": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.XREF_HTML": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 334}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 120}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_config": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 15}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 35}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load_annotations": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 30}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_files": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 53}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.rows_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 28}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.fix_docs": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 46}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.see_entry": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.find_backlinks": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 49}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.names_in": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.provenance_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 27}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.add_to_nav": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 21}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_page_content": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 34}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_post_build": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 16}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.plugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 358}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 183}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 19}], "kind": "model", "person": ""}, "mkdocs_api.plugin.LOG": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 36}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 3}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.modules": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.folder": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.page_per": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.source_root": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiConfig.provenance": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 1}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiConfig.nav_title": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.XREF_HTML": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 333}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 118}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 13}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_config": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 15}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 8}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 34}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 11}, {"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.load_annotations": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 30}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_files": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 52}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 4}, {"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.rows_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 28}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.fix_docs": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 46}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.see_entry": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.find_backlinks": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 49}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.names_in": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 25}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.provenance_for": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 27}, {"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 7}], "kind": "model", "person": ""}, "mkdocs_api.plugin.ApiPlugin.add_to_nav": {"by": [{"label": "Claude Sonnet 5.5 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 21}], "kind": "model", "person": "claude"}, "mkdocs_api.plugin.ApiPlugin.on_page_content": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 34}], "kind": "human", "person": ""}, "mkdocs_api.plugin.ApiPlugin.on_post_build": {"by": [{"label": "J. \"Dorian Greyson\" L.", "kind": "human", "lines": 16}], "kind": "human", "person": ""}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
     
 
         </main>
@@ -1813,6 +1919,12 @@ details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.importan
                 <li><a href="../../colophon/" title="How this site is made.">/colophon</a></li>
             
                 <li><a href="../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../tags/" title="Every page, by tag.">/tags</a></li>
             
         </ul>
     </nav>
