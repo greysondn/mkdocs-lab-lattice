@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Reader - Lab Lattice for MkDocs</title>
+    
+    <link rel="stylesheet" href="../../../../../lab-lattice/tokens.css">
+    <link rel="stylesheet" href="../../../../../lab-lattice/components/bundle.css">
+    <link rel="stylesheet" href="../../../../../theme.css">
+    <link rel="stylesheet" href="../../../../../features/palette/palette.css">
+<script>
+(function () {
+    "use strict";
+
+    const OFFERED = ["dark", "light"];
+    const KEY = "lab-lattice.palette";
+
+    /*
+     * Pick the palette: the visitor's saved choice if it is offered, else
+     * their system setting when both are offered, else the first offered.
+     */
+    function choose() {
+        let ret = OFFERED[0];
+        let saved = null;
+
+        try {
+            saved = window.localStorage.getItem(KEY);
+        } catch (error) {
+            saved = null;
+        }
+
+        if (OFFERED.includes(saved)) {
+            ret = saved;
+        } else if ((OFFERED.length > 1) && (window.matchMedia("(prefers-color-scheme: light)").matches)) {
+            ret = "light";
+        }
+
+        return ret;
+    }
+
+    document.documentElement.dataset.theme = choose();
+})();
+</script>
+    
+    <link rel="stylesheet" href="../../../../../features/search/search.css">
+
+    <link rel="stylesheet" href="../../../../../features/breadcrumbs/breadcrumbs.css">
+    
+    <link rel="stylesheet" href="../../../../../features/toc/toc.css">
+
+    <link rel="stylesheet" href="../../../../../features/code/code.css">
+    
+    <link rel="stylesheet" href="../../../../../features/versions/versions.css">
+
+    <link rel="stylesheet" href="../../../../../features/mermaid/mermaid.css">
+    <link rel="stylesheet" href="../../../../../features/chat/chat.css">
+    
+
+
+
+
+
+
+
+<link rel="stylesheet" href="../../../../../features/admonitions/admonitions.css">
+<style id="admonition-types">
+.admonition.note, details.note,.admonition.abstract, details.abstract,.admonition.summary, details.summary,.admonition.tldr, details.tldr,.admonition.info, details.info,.admonition.todo, details.todo {
+    --a-fill: var(--info-fill);
+    --a-outline: var(--info-outline);
+    --a-accent: var(--info-accent);
+}
+
+.admonition.tip, details.tip,.admonition.hint, details.hint,.admonition.important, details.important,.admonition.success, details.success,.admonition.check, details.check,.admonition.done, details.done {
+    --a-fill: var(--success-fill);
+    --a-outline: var(--success-outline);
+    --a-accent: var(--success-accent);
+}
+
+.admonition.question, details.question,.admonition.help, details.help,.admonition.faq, details.faq,.admonition.warning, details.warning,.admonition.caution, details.caution,.admonition.attention, details.attention {
+    --a-fill: var(--warning-fill);
+    --a-outline: var(--warning-outline);
+    --a-accent: var(--warning-accent);
+}
+
+.admonition.failure, details.failure,.admonition.fail, details.fail,.admonition.missing, details.missing,.admonition.danger, details.danger,.admonition.error, details.error,.admonition.bug, details.bug {
+    --a-fill: var(--danger-fill);
+    --a-outline: var(--danger-outline);
+    --a-accent: var(--danger-accent);
+}
+
+.admonition.example, details.example,.admonition.quote, details.quote,.admonition.cite, details.cite {
+    --a-fill: var(--surface-1);
+    --a-outline: var(--outline-3);
+    --a-accent: var(--ink-muted);
+}
+
+
+
+    
+    
+    
+
+
+
+.admonition.greysondn, details.greysondn {
+    --a-fill: var(--greysondn-fill);
+    --a-outline: var(--greysondn-outline);
+    --a-accent: var(--greysondn-accent);
+    font-family: var(--font-greysondn);
+}
+
+.prov-icon[data-person="greysondn"] {
+    --prov-color: var(--greysondn-accent);
+    --prov-outline: var(--greysondn-outline);
+}
+
+.prov-icon[data-person="greysondn"] .prov-glyph {
+    display: none;
+}
+
+.prov-icon[data-person="greysondn"]::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: 16px;
+    margin: 3px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+
+.admonition.greysondn > .admonition-title::before,
+details.greysondn > summary::before {
+    content: "";
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%2022A10%2010%200%200%201%202%2012%2010%2010%200%200%201%2012%202a10%2010%200%200%201%2010%2010%2010%2010%200%200%201-10%2010m0-2a8%208%200%200%200%208-8%208%208%200%200%200-8-8%208%208%200%200%200-8%208%208%208%200%200%200%208%208m0-9a1%201%200%200%201%201%201%201%201%200%200%201-1%201%201%201%200%200%201-1-1%201%201%200%200%201%201-1m0-3c2.63%200%205%201.57%206%204a6.505%206.505%200%200%201-8.5%203.5A6.52%206.52%200%200%201%206%2012c1-2.43%203.37-4%206-4m0%201.5A2.5%202.5%200%200%200%209.5%2012a2.5%202.5%200%200%200%202.5%202.5%202.5%202.5%200%200%200%202.5-2.5A2.5%202.5%200%200%200%2012%209.5%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* The same person in a chat from mkdocs-robust-chat. */
+.rc-msg[data-user="greysondn" i] .rc-bubble {
+    background: var(--greysondn-fill);
+    border-color: var(--greysondn-outline);
+}
+.rc-msg[data-user="greysondn" i] .rc-name,
+.rc-msg[data-user="greysondn" i] .rc-avatar {
+    color: var(--greysondn-accent);
+}
+.rc-msg[data-user="greysondn" i] .rc-avatar {
+    border-color: var(--greysondn-outline);
+}
+
+
+
+    
+    
+    
+
+
+
+.admonition.claude, details.claude {
+    --a-fill: color-mix(in srgb, #d97757 16%, var(--surface-1));
+    --a-outline: color-mix(in srgb, #d97757 50%, var(--surface-1));
+    --a-accent: color-mix(in srgb, #d97757 75%, var(--ink));
+    
+}
+
+.prov-icon[data-person="claude"] {
+    --prov-color: color-mix(in srgb, #d97757 75%, var(--ink));
+    --prov-outline: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+
+
+/* The same person in a chat from mkdocs-robust-chat. */
+.rc-msg[data-user="claude" i] .rc-bubble {
+    background: color-mix(in srgb, #d97757 16%, var(--surface-1));
+    border-color: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+.rc-msg[data-user="claude" i] .rc-name,
+.rc-msg[data-user="claude" i] .rc-avatar {
+    color: color-mix(in srgb, #d97757 75%, var(--ink));
+}
+.rc-msg[data-user="claude" i] .rc-avatar {
+    border-color: color-mix(in srgb, #d97757 50%, var(--surface-1));
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) {
+    box-sizing: border-box;
+    margin: var(--space-1) 0;
+    border: 1px solid var(--a-outline, var(--info-outline));
+    border-radius: var(--radius-1);
+    background: var(--a-fill, var(--info-fill));
+    color: var(--ink);
+    overflow: hidden;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-0\.5);
+    padding: var(--space-0\.5) var(--space-1);
+    color: var(--a-accent, var(--info-accent));
+    font-weight: 700;
+    list-style: none;
+    cursor: pointer;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::-webkit-details-marker {
+    display: none;
+}
+details:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::after {
+    content: "\25B8";
+    margin-left: auto;
+    transition: transform 0.12s;
+}
+details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary::after {
+    transform: rotate(90deg);
+}
+details[open]:is(.note,.abstract,.summary,.tldr,.info,.todo,.tip,.hint,.important,.success,.check,.done,.question,.help,.faq,.warning,.caution,.attention,.failure,.fail,.missing,.danger,.error,.bug,.example,.quote,.cite,.greysondn,.claude) > summary {
+    border-bottom: 1px solid var(--a-outline, var(--info-outline));
+}
+</style>
+    <link rel="stylesheet" href="../../../../../features/nav/nav.css">
+    <link rel="stylesheet" href="../../../../../features/headernav/headernav.css">
+    <link rel="stylesheet" href="../../../../../features/tags/tags.css">
+    <link rel="stylesheet" href="../../../../../features/slashpages/slashpages.css">
+    <link rel="stylesheet" href="../../../../../features/coverage/coverage.css">
+    <link rel="stylesheet" href="../../../../../features/provenance/provenance.css">
+    <link rel="stylesheet" href="../../../../../features/api/api.css">
+    <link rel="stylesheet" href="../../../../../features/anchors/anchors.css">
+    
+        <link rel="stylesheet" href="../../../../../assets/robust-chat/chat.css">
+    
+<meta property="og:image" content="https://greysondn.github.io/mkdocs-lab-lattice/dev/assets/social/api/python/mkdocs_api/ecmascript/Reader.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://greysondn.github.io/mkdocs-lab-lattice/dev/assets/social/api/python/mkdocs_api/ecmascript/Reader.png">
+</head>
+<body class="kind-doc">
+    
+        <header class="site-header">
+            <div class="site-header-main">
+                
+                <a class="site-name" href="../../../../..">Lab Lattice for MkDocs</a>
+                
+    <nav class="site-tabs site-menu" aria-label="Sections" data-instant-swap="tabs">
+        <ul>
+            
+                
+                    <li>
+                        <a href="../../../../../" 
+                           >Overview</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../tutorial/" 
+                           >Tutorial</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../how/" 
+                           >How</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../why/" 
+                           >Why</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../reference/" 
+                           >API</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../about/" 
+                           >About</a>
+                    </li>
+                
+            
+                
+                    <li>
+                        <a href="../../../../../colophon/" 
+                           >Colophon</a>
+                    </li>
+                
+            
+                
+                    <li class="has-menu">
+                        <button class="menu-button" type="button" aria-expanded="false" aria-haspopup="true"
+                                >
+                            Extras <span class="menu-caret" aria-hidden="true">&#9662;</span>
+                        </button>
+                        <ul class="menu">
+                            
+                                <li>
+                                    <a href="../../../../../tags/" 
+                                       >Tags</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="../../../../../categories/" 
+                                       >Categories</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="../../../../../coverage/" 
+                                       >Coverage</a>
+                                </li>
+                            
+                                <li>
+                                    <a href="https://github.com/greysondn/mkdocs-lab-lattice" 
+                                       rel="noopener">Source</a>
+                                </li>
+                            
+                        </ul>
+                    </li>
+                
+            
+        </ul>
+    </nav>
+
+                
+
+            </div>
+            <div class="site-tools">
+                <button class="button nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" hidden>Menu</button>
+                
+    <label class="visually-hidden" for="version-select">Version</label>
+    <select id="version-select" class="input version-select" hidden></select>
+
+                
+    <form class="search-form" action="../../../../../search.html" method="get" role="search">
+        <label class="visually-hidden" for="search-field">Search the docs</label>
+        <input id="search-field" class="input search-field" type="search" name="q"
+               placeholder="Search (press /)" autocomplete="off">
+    </form>
+
+                
+    <button type="button" class="button palette-toggle" aria-label="Turn on the lights" title="Turn on the lights">
+        <svg class="icon-dark" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+        <svg class="icon-light" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 21h6M10 18h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>
+        </svg>
+    </button>
+
+            </div>
+        </header>
+    
+
+    <div class="site-body" data-base="../../../../..">
+        
+            
+                
+                
+                    
+                
+            
+            
+                <nav class="site-nav" id="site-nav" aria-label="Navigation">
+                    
+                    
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../../../reference/"
+                                           >
+                                            API
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../../../reference/theme/"
+                                           >
+                                            Theme settings
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../../../reference/plugins/"
+                                           >
+                                            Plugins
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../../../reference/markers/"
+                                           >
+                                            Front matter and markers
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details open>
+                                            <summary class="nav-section-title">Python</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li class="nav-section">
+                                        <details open>
+                                            <summary class="nav-section-title">mkdocs_api</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">css</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../css/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../css/Reader/"
+                                           >
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">docstring</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../docstring/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details open>
+                                            <summary class="nav-section-title">ecmascript</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="./"
+                                           aria-current="page">
+                                            Reader
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">glorp</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../glorp/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">index</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../index_/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">inventory</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../inventory/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">jsdoc</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../jsdoc/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">links</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../links/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">model</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../model/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../model/Doc/"
+                                           >
+                                            Doc
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../model/Param/"
+                                           >
+                                            Param
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../model/Section/"
+                                           >
+                                            Section
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../model/Symbol/"
+                                           >
+                                            Symbol
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../plugin/ApiConfig/"
+                                           >
+                                            ApiConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../plugin/ApiPlugin/"
+                                           >
+                                            ApiPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">provenance</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../provenance/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">python</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../python/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">render</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../render/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">syntax</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../syntax/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">tree</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../tree/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">xref</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../xref/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../xref/XrefExtension/"
+                                           >
+                                            XrefExtension
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../xref/XrefProcessor/"
+                                           >
+                                            XrefProcessor
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_coverage</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_coverage/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_coverage/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_coverage/plugin/CoverageConfig/"
+                                           >
+                                            CoverageConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_coverage/plugin/CoveragePlugin/"
+                                           >
+                                            CoveragePlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">report</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_coverage/report/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_header_menu</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_header_menu/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_header_menu/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_header_menu/plugin/HeaderMenuConfig/"
+                                           >
+                                            HeaderMenuConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_header_menu/plugin/HeaderMenuPlugin/"
+                                           >
+                                            HeaderMenuPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">resolve</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_header_menu/resolve/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_lab_lattice</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_lab_lattice/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_provenance</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">attribution</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/attribution/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">blame</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/blame/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">blocks</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/blocks/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/plugin/ProvenanceConfig/"
+                                           >
+                                            ProvenanceConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_provenance/plugin/ProvenancePlugin/"
+                                           >
+                                            ProvenancePlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_selfhost</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">fetch</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/fetch/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/fetch/Fetcher/"
+                                           >
+                                            Fetcher
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/fetch/FetchError/"
+                                           >
+                                            FetchError
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mirror</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/mirror/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/mirror/Mirror/"
+                                           >
+                                            Mirror
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/plugin/SelfHostConfig/"
+                                           >
+                                            SelfHostConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost/plugin/SelfHostPlugin/"
+                                           >
+                                            SelfHostPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_selfhost_check</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">finder</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/finder/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/finder/_PageParser/"
+                                           >
+                                            _PageParser
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/plugin/SelfHostCheckConfig/"
+                                           >
+                                            SelfHostCheckConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_selfhost_check/plugin/SelfHostCheckPlugin/"
+                                           >
+                                            SelfHostCheckPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_slashpages</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_slashpages/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">generate</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_slashpages/generate/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_slashpages/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_slashpages/plugin/SlashPagesConfig/"
+                                           >
+                                            SlashPagesConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_slashpages/plugin/SlashPagesPlugin/"
+                                           >
+                                            SlashPagesPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_social_cards</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_social_cards/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">cards</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_social_cards/cards/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_social_cards/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_social_cards/plugin/SocialCardsConfig/"
+                                           >
+                                            SocialCardsConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_social_cards/plugin/SocialCardsPlugin/"
+                                           >
+                                            SocialCardsPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_tags</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_tags/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">collect</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_tags/collect/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_tags/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_tags/plugin/TagsConfig/"
+                                           >
+                                            TagsConfig
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_tags/plugin/TagsPlugin/"
+                                           >
+                                            TagsPlugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">mkdocs_woff2</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_woff2/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">convert</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_woff2/convert/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                                
+                                    <li class="nav-section">
+                                        <details >
+                                            <summary class="nav-section-title">plugin</summary>
+                                            
+                        <ul>
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_woff2/plugin/"
+                                           >
+                                            Overview
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_woff2/plugin/Woff2Config/"
+                                           >
+                                            Woff2Config
+                                        </a>
+                                    </li>
+                                
+                            
+                                
+                                    <li>
+                                        <a href="../../../mkdocs_woff2/plugin/Woff2Plugin/"
+                                           >
+                                            Woff2Plugin
+                                        </a>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                                        </details>
+                                    </li>
+                                
+                            
+                        </ul>
+                    
+                </nav>
+            
+        
+
+        <main class="site-content">
+            
+    
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <ol>
+            <li><a href="../../../../..">Home</a></li>
+            
+                
+                <li>
+                    
+                        <a href="../../../../../reference/">API</a>
+                    
+                </li>
+            
+                
+                <li>
+                    
+                        <span>Python</span>
+                    
+                </li>
+            
+                
+                <li>
+                    
+                        <span>mkdocs_api</span>
+                    
+                </li>
+            
+                
+                <li>
+                    
+                        <span>ecmascript</span>
+                    
+                </li>
+            
+            <li><span aria-current="page">Reader</span></li>
+        </ol>
+    </nav>
+
+    <h1 id="mkdocs_api.ecmascript.Reader">Reader</h1>
+<p class="api-kind">class &middot; <span class="api-source">mkdocs_api/ecmascript.py:134</span></p>
+
+<p>Module: <a href="../">mkdocs_api.ecmascript</a></p>
+<pre class="api-sig"><code>class Reader</code></pre>
+
+<p>Reads one file. It holds what every step needs: the source and the anchors already given out.</p>
+<p><strong>Methods</strong></p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.__init__"><code>__init__(source)</code></a></td>
+<td>Start on a file.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.class_field"><code>class_field(node, path)</code></a></td>
+<td>Read a field.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.container"><code>container(path, outer, node, name)</code></a></td>
+<td>Read a class, interface, enum or namespace and what it holds.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.doc_of"><code>doc_of(outer)</code></a></td>
+<td>Read the doc comment before a statement or member.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.enum_members"><code>enum_members(body, path)</code></a></td>
+<td>Read the names of an enum.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.field"><code>field(node, name)</code></a></td>
+<td>Get the source text of one of a node's fields.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.function"><code>function(kind, name, path, outer, node)</code></a></td>
+<td>Read a function or method.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.head"><code>head(outer, end)</code></a></td>
+<td>Write a declaration as it is written, up to where its body starts.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.members"><code>members(body, path)</code></a></td>
+<td>Read the members of a class or interface.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.param_of"><code>param_of(node, types)</code></a></td>
+<td>Read one parameter.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.promoted"><code>promoted(constructor, path)</code></a></td>
+<td>Read the fields that a TypeScript constructor declares in its parameters, such as <code>private app: App</code>.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.statement"><code>statement(outer, node, path)</code></a></td>
+<td>Read one statement.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.statements"><code>statements(parent, path)</code></a></td>
+<td>Read the declarations of a file or a namespace.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.symbol"><code>symbol(kind, name, path, node, doc, code)</code></a></td>
+<td>Make a symbol.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.type_of"><code>type_of(node, name)</code></a></td>
+<td>Get a type annotation, without its colon.</td>
+</tr>
+<tr>
+<td><a href="#mkdocs_api.ecmascript.Reader.variables"><code>variables(outer, node, path)</code></a></td>
+<td>Read a <code>const</code>, <code>let</code> or <code>var</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="methods">Methods</h2>
+<h3 id="mkdocs_api.ecmascript.Reader.__init__">__init__</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:140</span></p>
+
+<pre class="api-sig"><code>def __init__(self, source: bytes) -&gt; None</code></pre>
+
+<p>Start on a file.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>source:bytes</code></p>
+<p>the file's bytes, with Unix line endings</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.field">field</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:150</span></p>
+
+<pre class="api-sig"><code>def field(self, node: Node, name: str) -&gt; str|None</code></pre>
+
+<p>Get the source text of one of a node's fields.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the node</p>
+</div>
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>the field's name in the grammar</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>str|None</code></p>
+<p>The text, or None if the node has no such field.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.type_of">type_of</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:169</span></p>
+
+<pre class="api-sig"><code>def type_of(self, node: Node, name: str) -&gt; str|None</code></pre>
+
+<p>Get a type annotation, without its colon.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the node that has it</p>
+</div>
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>the field it is in</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>str|None</code></p>
+<p>The type, or None.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.doc_of">doc_of</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:187</span></p>
+
+<pre class="api-sig"><code>def doc_of(self, outer: Node) -&gt; tuple[Doc|None, dict[str, str]]</code></pre>
+
+<p>Read the doc comment before a statement or member.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement, <code>export</code> and all</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>tuple[Doc|None, dict[str, str]]</code></p>
+<p>The doc, or None, and the types its tags gave.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.head">head</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:213</span></p>
+
+<pre class="api-sig"><code>def head(self, outer: Node, end: Node|None) -&gt; str</code></pre>
+
+<p>Write a declaration as it is written, up to where its body starts.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement</p>
+</div>
+<div class="api-arg">
+<p><code>end:Node|None</code></p>
+<p>the body, or None to take the whole statement</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>str</code></p>
+<p>The signature.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.symbol">symbol</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:234</span></p>
+
+<pre class="api-sig"><code>def symbol(
+    self,
+    kind: str,
+    name: str,
+    path: str,
+    node: Node,
+    doc: Doc|None,
+    code: str
+) -&gt; Symbol</code></pre>
+
+<p>Make a symbol.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>kind:str</code></p>
+<p>what it is</p>
+</div>
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>its name as written</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the node that spans it</p>
+</div>
+<div class="api-arg">
+<p><code>doc:Doc|None</code></p>
+<p>its doc comment, or None</p>
+</div>
+<div class="api-arg">
+<p><code>code:str</code></p>
+<p>its signature</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>Symbol</code></p>
+<p>The symbol.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.param_of">param_of</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:267</span></p>
+
+<pre class="api-sig"><code>def param_of(self, node: Node, types: dict[str, str]) -&gt; Param</code></pre>
+
+<p>Read one parameter.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>a child of a parameter list</p>
+</div>
+<div class="api-arg">
+<p><code>types:dict[str, str]</code></p>
+<p>the types the doc comment gave</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>Param</code></p>
+<p>The parameter.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.function">function</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:309</span></p>
+
+<pre class="api-sig"><code>def function(
+    self,
+    kind: str,
+    name: str,
+    path: str,
+    outer: Node,
+    node: Node
+) -&gt; Symbol</code></pre>
+
+<p>Read a function or method.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>kind:str</code></p>
+<p><code>function</code> or <code>method</code></p>
+</div>
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>its name</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement or member</p>
+</div>
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the node that has the parameters</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>Symbol</code></p>
+<p>The symbol.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.container">container</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:361</span></p>
+
+<pre class="api-sig"><code>def container(
+    self,
+    path: str,
+    outer: Node,
+    node: Node,
+    name: str
+) -&gt; Symbol</code></pre>
+
+<p>Read a class, interface, enum or namespace and what it holds.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement</p>
+</div>
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the declaration</p>
+</div>
+<div class="api-arg">
+<p><code>name:str</code></p>
+<p>its name</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>Symbol</code></p>
+<p>The symbol, with its members.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.enum_members">enum_members</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:403</span></p>
+
+<pre class="api-sig"><code>def enum_members(self, body: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read the names of an enum.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>body:Node</code></p>
+<p>the enum's body</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the enum's dotted path</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>A variable for each name.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.members">members</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:436</span></p>
+
+<pre class="api-sig"><code>def members(self, body: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read the members of a class or interface.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>body:Node</code></p>
+<p>its body</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>its dotted path</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>The symbols, in source order.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.promoted">promoted</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:467</span></p>
+
+<pre class="api-sig"><code>def promoted(self, constructor: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read the fields that a TypeScript constructor declares in its parameters, such as <code>private app: App</code>.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>constructor:Node</code></p>
+<p>the constructor</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the class's dotted path</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>A variable for each.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.class_field">class_field</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:502</span></p>
+
+<pre class="api-sig"><code>def class_field(self, node: Node, path: str) -&gt; Symbol</code></pre>
+
+<p>Read a field. One whose value is a function is a method.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the member</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>Symbol</code></p>
+<p>The symbol.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.variables">variables</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:533</span></p>
+
+<pre class="api-sig"><code>def variables(self, outer: Node, node: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read a <code>const</code>, <code>let</code> or <code>var</code>. Imports by <code>require</code> and names taken apart from another value are not shown.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement</p>
+</div>
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the declaration</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>A symbol for each name.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.statements">statements</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:599</span></p>
+
+<pre class="api-sig"><code>def statements(self, parent: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read the declarations of a file or a namespace. Imports and code that only runs are not shown.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>parent:Node</code></p>
+<p>a <code>program</code> or <code>statement_block</code> node</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds them</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>The symbols, in source order.</p>
+</div>
+<h3 id="mkdocs_api.ecmascript.Reader.statement">statement</h3>
+<p class="api-kind">method &middot; <span class="api-source">mkdocs_api/ecmascript.py:618</span></p>
+
+<pre class="api-sig"><code>def statement(self, outer: Node, node: Node, path: str) -&gt; list[Symbol]</code></pre>
+
+<p>Read one statement.</p>
+<p class="api-label">args</p>
+
+<div class="api-arg">
+<p><code>outer:Node</code></p>
+<p>the whole statement, which the doc comment is before</p>
+</div>
+<div class="api-arg">
+<p><code>node:Node</code></p>
+<p>the statement or what is wrapped in it</p>
+</div>
+<div class="api-arg">
+<p><code>path:str</code></p>
+<p>the dotted path of what holds it</p>
+</div>
+<p class="api-label">returns</p>
+
+<div class="api-arg">
+<p><code>list[Symbol]</code></p>
+<p>What it declares, which may be nothing.</p>
+</div>
+<script type="application/json" class="api-provenance">{"entries": {"mkdocs_api.ecmascript": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 718}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.LOG": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.JAVASCRIPT": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 1}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.LANGUAGES": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 10}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.FUNCTION_VALUES": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 5}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.FUNCTIONS": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 5}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.METHODS": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 5}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.FIELDS": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 5}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.CONTAINER_KINDS": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.wrapper_body": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 38}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 540}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.__init__": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 9}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.field": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 18}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.type_of": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 17}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.doc_of": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 25}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.head": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 20}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.symbol": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 32}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.param_of": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 41}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.function": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 51}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.container": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 41}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.enum_members": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 32}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.members": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 30}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.promoted": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 34}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.class_field": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 30}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.variables": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 65}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.statements": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 18}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.Reader.statement": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 56}], "kind": "model", "person": "claude"}, "mkdocs_api.ecmascript.read_module": {"by": [{"label": "Claude Sonnet 5.6 (via J. \"Dorian Greyson\" L.)", "kind": "model", "lines": 43}], "kind": "model", "person": "claude"}}, "icons": {"human": "\u270e", "model": "\u2726", "locked": "\ud83d\udd12"}}</script>
+    
+
+        </main>
+
+        
+            
+
+    <aside class="page-toc" aria-label="On this page"
+           data-content=".site-content">
+        <div class="page-toc-inner">
+            <div class="toc-marker" hidden></div>
+            
+    <ul>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader">Reader</a>
+                
+                    
+    <ul>
+        
+            <li>
+                <a href="#methods">Methods</a>
+                
+                    
+    <ul>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.__init__">__init__</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.field">field</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.type_of">type_of</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.doc_of">doc_of</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.head">head</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.symbol">symbol</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.param_of">param_of</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.function">function</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.container">container</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.enum_members">enum_members</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.members">members</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.promoted">promoted</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.class_field">class_field</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.variables">variables</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.statements">statements</a>
+                
+            </li>
+        
+            <li>
+                <a href="#mkdocs_api.ecmascript.Reader.statement">statement</a>
+                
+            </li>
+        
+    </ul>
+
+                
+            </li>
+        
+    </ul>
+
+                
+            </li>
+        
+    </ul>
+
+        </div>
+    </aside>
+
+        
+    </div>
+
+    
+        
+            <footer class="site-footer">
+                
+    <nav class="slash-links" aria-label="About this site">
+        <ul>
+            
+                <li><a href="../../../../../about/" title="What this project is and who makes it.">/about</a></li>
+            
+                <li><a href="../../../../../ai/" title="How AI is, and is not, used in making this project.">/ai</a></li>
+            
+                <li><a href="../../../../../colophon/" title="How this site is made.">/colophon</a></li>
+            
+                <li><a href="../../../../../ideas/" title="What is wanted and not built yet.">/ideas</a></li>
+            
+                <li><a href="../../../../../sitemap/" title="Every page on this site.">/sitemap</a></li>
+            
+                <li><a href="../../../../../slashes/" title="The slash pages this site has.">/slashes</a></li>
+            
+                <li><a href="../../../../../tags/" title="Every page, by tag.">/tags</a></li>
+            
+        </ul>
+    </nav>
+
+                A MkDocs theme in the Lab Lattice design system.
+            </footer>
+        
+    
+    <script src="../../../../../features/instant/instant.js" defer></script>
+    
+    <script src="../../../../../features/palette/palette.js" defer></script>
+
+    
+    <script src="../../../../../features/search/search.js" defer></script>
+
+    
+    <script src="../../../../../features/toc/toc.js" defer></script>
+
+    <script src="../../../../../features/code/code.js" defer></script>
+    
+    <script src="../../../../../features/versions/versions.js" defer></script>
+
+    <script src="../../../../../features/mermaid/mermaid.js" data-library="../../../../../features/mermaid/vendor/mermaid.min.js" defer></script>
+    <script src="../../../../../features/chat/chat.js" defer></script>
+    <script src="../../../../../features/nav/nav.js" defer></script>
+    <script src="../../../../../features/headernav/headernav.js" defer></script>
+    <script src="../../../../../features/provenance/provenance.js" defer></script>
+    <script src="../../../../../features/anchors/anchors.js" defer></script>
+        
+            <script src="../../../../../assets/robust-chat/chat.js"></script>
+        
+    
+        
+    
+</body>
+</html>
